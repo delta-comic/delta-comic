@@ -19,12 +19,16 @@
       "delta-comic-workspace": "./lib/index.ts",
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
+    },
+    "./ui": {
+      "types": "./dist/ui.d.mts"
     }
   },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
+    "@pinia/colada": "catalog:",
     "@tauri-apps/api": "catalog:",
     "cordis": "catalog:",
     "dayjs": "catalog:",
@@ -33,10 +37,16 @@
     "jszip": "catalog:",
     "kysely": "catalog:",
     "magic-string": "catalog:",
+    "markdown-it": "catalog:",
+    "naive-ui": "catalog:",
     "rolldown-plugin-dts": "catalog:",
     "semver": "catalog:",
+    "swiper": "catalog:",
+    "tailwind-merge": "catalog:",
     "taurpc": "catalog:",
-    "typebox": "catalog:"
+    "typebox": "catalog:",
+    "vue-component-type-helpers": "catalog:",
+    "vue-router": "catalog:"
   },
   "devDependencies": {
     "@delta-comic/platform": "workspace:",

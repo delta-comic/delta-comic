@@ -11,6 +11,7 @@ export const hostModuleIds = [
   'vue-router/experimental',
   'naive-ui',
   '@delta-comic/client',
+  '@delta-comic/client/ui',
 ] as const
 
 export const modulePackage = (id: string) =>

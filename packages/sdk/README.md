@@ -21,10 +21,11 @@ export default defineConfig({
 
 ```ts
 import type { Context } from '@delta-comic/client'
+import { DcCell } from '@delta-comic/client/ui'
 import { defineComponent, h } from 'vue'
 
 const ReadingPage = defineComponent({
-  setup: () => () => h('article', '第一章'),
+  setup: () => () => h(DcCell, { title: '第一章' }),
 })
 
 function reader(ctx: Context) {
@@ -89,7 +90,7 @@ deltaComic({
 
 现在可以在阅读页代码中写 `import { parseTitle } from '@acme/comic-parser/text'`，用 `parseTitle(source).title` 渲染标题。只使用类型时写 `import type`。延迟读取可写 `await import('@acme/comic-parser/text')`，保持模块名为字面量，使构建器能将完整子路径写入清单。依赖关系保持单向，宿主预检也会检查延迟依赖形成的环。
 
-普通 npm 实现依赖随插件打包。共享库使用宿主支持的精确入口：`vue`、`cordis`、`pinia`、`@pinia/colada`、`vue-router`、`vue-router/experimental`、`naive-ui` 和 `@delta-comic/client`。例如从 `vue` 导入 `ref`，使插件与宿主共享响应式实现。
+普通 npm 实现依赖随插件打包。共享库使用宿主支持的精确入口：`vue`、`cordis`、`pinia`、`@pinia/colada`、`vue-router`、`vue-router/experimental`、`naive-ui`、`@delta-comic/client` 和 `@delta-comic/client/ui`。插件可从 `@delta-comic/client/ui` 按名称导入全部 `Dc` 组件。SDK 随包提供组件声明，插件 ZIP 将此入口记录为外部依赖。运行时组件使用宿主的样式、环境注册表和主题上下文。
 
 ## 为重载设计状态和清理
 
