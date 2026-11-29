@@ -8,6 +8,8 @@ import * as vue from 'vue'
 import * as router from 'vue-router'
 import * as experimental from 'vue-router/experimental'
 
+import * as ui from '@/ui/components'
+
 const namespaces = {
   vue,
   cordis,
@@ -17,5 +19,6 @@ const namespaces = {
   'vue-router': router,
   'vue-router/experimental': experimental,
   '@delta-comic/client': client,
+  '@delta-comic/client/ui': ui,
 } satisfies Record<(typeof hostModuleIds)[number], object>
 export const hostSeed = new Map(Object.entries(namespaces))

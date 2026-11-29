@@ -51,6 +51,12 @@ it('builds independently typed packages and executes their archived registration
     }
     await mkdir(join(catalog, 'node_modules/@fixture'), { recursive: true })
     await symlink(parser, join(catalog, 'node_modules/@fixture/parser'), 'dir')
+    await mkdir(join(catalog, 'node_modules/@delta-comic'), { recursive: true })
+    await symlink(
+      join(import.meta.dirname, '../..'),
+      join(catalog, 'node_modules/@delta-comic/client'),
+      'dir',
+    )
     await build(parser)
     await run(process.execPath, [
       fileURLToPath(import.meta.resolve('typescript/bin/tsc')),
@@ -65,19 +71,23 @@ it('builds independently typed packages and executes their archived registration
     })
     const consumer = await registration(catalog)
     expect(consumer.manifest.externals).toEqual([
+      '@delta-comic/client/ui',
       '@fixture/parser/lazy',
       '@fixture/parser/text',
       'vue',
     ])
     expect(consumer.manifest.resources.map(r => r.path)).toContain('index.css')
     const requests: string[] = []
+    const ui = { DcLoading: vue.defineComponent({}) }
     const result = consumer.factory(id => {
       requests.push(id)
+      if (id === '@delta-comic/client/ui') return ui
       if (id === 'vue') return vue
       return modules[id.replace('@fixture/parser', '.')]
     })
     const api = result.modules['.']
     expect(result.components).toHaveLength(1)
+    expect(api.DcLoading).toBe(ui.DcLoading)
     expect(api.title).toBe('Delta')
     expect(api.count).toBe(0)
     modules['./text'].increment()

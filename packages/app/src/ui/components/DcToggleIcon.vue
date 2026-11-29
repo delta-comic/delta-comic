@@ -15,6 +15,7 @@ const $props = defineProps<
   } & StyleProps
 >()
 const $emit = defineEmits<{ change: [mode: boolean]; click: [to: boolean]; longClick: [] }>()
+defineSlots<{ default?(): any }>()
 const isActive = defineModel<boolean>({ default: false })
 
 watch(isActive, mode => $emit('change', mode))

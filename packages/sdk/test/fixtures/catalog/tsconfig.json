@@ -3,8 +3,7 @@
     "target": "ESNext",
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "strict": true,
-    "skipLibCheck": true
+    "strict": true
   },
   "include": ["*.ts"],
   "exclude": ["main.ts"]
