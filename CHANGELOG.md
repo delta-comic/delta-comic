@@ -1,5 +1,14 @@
 **请谨慎更新，当前版本为预发布版本，可能包含未完成的功能或兼容性问题**
 
+# [3.0.0-next.36](https://github.com/delta-comic/delta-comic/compare/3.0.0-next.35...3.0.0-next.36) (2026-11-29)
+
+
+### Features
+
+* **sdk:** 向插件开放共享宿主状态的界面组件 ([f8ebed5](https://github.com/delta-comic/delta-comic/commit/f8ebed5a03fbff73ff82ae001785a6fbd4e82fde))
+
+**请谨慎更新，当前版本为预发布版本，可能包含未完成的功能或兼容性问题**
+
 # [3.0.0-next.35](https://github.com/delta-comic/delta-comic/compare/3.0.0-next.34...3.0.0-next.35) (2026-11-28)
 
 
