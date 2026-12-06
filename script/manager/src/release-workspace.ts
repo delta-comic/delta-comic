@@ -115,11 +115,16 @@ export class ReleaseWorkspace {
 
   async publishablePackages() {
     const workspacePackages = await this.loadPackages()
-    const workspacePackagesByName = new Map(
-      workspacePackages.flatMap(pkg =>
-        typeof pkg.manifest.name === 'string' ? [[pkg.manifest.name, pkg] as const] : [],
-      ),
-    )
+    const workspacePackagesByName = new Map<string, LoadedWorkspacePackage>()
+    for (const pkg of workspacePackages) {
+      const { name } = pkg.manifest
+      if (typeof name !== 'string') continue
+      const previous = workspacePackagesByName.get(name)
+      if (name && previous && previous.path !== pkg.path) {
+        throw new Error(`Duplicate workspace package ${name} in ${previous.path} and ${pkg.path}`)
+      }
+      workspacePackagesByName.set(name, pkg)
+    }
     const publishablePackages: PublishableWorkspacePackage[] = []
 
     for (const pkg of workspacePackages) {

@@ -12,36 +12,36 @@ catalog:
   '@semantic-release/changelog': ^7.0.0
   '@semantic-release/release-notes-generator': ^14.1.1
   semantic-release: ^26.0.1
-  es-module-lexer: ^3.0.4
+  es-module-lexer: ^3.0.5
   magic-string: ^1.4.5
   cordis: ^4.0.0-rc.14
-  rolldown-plugin-dts: ^0.30.2
-  '@commitlint/cli': ^21.2.4
-  '@commitlint/config-conventional': ^21.2.4
-  typebox: ^1.4.7
+  rolldown-plugin-dts: ^0.30.4
+  '@commitlint/cli': ^21.3.0
+  '@commitlint/config-conventional': ^21.3.0
+  typebox: ^1.4.8
   '@octokit/rest': ^22.0.1
-  '@pinia/colada': ^1.4.9
+  '@pinia/colada': ^2.0.0
   '@tailwindcss/vite': ^4.3.5
-  '@tauri-apps/api': ^2.12.4
-  '@tauri-apps/cli': ^2.12.4
+  '@tauri-apps/api': ^2.13.0
+  '@tauri-apps/cli': ^2.13.0
   '@tauri-apps/plugin-clipboard-manager': ^2.5.0
-  '@tauri-apps/plugin-fs': ^2.7.1
+  '@tauri-apps/plugin-fs': ^2.8.0
   '@tauri-apps/plugin-shell': ^2.6.0
-  '@tauri-apps/plugin-sql': ^2.6.0
+  '@tauri-apps/plugin-sql': ^2.7.0
   '@types/node': 26.6.11
   '@types/semver': ^7.8.0
-  '@vizejs/vite-plugin': ^0.811.0
-  '@vueuse/core': ^15.0.0
-  '@vitest/coverage-v8': 5.1.1
-  browserslist: ^4.29.5
+  '@vizejs/vite-plugin': ^0.850.0
+  '@vueuse/core': ^15.1.0
+  '@vitest/coverage-v8': 5.1.2
+  browserslist: ^4.29.6
   color: ^5.0.3
   commitlint-plugin-cspell: ^0.9.5
-  cspell: ^10.4.1
+  cspell: ^10.7.0
   dayjs: ^1.11.23
   es-toolkit: ^1.53.2
   jszip: ^3.10.2
   ky: ^2.2.0
-  kysely: ^0.30.0-beta.2
+  kysely: ^0.30.0-beta.3
   kysely-dialect-tauri: ^2.0.1
   kysely-plugin-serialize: ^0.8.2
   lightningcss: ^1.33.0
@@ -53,25 +53,26 @@ catalog:
   naive-ui: ^2.45.3
   pinia: ^4.1.0
   semver: ^7.8.6
-  swiper: ^14.4.0
-  tailwind-merge: ^3.7.1
+  swiper: ^14.5.0
+  tailwind-merge: ^3.7.3
   tailwindcss: ^4.3.5
   tailwindcss-safe-area-capacitor: ^0.5.1
   twlinter: ^0.8.0
   tauri-plugin-m3: ^0.3.2
   taurpc: 2.0.0
   tlds: ^1.261.0
-  tsrs: 7.1.0-beta.tsrs5
-  typescript: npm:typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2
-  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  tsrs: 7.1.0-rc.1
+  typescript: npm:typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2
+  # typescript: npm:tsrs@7.1.0-rc.1
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
   vite-plugin-vue-devtools: ^9.0.0-rc.4
-  vite-plus: 1.8.0
-  vue-tsc: ^3.3.14
-  vize: ^0.811.0
-  vue: 3.6.0-rc.17
-  vue-i18n: ^11.4.24
-  vue-component-type-helpers: ^4.0.0-alpha.3
-  vue-router: ^5.5.1
+  vite-plus: 1.9.0
+  vue-tsc: ^3.4.0
+  vize: ^0.850.0
+  vue: 3.6.0-rc.18
+  vue-i18n: ^11.4.25
+  vue-component-type-helpers: ^4.0.0-alpha.8
+  vue-router: ^5.6.1
   kysely-wasqlite-worker: ^2.0.1
   happy-dom: ^21.0.4
   json-logic-js: ^2.0.5
@@ -79,30 +80,28 @@ catalog:
   vitest: 5.1.2
 
 minimumReleaseAgeExclude:
-  - '@vizejs/native-darwin-arm64@0.811.0'
-  - '@vizejs/native-darwin-x64@0.811.0'
-  - '@vizejs/native-linux-arm64-gnu@0.811.0'
-  - '@vizejs/native-linux-arm64-musl@0.811.0'
-  - '@vizejs/native-linux-x64-gnu@0.811.0'
-  - '@vizejs/native-linux-x64-musl@0.811.0'
-  - '@vizejs/native-win32-arm64-msvc@0.811.0'
-  - '@vizejs/native-win32-x64-msvc@0.811.0'
-  - '@vizejs/native@0.811.0'
-  - '@vizejs/unplugin@0.811.0'
-  - '@vizejs/vite-plugin@0.811.0'
-  - '@vue/compiler-core@3.6.0-rc.17'
-  - '@vue/compiler-dom@3.6.0-rc.17'
-  - '@vue/compiler-sfc@3.6.0-rc.17'
-  - '@vue/compiler-ssr@3.6.0-rc.17'
-  - '@vue/compiler-vapor@3.6.0-rc.17'
-  - '@vue/reactivity@3.6.0-rc.17'
-  - '@vue/runtime-core@3.6.0-rc.17'
-  - '@vue/runtime-dom@3.6.0-rc.17'
-  - '@vue/runtime-vapor@3.6.0-rc.17'
-  - '@vue/server-renderer@3.6.0-rc.17'
-  - '@vue/shared@3.6.0-rc.17'
-  - vize@0.811.0
-  - vue@3.6.0-rc.17
+  - '@tsrs/darwin-arm64@7.1.0-rc.1'
+  - '@tsrs/darwin-x64@7.1.0-rc.1'
+  - '@tsrs/linux-arm64-gnu@7.1.0-rc.1'
+  - '@tsrs/linux-arm64-musl@7.1.0-rc.1'
+  - '@tsrs/linux-x64-gnu@7.1.0-rc.1'
+  - '@tsrs/linux-x64-musl@7.1.0-rc.1'
+  - '@tsrs/win32-arm64@7.1.0-rc.1'
+  - '@tsrs/win32-x64@7.1.0-rc.1'
+  - '@vizejs/native-darwin-arm64@0.850.0'
+  - '@vizejs/native-darwin-x64@0.850.0'
+  - '@vizejs/native-linux-arm64-gnu@0.850.0'
+  - '@vizejs/native-linux-arm64-musl@0.850.0'
+  - '@vizejs/native-linux-x64-gnu@0.850.0'
+  - '@vizejs/native-linux-x64-musl@0.850.0'
+  - '@vizejs/native-win32-arm64-msvc@0.850.0'
+  - '@vizejs/native-win32-x64-msvc@0.850.0'
+  - '@vizejs/native@0.850.0'
+  - '@vizejs/unplugin@0.850.0'
+  - '@vizejs/vite-plugin@0.850.0'
+  - kysely@0.30.0-beta.3
+  - tsrs@7.1.0-rc.1
+  - vize@0.850.0
 
 overrides:
   typescript: 'catalog:'

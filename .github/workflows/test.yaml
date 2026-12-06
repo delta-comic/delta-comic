@@ -5,8 +5,8 @@ on:
     paths:
       - 'packages/**'
       - 'crates/**'
-      - 'script/android/**'
-      - '.github/workflows/lint.yaml'
+      - 'script/**'
+      - '.github/workflows/test.yaml'
       - '.editorconfig'
       - '.node-version'
       - 'Cargo.lock'
@@ -21,8 +21,8 @@ on:
     paths:
       - 'packages/**'
       - 'crates/**'
-      - 'script/android/**'
-      - '.github/workflows/lint.yaml'
+      - 'script/**'
+      - '.github/workflows/test.yaml'
       - '.editorconfig'
       - '.node-version'
       - 'Cargo.lock'

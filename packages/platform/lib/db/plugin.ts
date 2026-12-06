@@ -1,15 +1,10 @@
-import {
-  defineMutation,
-  useMutation,
-  useQueryCache,
-  useQuery as useColadaQuery,
-  type EntryKey,
-} from '@pinia/colada'
-import type { Kysely, Selectable, SelectQueryBuilder } from 'kysely'
+import { defineMutation, useMutation, useQueryCache } from '@pinia/colada'
+import type { Kysely, Selectable } from 'kysely'
 
 import type { PluginManifest } from '../model'
 
 import type { PluginTable } from './generated/plugin.table'
+import { createTableQuery } from './tableQuery'
 import { CommonQueryKey, withTransition } from './utils'
 
 import type { DB } from '.'
@@ -100,19 +95,4 @@ export const useToggleEnable = defineMutation(() => {
   return { ...mutation, toggle: mutateAsync, key }
 })
 
-export const useQuery = <T>(
-  query: (db: SelectQueryBuilder<DB, 'plugin', {}>) => Promise<T>,
-  otherKeys: readonly EntryKey[] = [],
-  initialData?: () => T,
-) =>
-  useColadaQuery({
-    query: async () => {
-      const { db } = await import('.')
-      return await query(db.selectFrom('plugin'))
-    },
-    key: () => [CommonQueryKey.common, QueryKey.item, query, ...otherKeys],
-    staleTime: 15000,
-    refetchOnMount: 'always',
-    initialData,
-    initialDataUpdatedAt: 0,
-  })
+export const useQuery = createTableQuery(db => db.selectFrom('plugin'), QueryKey.item)

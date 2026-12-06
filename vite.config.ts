@@ -86,7 +86,7 @@ export default defineConfig(
         exclude: ['**/*.d.ts', '**/{test,dist,generated}/**', '**/*.test.ts', '**/src/router.ts'],
         thresholds: { lines: 20, functions: 20, branches: 20, statements: 20 },
       },
-      exclude: ['**/node_modules/**', '**/.git/**', '.agents/**'],
+      exclude: ['**/node_modules/**', '**/.git/**'],
       projects: ['script/*/vite.config.*', 'packages/*/vite.config.*'],
     },
   },

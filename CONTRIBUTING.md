@@ -42,15 +42,15 @@
 
 要配置开发环境，请确保：
 
-- node版本>=25
-- rustc版本>=1.94.0
+- Node 版本见 `.node-version`
+- Rust 工具链见 `rust-toolchain.toml`
 - vscode安装推荐的插件
 
 然后，fork并clone本仓库。
 
 ### 开发与测试
 
-先使用`pnpm i`安装依赖，然后`pnpm dev`就可以启动
+运行 `vp install` 安装依赖，然后用 `vp run dev` 启动桌面客户端。
 
 ## AI 生成内容
 

@@ -1,5 +1,4 @@
-import darkStyle from './dark.css?inline'
-import lightStyle from './light.css?inline'
+import markdownStyle from './markdown.css?inline'
 
 export const createTemplate = (cfg: {
   color: string
@@ -9,7 +8,7 @@ export const createTemplate = (cfg: {
   delegateLinkOpen: boolean
 }) => `
 <!doctype html>
-<html lang="zh-cn" class="static size-full">
+<html lang="zh-cn" class="static size-full" data-theme="${cfg.isDark ? 'dark' : 'light'}">
   <head>
     <meta charset="UTF-8" />
     <title>Markdown</title>
@@ -25,7 +24,7 @@ export const createTemplate = (cfg: {
       :root {
         --p-color: ${cfg.color};
       }
-      ${cfg.isDark ? darkStyle : lightStyle}
+      ${markdownStyle}
     </style>
     <div id="write">
       ${cfg.content}

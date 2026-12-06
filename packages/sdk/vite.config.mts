@@ -9,6 +9,8 @@ export default defineConfig({
         tsconfig: './tsconfig.json',
         resolver: 'tsc',
         compilerOptions: { stripInternal: true },
+        tsrs: { runExternalCode: true },
+        tsgo: { runExternalCode: true },
       },
       deps: {
         alwaysBundle: [/^@delta-comic\//],
@@ -17,7 +19,12 @@ export default defineConfig({
     },
     {
       entry: { ui: '../app/src/ui/components.ts' },
-      dts: { emitDtsOnly: true, tsconfig: '../app/tsconfig.app.json', vue: true, resolver: 'tsc' },
+      dts: {
+        dtsOnly: true,
+        tsconfig: '../app/tsconfig.app.json',
+        resolver: 'tsc',
+        tsc: { vue: true },
+      },
       deps: { dts: { neverBundle: true } },
       outputOptions: { paths: { '@delta-comic/platform/model': '@delta-comic/client' } },
     },

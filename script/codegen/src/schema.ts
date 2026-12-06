@@ -57,7 +57,7 @@ export interface TableForeignKey {
 
 export interface TableMeta<TCols extends TableProperties> {
   description?: string
-  primaryKey: (keyof TCols & string)[]
+  primaryKey: [keyof TCols & string, ...(keyof TCols & string)[]]
   unique?: (keyof TCols & string)[][]
   indexes?: TableIndex<TCols>[]
   foreignKeys?: (TableForeignKey & { columns: (keyof TCols & string)[] })[]
@@ -100,10 +100,8 @@ export const validateTableSchema = (table: TableSchema): void => {
     }
   }
 
-  if (table.meta.primaryKey !== undefined) {
-    if (table.meta.primaryKey.length === 0) throw schemaError(table, 'primaryKey must not be empty')
-    assertColumns(table.meta.primaryKey, 'primaryKey')
-  }
+  if (!table.meta.primaryKey?.length) throw schemaError(table, 'primaryKey must not be empty')
+  assertColumns(table.meta.primaryKey, 'primaryKey')
 
   const names = new Set<string>()
   for (const group of table.meta.unique ?? []) {

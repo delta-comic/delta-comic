@@ -2,6 +2,7 @@ import { logger } from '@delta-comic/platform/logger'
 import type { PluginManifest } from '@delta-comic/platform/model'
 import ky from 'ky'
 
+import { parsePluginManifest } from '@/plugin/install'
 import type {
   PluginCatalog,
   PluginCatalogIndex,
@@ -9,7 +10,6 @@ import type {
   PluginCatalogPage,
   PluginCatalogResult,
 } from '@/plugin/install'
-import { parsePluginManifest } from '@/plugin/install'
 
 import { AwesomeRegistryCache } from './cache'
 import {

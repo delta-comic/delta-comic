@@ -1,7 +1,7 @@
 import { convertFileSrc, isTauri } from '@tauri-apps/api/core'
 
-import type { PluginFileReplacement, PluginFileStore } from '@/plugin/install'
 import { safePluginPath } from '@/plugin/install'
+import type { PluginFileReplacement, PluginFileStore } from '@/plugin/install'
 
 type PluginFiles = ReadonlyMap<string, Uint8Array>
 

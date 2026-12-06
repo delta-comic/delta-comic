@@ -6,8 +6,8 @@ import { promisify } from 'node:util'
 
 import { generateArtifacts } from './artifacts'
 import * as clientTable from './client.table'
-import type { TableSchema } from './schema'
 import { validateTableSchema } from './schema'
+import type { TableSchema } from './schema'
 
 const execFileAsync = promisify(execFile)
 

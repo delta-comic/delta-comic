@@ -1,14 +1,9 @@
-import {
-  defineMutation,
-  useMutation,
-  useQueryCache,
-  useQuery as useColadaQuery,
-  type EntryKey,
-} from '@pinia/colada'
-import type { Kysely, Selectable, SelectQueryBuilder } from 'kysely'
+import { defineMutation, useMutation, useQueryCache } from '@pinia/colada'
+import type { Kysely, Selectable } from 'kysely'
 
 import type { HistoryTable } from './generated/history.table'
 import * as ItemStoreDB from './itemStore'
+import { createTableQuery } from './tableQuery'
 import { CommonQueryKey, withTransition } from './utils'
 
 import type { DB } from '.'
@@ -58,19 +53,4 @@ export const useRemove = defineMutation(() => {
   return { ...mutation, remove: mutateAsync, key }
 })
 
-export const useQuery = <T>(
-  query: (db: SelectQueryBuilder<DB, 'history', {}>) => Promise<T>,
-  otherKeys: readonly EntryKey[] = [],
-  initialData?: () => T,
-) =>
-  useColadaQuery({
-    query: async () => {
-      const { db } = await import('.')
-      return await query(db.selectFrom('history'))
-    },
-    key: () => [CommonQueryKey.common, QueryKey.item, query, ...otherKeys],
-    staleTime: 15000,
-    refetchOnMount: 'always',
-    initialData,
-    initialDataUpdatedAt: 0,
-  })
+export const useQuery = createTableQuery(db => db.selectFrom('history'), QueryKey.item)

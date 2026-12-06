@@ -1,6 +1,14 @@
 import { defineConfig } from 'vite-plus'
 export default defineConfig({
-  pack: { entry: ['lib/modules.ts'], dts: true },
+  pack: {
+    entry: ['lib/modules.ts'],
+    dts: {
+      tsconfig: './tsconfig.json',
+      resolver: 'tsc',
+      tsrs: { runExternalCode: true },
+      tsgo: { runExternalCode: true },
+    },
+  },
   run: {
     tasks: {
       'build': { command: 'vp pack', cache: { output: ['dist/**'] } },
