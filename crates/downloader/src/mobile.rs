@@ -421,7 +421,7 @@ pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_runTaskDirect
         if file_descriptor < 0 {
           return Ok(2);
         }
-        // ParcelFileDescriptor.detachFd transfers ownership to this native call.
+        // SAFETY: ParcelFileDescriptor.detachFd transfers ownership to this native call.
         // Construct the File before parsing any Java strings so every early return
         // closes the descriptor exactly once.
         let file = unsafe { File::from_raw_fd(file_descriptor) };
