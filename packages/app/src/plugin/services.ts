@@ -20,7 +20,7 @@ import {
   UniResource,
   UniUser,
 } from '@delta-comic/platform/model'
-import { environmentRegistry } from '@delta-comic/ui'
+import type { EnvironmentRegistration } from '@delta-comic/ui'
 import { Service, type Context } from 'cordis'
 import { shallowReactive } from 'vue'
 
@@ -235,6 +235,38 @@ export class I18nService extends Service implements ClientI18n {
   }
 }
 
+declare module 'cordis' {
+  interface Context {
+    environments: EnvironmentService
+  }
+}
+
+export class EnvironmentService extends Service {
+  private readonly entries = shallowReactive(new Set<EnvironmentRegistration>())
+
+  public constructor(ctx: Context) {
+    super(ctx, 'environments')
+  }
+
+  public register(
+    key: string,
+    component: EnvironmentRegistration['component'],
+    condition: EnvironmentRegistration['condition'] = () => true,
+  ) {
+    return this.ctx.effect(() => {
+      const entry = { key, component, condition, id: Symbol(key) }
+      this.entries.add(entry)
+      return () => {
+        this.entries.delete(entry)
+      }
+    })
+  }
+
+  public forKey(key: string) {
+    return Array.from(this.entries).filter(entry => entry.key === key)
+  }
+}
+
 export class UiService extends Service implements ClientUi {
   public constructor(
     ctx: Context,
@@ -260,10 +292,7 @@ export class UiService extends Service implements ClientUi {
   }
 
   public registerEnvironment(...args: Parameters<ClientUi['registerEnvironment']>) {
-    const [key, component, condition] = args
-    return this.ctx.effect(() =>
-      environmentRegistry.register(key, component, condition, this.owner(this.ctx)),
-    )
+    return this.ctx.environments.register(...args)
   }
 }
 

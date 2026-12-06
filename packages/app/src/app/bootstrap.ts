@@ -1,5 +1,6 @@
 import {
   configureUiI18n,
+  environmentKey,
   DcConfigProvider,
   type UiMessageKey,
   type UiMessageParams,
@@ -35,7 +36,7 @@ import {
   initializePlatform,
   openExternal,
 } from '@/native'
-import { useConfig } from '@/plugin'
+import { pluginContext, useConfig } from '@/plugin'
 import { router } from '@/router'
 
 import AppSetup from './AppSetup.vue'
@@ -117,6 +118,7 @@ const app = createApp(
       )
   }),
 )
+app.provide(environmentKey, pluginContext.environments)
 app.use(vaporInteropPlugin)
 app.use(DataLoaderPlugin, { router })
 app.use(pinia)

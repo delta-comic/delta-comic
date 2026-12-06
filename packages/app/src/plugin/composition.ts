@@ -56,6 +56,7 @@ import { revisionKey } from './install/revision'
 import {
   ConfigService,
   ContentService,
+  EnvironmentService,
   I18nService,
   RemoteService,
   ShareService,
@@ -310,6 +311,7 @@ export const preparePluginHost = async (options: PreparePluginHostOptions) => {
       new RemoteService(ctx, owner)
       new ShareService(ctx, owner)
       new I18nService(ctx, owner)
+      new EnvironmentService(ctx)
       new UiService(ctx, owner, options.uiRegistrars ?? {})
       ctx.provide('database', options.database)
       ctx.provide('network', options.network ?? createClientNetwork(pluginDiagnostics, 'app'))
