@@ -31,13 +31,7 @@ import {
 } from '@/native'
 import { useConfig } from '@/plugin'
 import { router } from '@/router'
-import {
-  configureUiI18n,
-  createDownloadMessage,
-  DcConfigProvider,
-  type UiMessageKey,
-  type UiMessageParams,
-} from '@/ui'
+import { configureUiI18n, DcConfigProvider, type UiMessageKey, type UiMessageParams } from '@/ui'
 
 import AppSetup from './AppSetup.vue'
 
@@ -53,9 +47,15 @@ configureCoreHost({
     isNative: isTauri,
     listenResume: callback => listen(TauriEvent.WINDOW_RESUMED, callback),
   },
-  ui: { warning: message => window.$message.warning(message), createDownloadMessage },
+  ui: {
+    warning: message => window.$message.warning(message),
+    async createDownloadMessage(title, bind) {
+      const { createDownloadMessage } = await import('@/ui/message/download')
+      return createDownloadMessage(title, bind)
+    },
+  },
 })
-await initializePlatform().then(v => {
+const platformReady = initializePlatform().then(v => {
   appLogger.scoped('platform').info('platform initialized', { nativeInsets: v || undefined })
   for (const direction of ['Top', 'Bottom', 'Left', 'Right'] as const)
     document.documentElement.style.setProperty(
@@ -65,7 +65,7 @@ await initializePlatform().then(v => {
 })
 const pinia = createPinia()
 setActivePinia(pinia)
-await prepareAppPluginHost()
+await Promise.all([platformReady, prepareAppPluginHost()])
 const app = createApp(
   defineComponent(() => {
     const themeColor = Color('#fb7299').hex()

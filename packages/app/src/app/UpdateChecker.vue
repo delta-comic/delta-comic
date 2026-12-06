@@ -1,33 +1,34 @@
 <script setup lang="ts">
-import { Octokit } from '@octokit/rest'
 import { computedAsync } from '@vueuse/core'
 import { NModal, NButton } from 'naive-ui'
-import { watch, shallowRef } from 'vue'
+import { defineAsyncComponent, watch, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { openExternal } from '@/native/platform'
-import { DcMarkdown } from '@/ui'
 
 import pkg from '../../package.json'
 
-const oct = new Octokit()
+const DcMarkdown = defineAsyncComponent(() => import('@/ui/components/DcMarkdown/index.vue'))
 const { t } = useI18n()
 const markdown = computedAsync(async onCancel => {
-  const { abort, signal } = new AbortController()
-  onCancel(() => {
-    abort()
-  })
+  const controller = new AbortController()
+  onCancel(() => controller.abort())
   try {
-    const releases = await oct.rest.repos.listReleases({
-      owner: 'delta-comic',
-      repo: 'delta-comic',
-      per_page: 20,
-      request: { signal },
-    })
-    return releases.data
+    const response = await fetch(
+      'https://api.github.com/repos/delta-comic/delta-comic/releases?per_page=20',
+      { signal: controller.signal, headers: { Accept: 'application/vnd.github+json' } },
+    )
+    if (!response.ok) return []
+    const releases: {
+      tag_name: string
+      prerelease: boolean
+      draft: boolean
+      body: string | null
+    }[] = await response.json()
+    return releases
       .slice(
         0,
-        releases.data.findIndex(v => v.tag_name == pkg.version),
+        releases.findIndex(v => v.tag_name == pkg.version),
       )
       .filter(v => !v.prerelease && !v.draft)
       .map(r => [r.tag_name, r.body ?? `## ${r.tag_name}`] as const)
