@@ -1,34 +1,24 @@
+import { fileURLToPath } from 'node:url'
+
 import { defineConfig } from 'vite-plus'
 
 export default defineConfig({
-  pack: [
-    {
-      entry: ['./lib/index.ts', './lib/vite.ts'],
-      sourcemap: true,
-      dts: {
-        tsconfig: './tsconfig.json',
-        resolver: 'tsc',
-        compilerOptions: { stripInternal: true },
-        tsrs: { runExternalCode: true },
-        tsgo: { runExternalCode: true },
-      },
-      deps: {
-        alwaysBundle: [/^@delta-comic\//],
-        dts: { alwaysBundle: id => id.startsWith('@delta-comic/') || id.includes('/packages/') },
-      },
+  pack: {
+    copy: [fileURLToPath(import.meta.resolve('@delta-comic/ui/declarations'))],
+    entry: ['./lib/index.ts', './lib/vite.ts'],
+    sourcemap: true,
+    dts: {
+      tsconfig: './tsconfig.json',
+      resolver: 'tsc',
+      compilerOptions: { stripInternal: true },
+      tsrs: { runExternalCode: true },
+      tsgo: { runExternalCode: true },
     },
-    {
-      entry: { ui: '../app/src/ui/components.ts' },
-      dts: {
-        dtsOnly: true,
-        tsconfig: '../app/tsconfig.app.json',
-        resolver: 'tsc',
-        tsc: { vue: true },
-      },
-      deps: { dts: { neverBundle: true } },
-      outputOptions: { paths: { '@delta-comic/platform/model': '@delta-comic/client' } },
+    deps: {
+      alwaysBundle: [/^@delta-comic\//],
+      dts: { alwaysBundle: id => id.startsWith('@delta-comic/') || id.includes('/packages/') },
     },
-  ],
+  },
   run: {
     tasks: {
       build: {

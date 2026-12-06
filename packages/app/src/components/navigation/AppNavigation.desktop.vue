@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import { DcImage } from '@delta-comic/ui'
 import { NIcon } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
 
 import userIcon from '@/assets/images/userIcon.webp'
 import { Icons } from '@/components/icons'
 import { useAppStore } from '@/stores/app'
-import { DcImage } from '@/ui'
 
 import AppNavigationItem from './AppNavigationItem'
 import { useNavigationItems } from './useNavigationItems'

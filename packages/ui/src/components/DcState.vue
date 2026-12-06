@@ -3,8 +3,7 @@ import { type DataState } from '@pinia/colada'
 import { NSpin } from 'naive-ui'
 import { type ClassNameValue } from 'tailwind-merge'
 
-import { cn } from '@/ui/utils'
-
+import { cn } from '../utils'
 import type { StyleProps } from '../utils'
 
 defineProps<{ state: T; contentClass?: ClassNameValue } & StyleProps>()

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { ItemStoreDB } from '@delta-comic/platform/db'
 import { UniItem } from '@delta-comic/platform/model'
+import { DcVar } from '@delta-comic/ui'
 import dayjs from 'dayjs'
 import { NIcon } from 'naive-ui'
 import { computed, type Component } from 'vue'
 
 import { Icons } from '@/components/icons'
-import { DcVar } from '@/ui'
 import { createDateString } from '@/utils/date'
 const $props = defineProps<{
   item: ItemStoreDB.StoredItem & { timestamp: number }

@@ -12,8 +12,7 @@ import 'swiper/css/free-mode'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 
-import { cn } from '@/ui/utils'
-
+import { cn } from '../utils'
 import type { StyleProps } from '../utils'
 
 const active = defineModel<string>()

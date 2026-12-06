@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { HistoryDB, useNativeStore } from '@delta-comic/platform/db'
+import { DcState, DcCellGroup, DcCell } from '@delta-comic/ui'
 import { NIcon, NButton, NDrawer, NSwitch } from 'naive-ui'
 import { shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -8,7 +9,6 @@ import { Icons } from '@/components/icons'
 import ReadingActivityList from '@/components/user/ReadingActivityList.vue'
 import { Core, useConfig } from '@/plugin'
 import { pluginName } from '@/symbol'
-import { DcState, DcCellGroup, DcCell } from '@/ui'
 
 const { state: historiesState } = HistoryDB.useQuery(
   db =>

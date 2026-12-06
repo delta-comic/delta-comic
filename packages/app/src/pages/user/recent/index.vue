@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { RecentDB, useNativeStore } from '@delta-comic/platform/db'
+import { DcState } from '@delta-comic/ui'
 import { useI18n } from 'vue-i18n'
 
 import { Icons } from '@/components/icons'
 import ReadingActivityList from '@/components/user/ReadingActivityList.vue'
 import { pluginName } from '@/symbol'
-import { DcState } from '@/ui'
 
 const { state: recentState } = RecentDB.useQuery(
   db =>

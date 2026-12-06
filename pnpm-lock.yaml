@@ -458,6 +458,9 @@ importers:
       '@delta-comic/runtime':
         specifier: 'workspace:'
         version: link:../runtime
+      '@delta-comic/ui':
+        specifier: 'workspace:'
+        version: link:../ui
       '@octokit/rest':
         specifier: 'catalog:'
         version: 22.0.1
@@ -497,15 +500,9 @@ importers:
       ky:
         specifier: 'catalog:'
         version: 2.2.0
-      linkify-it:
-        specifier: 'catalog:'
-        version: 6.1.0
       lz-string:
         specifier: 'catalog:'
         version: 1.5.0
-      markdown-it:
-        specifier: 'catalog:'
-        version: 15.0.3
       mitt:
         specifier: 'catalog:'
         version: 3.0.1
@@ -521,12 +518,6 @@ importers:
       semver:
         specifier: 'catalog:'
         version: 7.8.6
-      swiper:
-        specifier: 'catalog:'
-        version: 14.5.0
-      tailwind-merge:
-        specifier: 'catalog:'
-        version: 3.7.3
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
@@ -539,9 +530,6 @@ importers:
       taurpc:
         specifier: 'catalog:'
         version: 2.0.0(@tauri-apps/api@2.13.0)
-      tlds:
-        specifier: 'catalog:'
-        version: 1.261.0
       vue:
         specifier: 'catalog:'
         version: 3.6.0-rc.18(typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2)
@@ -700,9 +688,63 @@ importers:
       '@delta-comic/platform':
         specifier: 'workspace:'
         version: link:../platform
+      '@delta-comic/ui':
+        specifier: 'workspace:'
+        version: link:../ui
       vue:
         specifier: 'catalog:'
         version: 3.6.0-rc.18(typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2)
+
+  packages/ui:
+    dependencies:
+      '@delta-comic/platform':
+        specifier: 'workspace:'
+        version: link:../platform
+      '@pinia/colada':
+        specifier: 'catalog:'
+        version: 2.0.0(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2)(vue@3.6.0-rc.18(typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2)))(vue@3.6.0-rc.18(typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2))
+      '@tauri-apps/api':
+        specifier: 'catalog:'
+        version: 2.13.0
+      '@tauri-apps/plugin-shell':
+        specifier: 'catalog:'
+        version: 2.6.0
+      '@vueuse/core':
+        specifier: 'catalog:'
+        version: 15.1.0(vue@3.6.0-rc.18(typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2))
+      es-toolkit:
+        specifier: 'catalog:'
+        version: 1.53.2
+      linkify-it:
+        specifier: 'catalog:'
+        version: 6.1.0
+      markdown-it:
+        specifier: 'catalog:'
+        version: 15.0.3
+      motion-v:
+        specifier: 'catalog:'
+        version: 2.13.0(@vueuse/core@15.1.0(vue@3.6.0-rc.18(typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2)))(vue@3.6.0-rc.18(typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2))
+      naive-ui:
+        specifier: 'catalog:'
+        version: 2.45.3(vue@3.6.0-rc.18(typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2))
+      swiper:
+        specifier: 'catalog:'
+        version: 14.5.0
+      tailwind-merge:
+        specifier: 'catalog:'
+        version: 3.7.3
+      tlds:
+        specifier: 'catalog:'
+        version: 1.261.0
+      vue:
+        specifier: 'catalog:'
+        version: 3.6.0-rc.18(typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2)
+      vue-component-type-helpers:
+        specifier: 'catalog:'
+        version: 4.0.0-alpha.8
+      vue-router:
+        specifier: 'catalog:'
+        version: 5.6.1(@pinia/colada@2.0.0(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2)(vue@3.6.0-rc.18(typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2)))(vue@3.6.0-rc.18(typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2)))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(@vitejs/devtools@0.7.6)(@volar/typescript@2.4.32(typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2))(jiti@2.7.0)(tsrs@7.1.0-rc.1)(typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2)(vue-tsc@3.4.0(typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2))(yaml@2.9.1))(@vue/compiler-sfc@3.6.0-rc.18)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2)(vue@3.6.0-rc.18(typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2)))(rolldown@1.4.0)(vue@3.6.0-rc.18(typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2))
 
   script/codegen:
     dependencies:

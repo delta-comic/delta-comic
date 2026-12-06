@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { FavouriteDB } from '@delta-comic/platform/db'
 import { UniImage } from '@delta-comic/platform/model'
+import { DcState, DcImage } from '@delta-comic/ui'
 import { NIcon, NEmpty, NButton } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
 
 import { Icons } from '@/components/icons'
-import { DcState, DcImage } from '@/ui'
 
 const props = withDefaults(defineProps<{ isCardMode?: boolean; card: FavouriteDB.Card }>(), {
   isCardMode: true,

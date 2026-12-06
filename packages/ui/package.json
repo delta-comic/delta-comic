@@ -1,0 +1,39 @@
+{
+  "name": "@delta-comic/ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "delta-comic-workspace": "./src/index.ts"
+    },
+    "./components": {
+      "delta-comic-workspace": "./src/components.ts"
+    },
+    "./markdown": {
+      "delta-comic-workspace": "./src/components/DcMarkdown/index.vue"
+    },
+    "./download": {
+      "delta-comic-workspace": "./src/message/download.ts"
+    },
+    "./declarations": "./dist/ui.d.mts",
+    "./tailwind.css": "./src/tailwind.css"
+  },
+  "dependencies": {
+    "@delta-comic/platform": "workspace:",
+    "@pinia/colada": "catalog:",
+    "@tauri-apps/api": "catalog:",
+    "@tauri-apps/plugin-shell": "catalog:",
+    "@vueuse/core": "catalog:",
+    "es-toolkit": "catalog:",
+    "linkify-it": "catalog:",
+    "markdown-it": "catalog:",
+    "motion-v": "catalog:",
+    "naive-ui": "catalog:",
+    "swiper": "catalog:",
+    "tailwind-merge": "catalog:",
+    "tlds": "catalog:",
+    "vue": "catalog:",
+    "vue-component-type-helpers": "catalog:",
+    "vue-router": "catalog:"
+  }
+}

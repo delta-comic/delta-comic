@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { cn } from '@/ui/utils'
+import { cn } from '../utils'
 
 defineOptions({ inheritAttrs: false })
 defineProps<{ title?: string; inset?: boolean; border?: boolean }>()

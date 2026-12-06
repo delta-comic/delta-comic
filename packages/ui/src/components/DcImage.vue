@@ -15,8 +15,8 @@ import {
   watch,
 } from 'vue'
 
-import { translateUi } from '@/ui/i18n'
-import { cn } from '@/ui/utils'
+import { translateUi } from '../i18n'
+import { cn } from '../utils'
 
 import DcLoading from './DcLoading.vue'
 import { WarningRound } from './icons'

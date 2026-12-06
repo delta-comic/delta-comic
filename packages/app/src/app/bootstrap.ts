@@ -1,3 +1,9 @@
+import {
+  configureUiI18n,
+  DcConfigProvider,
+  type UiMessageKey,
+  type UiMessageParams,
+} from '@delta-comic/ui'
 import { PiniaColada } from '@pinia/colada'
 import { isTauri } from '@tauri-apps/api/core'
 import { listen, TauriEvent } from '@tauri-apps/api/event'
@@ -20,8 +26,8 @@ import { createApp, defineComponent, h, vaporInteropPlugin, watch } from 'vue'
 import { DataLoaderPlugin } from 'vue-router/experimental'
 
 import { i18n } from '@/i18n'
-import { appLogger } from '@/logger'
 import '@/index.css'
+import { appLogger } from '@/logger'
 import {
   prepareAppPluginHost,
   disposeAppPluginHost,
@@ -31,7 +37,6 @@ import {
 } from '@/native'
 import { useConfig } from '@/plugin'
 import { router } from '@/router'
-import { configureUiI18n, DcConfigProvider, type UiMessageKey, type UiMessageParams } from '@/ui'
 
 import AppSetup from './AppSetup.vue'
 
@@ -50,7 +55,7 @@ configureCoreHost({
   ui: {
     warning: message => window.$message.warning(message),
     async createDownloadMessage(title, bind) {
-      const { createDownloadMessage } = await import('@/ui/message/download')
+      const { createDownloadMessage } = await import('@delta-comic/ui/download')
       return createDownloadMessage(title, bind)
     },
   },

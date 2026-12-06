@@ -20,10 +20,9 @@ import {
   UniResource,
   UniUser,
 } from '@delta-comic/platform/model'
+import { environmentRegistry } from '@delta-comic/ui'
 import { Service, type Context } from 'cordis'
 import { shallowReactive } from 'vue'
-
-import { environmentRegistry } from '@/ui/environment/registry'
 
 import { selectFastestEndpoint } from './adapters/endpointProbe'
 import { pluginI18n } from './adapters/i18n'

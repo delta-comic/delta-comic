@@ -50,6 +50,7 @@
   },
   "devDependencies": {
     "@delta-comic/platform": "workspace:",
+    "@delta-comic/ui": "workspace:",
     "vue": "catalog:"
   },
   "peerDependencies": {

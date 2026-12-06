@@ -8,7 +8,7 @@ import { openExternal } from '@/native/platform'
 
 import pkg from '../../package.json'
 
-const DcMarkdown = defineAsyncComponent(() => import('@/ui/components/DcMarkdown/index.vue'))
+const DcMarkdown = defineAsyncComponent(() => import('@delta-comic/ui/markdown'))
 const { t } = useI18n()
 const markdown = computedAsync(async onCancel => {
   const controller = new AbortController()

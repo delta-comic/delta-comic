@@ -1,12 +1,12 @@
+import { environmentRegistry } from '@delta-comic/ui'
+import * as components from '@delta-comic/ui/components'
 import { expect, it, vi } from 'vite-plus/test'
 import { createApp, h, markRaw, nextTick, ref } from 'vue'
 
 import { hostSeed } from '../../../src/plugin/seed'
-import * as components from '../../../src/ui/components'
-import { environmentRegistry } from '../../../src/ui/environment/registry'
 
 it('shares every Dc component with plugins under its source name', () => {
-  const sources = import.meta.glob('../../../src/ui/**/{Dc*.vue,Dc*/index.vue}')
+  const sources = import.meta.glob('../../../../ui/src/**/{Dc*.vue,Dc*/index.vue}')
   const names = Object.keys(sources).map(path => {
     const parts = path.split('/')
     const filename = parts.at(-1)

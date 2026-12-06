@@ -5,8 +5,7 @@ import { computed, markRaw, nextTick, onUnmounted, shallowReactive, shallowRef, 
 import { useTemplateRef } from 'vue'
 import type { ComponentExposed } from 'vue-component-type-helpers'
 
-import { cn, toUnionSource } from '@/ui/utils'
-
+import { cn, toUnionSource } from '../utils'
 import type { RawSource, StyleProps } from '../utils'
 
 import DcContent from './DcContent.vue'
