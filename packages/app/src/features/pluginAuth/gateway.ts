@@ -4,8 +4,8 @@ import { h, ref } from 'vue'
 
 import { translateText } from '@/i18n/index'
 import { localizeForm } from '@/i18n/pluginText'
-import type { PluginAuthGateway, User } from '@/plugin'
 import { pluginStore } from '@/plugin'
+import type { PluginAuthGateway, User } from '@/plugin'
 import { createForm } from '@/ui'
 
 import { createPluginAuthGateway as createCorePluginAuthGateway, raceAbort } from './gatewayCore'

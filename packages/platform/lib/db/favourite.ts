@@ -6,8 +6,8 @@ import {
   type EntryKey,
 } from '@pinia/colada'
 import type { Kysely, Selectable, SelectQueryBuilder } from 'kysely'
-import type { MaybeRefOrGetter } from 'vue'
 import { toValue } from 'vue'
+import type { MaybeRefOrGetter } from 'vue'
 
 import type { FavouriteCardTable } from './generated/favourite_card.table'
 import type { FavouriteItemTable as GeneratedFavouriteItemTable } from './generated/favourite_item.table'

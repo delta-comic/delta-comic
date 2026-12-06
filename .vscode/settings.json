@@ -8,9 +8,9 @@
   "tailwindCSS.classFunctions": ["twMerge", "cn"],
   "tailwindCSS.classAttributes": ["class", "className", "ngClass", "class:list", ":class"],
   "[markdown]": { "editor.defaultFormatter": "DavidAnson.vscode-markdownlint" },
-  "js/ts.tsdk.path": "node_modules/typescript/lib",
-  "js/ts.tsdk.promptToUseWorkspaceVersion": true,
   "i18n-ally.localesPaths": ["packages/app/src/i18n", "packages/app/src/i18n/locales"],
-  "js/ts.experimental.useTsgo": false,
-  "[json]": { "editor.defaultFormatter": "oxc.oxc-vscode" }
+  "[json]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+  "js/ts.experimental.useTsgo": true,
+  "js/ts.tsdk.path": "./node_modules/tsrs/tsdk",
+  "js/ts.trace.server": "verbose"
 }

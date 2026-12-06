@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { logger } from '@delta-comic/platform/logger'
-import type { DropdownOption } from 'naive-ui'
 import {
   NScrollbar,
   NAlert,
@@ -12,6 +11,7 @@ import {
   NModal,
   NInput,
 } from 'naive-ui'
+import type { DropdownOption } from 'naive-ui'
 import semver from 'semver'
 import { computed, shallowReactive, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'

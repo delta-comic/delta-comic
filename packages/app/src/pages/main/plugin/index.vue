@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { logger } from '@delta-comic/platform/logger'
 import { type MenuOption, NIcon, NMenu, NButton } from 'naive-ui'
-import type { Component } from 'vue'
 import { computed, h, shallowRef } from 'vue'
+import type { Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, RouterView } from 'vue-router'
 

@@ -2,19 +2,19 @@ import type { PluginArchiveDB } from '@delta-comic/platform/db'
 import type { PluginManifest } from '@delta-comic/platform/model'
 import { describe, expect, it, vi } from 'vite-plus/test'
 
-import type {
-  PluginArchiveRepository,
-  PluginFileReplacement,
-  PluginFileStore,
-  PluginPackageCodec,
-  PluginSourceResolver,
-} from '../../../../src/plugin/install/index'
 import {
   DevServerSourceResolver,
   GitHubSourceResolver,
   HttpSourceResolver,
   MarketplaceSourceResolver,
   PluginInstallService,
+} from '../../../../src/plugin/install/index'
+import type {
+  PluginArchiveRepository,
+  PluginFileReplacement,
+  PluginFileStore,
+  PluginPackageCodec,
+  PluginSourceResolver,
 } from '../../../../src/plugin/install/index'
 
 class MemoryPluginFileStore implements PluginFileStore {
