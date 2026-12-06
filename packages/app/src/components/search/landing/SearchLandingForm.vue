@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { NButton, NIcon, NInput } from 'naive-ui'
 import { onMounted, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -8,9 +7,9 @@ import { Icons } from '@/components/icons'
 const query = defineModel<string>({ required: true })
 const emit = defineEmits<{ back: []; submit: [] }>()
 const { t } = useI18n()
-const input = useTemplateRef<InstanceType<typeof NInput>>('input')
+const input = useTemplateRef<HTMLInputElement>('input')
 
-onMounted(() => input.value?.focus())
+onMounted(() => input.value?.focus({ preventScroll: true }))
 </script>
 
 <template>
@@ -19,31 +18,48 @@ onMounted(() => input.value?.focus())
     action="/"
     @submit.prevent="emit('submit')"
   >
-    <NButton
-      class="text-4xl! leading-none!"
-      text
-      circle
-      attr-type="button"
+    <button
+      type="button"
+      class="cursor-pointer border-0 bg-transparent p-0 text-4xl leading-none text-dc-text"
       :aria-label="t('common.actions.back')"
       @click="emit('back')"
     >
       <span aria-hidden="true">‹</span>
-    </NButton>
-    <NInput
-      ref="input"
-      v-model:value="query"
-      class="min-w-0"
-      round
-      clearable
-      :placeholder="t('search.placeholder.full')"
-      :input-props="{ autocomplete: 'off', enterkeyhint: 'search', spellcheck: false }"
+    </button>
+    <div
+      class="flex h-8.5 min-w-0 items-center gap-2 rounded-full border border-dc-border bg-dc-surface px-3 focus-within:border-dc-primary"
     >
-      <template #prefix>
-        <NIcon size="1.35rem"><Icons.material.SearchFilled /></NIcon>
-      </template>
-    </NInput>
-    <NButton class="text-base!" text type="primary" attr-type="submit">
+      <Icons.material.SearchFilled aria-hidden="true" class="size-5 shrink-0" />
+      <input
+        ref="input"
+        v-model="query"
+        type="text"
+        autocomplete="off"
+        enterkeyhint="search"
+        :spellcheck="false"
+        :placeholder="t('search.placeholder.full')"
+        :aria-label="t('search.placeholder.full')"
+        class="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-dc-text outline-none"
+      />
+      <button
+        v-if="query"
+        type="button"
+        :aria-label="t('search.actions.clear')"
+        class="cursor-pointer border-0 bg-transparent p-0 text-dc-text-secondary"
+        @mousedown.prevent
+        @click="
+          query = '';
+          input?.focus()
+        "
+      >
+        <Icons.material.CloseRound aria-hidden="true" class="size-4" />
+      </button>
+    </div>
+    <button
+      type="submit"
+      class="cursor-pointer border-0 bg-transparent px-1 text-base text-dc-primary"
+    >
       {{ t('search.actions.search') }}
-    </NButton>
+    </button>
   </form>
 </template>

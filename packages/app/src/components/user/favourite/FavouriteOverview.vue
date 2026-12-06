@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { DBUtils, FavouriteDB, useNativeStore } from '@delta-comic/platform/db'
-import { type UniItemRaw } from '@delta-comic/platform/model'
 import { useTemp } from '@delta-comic/platform/utils'
 import { uniqBy } from 'es-toolkit/compat'
 import { useMessage, NIcon, NButton } from 'naive-ui'
@@ -65,7 +64,6 @@ const syncFromCloud = () =>
             t('favourite.sync.persist', { plugin: pluginStore.displayName(plugin) }),
             c =>
               DBUtils.withTransition(async trx => {
-                let diff: UniItemRaw[] = []
                 c.retryable = true
                 c.description = t('favourite.sync.writing')
                 await createCard({
@@ -91,11 +89,11 @@ const syncFromCloud = () =>
                 const pluginItems = allItems
                   .filter(item => item.item.$$plugin === plugin)
                   .map(item => item.item)
-                diff = uniqBy(
-                  pluginItems.filter(item => !downloadItems.some(remote => item.id === remote.id)),
+                const remoteIds = new Set(downloadItems.map(item => item.id))
+                return uniqBy(
+                  pluginItems.filter(item => !remoteIds.has(item.id)),
                   item => item.id,
                 )
-                return diff
               }),
           )
 

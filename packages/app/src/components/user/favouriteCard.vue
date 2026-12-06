@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { FavouriteDB } from '@delta-comic/platform/db'
 import { UniImage } from '@delta-comic/platform/model'
-import { isEmpty } from 'es-toolkit/compat'
 import { NIcon, NEmpty, NButton } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
 
@@ -14,16 +13,18 @@ const props = withDefaults(defineProps<{ isCardMode?: boolean; card: FavouriteDB
 const emit = defineEmits<{ open: []; play: [] }>()
 const { t } = useI18n()
 
-const { state: favouriteItems } = FavouriteDB.useQueryItem<
-  Array<FavouriteDB.Item & { item: import('@delta-comic/platform/model').UniItemRaw; key: string }>
->(
-  db =>
-    db
+const { state: favouriteItems } = FavouriteDB.useQueryItem(
+  db => {
+    const folder = db
       .where('belongTo', '=', props.card.createAt)
       .innerJoin('itemStore', 'favouriteItem.itemKey', 'itemStore.key')
-      .selectAll()
+    const count = folder.select(eb => eb.fn.countAll<number>().as('total'))
+    return folder
+      .select(['itemStore.item', 'favouriteItem.itemKey', count.as('total')])
       .orderBy('addTime', 'desc')
-      .execute(),
+      .limit(3)
+      .execute()
+  },
   [props.card.createAt],
   () => [],
 )
@@ -47,7 +48,7 @@ const { state: favouriteItems } = FavouriteDB.useQueryItem<
             </NIcon>
             <span class="mx-1">·</span>
           </template>
-          {{ t('common.units.contentCount', { count: items.length }) }}
+          {{ t('common.units.contentCount', { count: items[0]?.total ?? 0 }) }}
           <NIcon size="15px">
             <Icons.material.ArrowForwardIosRound />
           </NIcon>
@@ -55,13 +56,13 @@ const { state: favouriteItems } = FavouriteDB.useQueryItem<
       </div>
       <div class="mt-3 flex w-full justify-around">
         <NEmpty
-          v-if="isEmpty(items)"
+          v-if="!items.length"
           :description="t('common.status.noResults')"
           class="w-full justify-center!"
         />
         <template v-else>
           <div
-            v-for="{ item, itemKey } of items.slice(0, 3)"
+            v-for="{ item, itemKey } of items"
             :key="itemKey"
             class="flex w-[30%] flex-col gap-2"
           >
@@ -110,7 +111,7 @@ const { state: favouriteItems } = FavouriteDB.useQueryItem<
             </NIcon>
             <span class="mx-1">·</span>
           </template>
-          {{ t('common.units.contentCount', { count: items.length }) }}
+          {{ t('common.units.contentCount', { count: items[0]?.total ?? 0 }) }}
         </div>
       </div>
 

@@ -3,7 +3,6 @@ import { useDialog, useLoadingBar, useMessage } from 'naive-ui'
 import { onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { createPluginAuthGateway } from '@/features/pluginAuth/gateway'
 import { appLogger } from '@/logger'
 import { configurePluginHost, loadEnabledPlugins } from '@/plugin'
 
@@ -14,7 +13,18 @@ const { t } = useI18n()
 window.$message = useMessage()
 window.$loading = useLoadingBar()
 window.$dialog = useDialog()
-configurePluginHost({ auth: createPluginAuthGateway(() => t('common.actions.confirm')) })
+configurePluginHost({
+  auth: {
+    async authenticate(plugin, auth, signal) {
+      const { createPluginAuthGateway } = await import('@/features/pluginAuth/gateway')
+      return createPluginAuthGateway(() => t('common.actions.confirm')).authenticate(
+        plugin,
+        auth,
+        signal,
+      )
+    },
+  },
+})
 
 onMounted(() => {
   void loadEnabledPlugins().catch(error => {

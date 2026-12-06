@@ -9,6 +9,7 @@ interface ItemSpace<T> {
   top: number
   left: number
   bottom: number
+  maxBottom: number
   height: number
 }
 
@@ -100,6 +101,7 @@ const itemSpaces = computed<ItemSpace<T>[]>(() => {
   if (containerWidth.value <= 0) return []
 
   const columnHeights = Array.from({ length: columnCount.value }, () => $props.padding)
+  let maxBottom = -Infinity
   return $props.items.map((item, index) => {
     let column = 0
     for (let candidate = 1; candidate < columnHeights.length; candidate++) {
@@ -109,6 +111,7 @@ const itemSpaces = computed<ItemSpace<T>[]>(() => {
     const height = Math.max(0, $props.calcItemHeight(item, columnWidth.value))
     const top = columnHeights[column]
     const bottom = top + height
+    maxBottom = Math.max(maxBottom, bottom)
     columnHeights[column] = bottom + $props.gap
 
     return {
@@ -118,14 +121,14 @@ const itemSpaces = computed<ItemSpace<T>[]>(() => {
       top,
       left: $props.padding + column * (columnWidth.value + $props.gap),
       bottom,
+      maxBottom,
       height,
     }
   })
 })
 
 const contentHeight = computed(() => {
-  if (!itemSpaces.value.length) return $props.padding * 2
-  return Math.max(...itemSpaces.value.map(item => item.bottom)) + $props.padding
+  return (itemSpaces.value.at(-1)?.maxBottom ?? $props.padding) + $props.padding
 })
 
 const visibleItemSpaces = computed(() => {
@@ -135,7 +138,25 @@ const visibleItemSpaces = computed(() => {
   const [before, after] = $props.preloadScreenCount
   const viewportStart = Math.max(0, scrollTop.value - Math.max(0, before) * viewportHeight.value)
   const viewportEnd = scrollTop.value + (Math.max(0, after) + 1) * viewportHeight.value
-  return itemSpaces.value.filter(item => item.bottom > viewportStart && item.top < viewportEnd)
+  const spaces = itemSpaces.value
+  if ($props.gap < 0) {
+    return spaces.filter(item => item.bottom > viewportStart && item.top < viewportEnd)
+  }
+
+  // A tall item can extend past several later items in shorter columns.
+  let low = 0
+  let high = spaces.length
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2)
+    if (spaces[mid].maxBottom <= viewportStart) low = mid + 1
+    else high = mid
+  }
+
+  const visible: ItemSpace<T>[] = []
+  for (let i = low; i < spaces.length && spaces[i].top < viewportEnd; i++) {
+    if (spaces[i].bottom > viewportStart) visible.push(spaces[i])
+  }
+  return visible
 })
 
 function getItemKey(space: ItemSpace<T>) {

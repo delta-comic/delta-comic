@@ -30,6 +30,13 @@ export default defineConfig(() => ({
               .replaceAll('\\', '/')
               .replace(/\/index\.vue$/, '.vue'),
         },
+        // These records make up the default home screen and its search entry.
+        importMode: file =>
+          /\/pages\/main\/(?:home\/(?:random\/)?|search\/)?index\.vue$/.test(
+            file.replaceAll('\\', '/'),
+          )
+            ? 'sync'
+            : 'async',
         dts: resolve(import.meta.dirname, 'typed-router.d.ts'),
         exclude: ['**/components/**', '**/*.impl.vue', '**/*.desktop.vue', '**/*.mobile.vue'],
         // `index.vue` directories keep the existing route names used by the app.

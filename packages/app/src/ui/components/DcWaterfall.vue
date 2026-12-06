@@ -201,7 +201,7 @@ defineSlots<{
         :preloadScreenCount="[0, 1]"
         ref="waterfallEl"
         v-slot="{ item, index }: { item: T; index: number }"
-        :calcItemHeight="item => sizeMap.get(item) ?? minHeight"
+        :calcItemHeight="item => sizeMap.get(item) ?? (minHeight > 0 ? minHeight : 130)"
         class="waterfall"
         :minColumnCount="column[0]"
         :maxColumnCount="column[1]"

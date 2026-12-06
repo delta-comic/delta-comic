@@ -1,5 +1,3 @@
-import JSZip from 'jszip'
-
 import { validateArtifact } from './artifact'
 import type { DecodedPluginPackage, PluginPackageCodec } from './contracts'
 import { parsePluginManifest, safePluginPath } from './manifest'
@@ -14,6 +12,7 @@ export class ZipPackageCodec implements PluginPackageCodec {
   public async decode(file: File, signal: AbortSignal): Promise<DecodedPluginPackage> {
     const bytes = new Uint8Array(await file.arrayBuffer())
     signal.throwIfAborted()
+    const { default: JSZip } = await import('jszip')
     const archive = await JSZip.loadAsync(bytes)
     const manifestFile = archive.file('manifest.json')
     if (!manifestFile) throw new Error('plugin archive does not contain manifest.json')
