@@ -18,7 +18,8 @@ provide(isShowMainHomeNavBar, isShowNavBar)
 
 const openSearch = () => $router.force.push({ name: '/main/search' })
 
-const app = useAppStore()
+const isMobile = __DC_APP_TARGET__ === 'mobile'
+const app = isMobile ? useAppStore() : undefined
 const pluginStore = usePluginStore()
 
 const tabItem = computed(() =>
@@ -55,7 +56,7 @@ const tabs = computed(() => [
     ]"
     class="relative flex h-13.5 w-full items-center overflow-hidden bg-(--dc-surface) transition-transform duration-200 *:overflow-hidden"
   >
-    <div class="ml-1 size-10.25!">
+    <div v-if="app" class="ml-1 size-10.25!">
       <Teleport to="#popups">
         <DcImage
           :src="app.activatedUser?.avatar ?? userIcon"

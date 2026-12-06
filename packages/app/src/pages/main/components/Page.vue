@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router'
 import AppNavigation from '@/components/navigation/AppNavigation'
 
 import ForkSelect from './ForkSelect.vue'
+const isDesktop = __DC_APP_TARGET__ === 'desktop'
 const route = useRoute()
 const isStandalonePage = computed(() => route.name === '/main/search')
 const activeNavigation = computed(() => {
@@ -33,7 +34,14 @@ const showForkSelect = shallowRef(false)
 </script>
 
 <template>
-  <div class="size-full overflow-hidden">
+  <div
+    class="size-full overflow-hidden"
+    :class="{
+      'grid': isDesktop,
+      'grid-cols-1': isDesktop && isStandalonePage,
+      'grid-cols-[88px_minmax(0,1fr)]': isDesktop && !isStandalonePage,
+    }"
+  >
     <AppNavigation
       v-if="!isStandalonePage"
       :active="activeNavigation"
@@ -42,9 +50,11 @@ const showForkSelect = shallowRef(false)
     <main
       class="overflow-hidden"
       :class="
-        isStandalonePage
-          ? 'h-full'
-          : 'h-[calc(100%-var(--dc-navigation-height)-var(--safe-area-inset-bottom))]'
+        isDesktop
+          ? 'h-full min-w-0 bg-dc-page *:mx-auto *:max-w-[1600px]'
+          : isStandalonePage
+            ? 'h-full'
+            : 'h-[calc(100%-var(--dc-navigation-height)-var(--safe-area-inset-bottom))]'
       "
     >
       <slot />

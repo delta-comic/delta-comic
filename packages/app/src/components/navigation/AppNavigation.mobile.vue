@@ -1,58 +1,17 @@
 <script setup lang="ts">
 import { NIcon } from 'naive-ui'
-import { computed, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { Icons } from '@/components/icons'
-import { appNavigation } from '@/native/clientHost'
 
 import AppNavigationItem from './AppNavigationItem'
+import { useNavigationItems } from './useNavigationItems'
 
 defineProps<{ active: string }>()
 defineEmits<{ create: [] }>()
 const { t } = useI18n()
 
-const items = computed<
-  Array<{ className: string; icon?: Component; key: string; label: string; to: string }>
->(() => [
-  {
-    className: 'col-start-1 ',
-    icon: Icons.other.HomeTab,
-    key: 'home',
-    label: t('navigation.home'),
-    to: '/main/home',
-  },
-  {
-    className: 'col-start-2 ',
-    icon: Icons.other.SubscribeTab,
-    key: 'subscribe',
-    label: t('navigation.subscribe'),
-    to: '/main/subscribe',
-  },
-  {
-    className: 'col-start-4 ',
-    icon: Icons.material.ShoppingBagOutlined,
-    key: 'plugin',
-    label: t('navigation.plugin'),
-    to: '/main/plugin',
-  },
-  {
-    className: 'col-start-5 ',
-    icon: Icons.other.UserTab,
-    key: 'user',
-    label: t('navigation.user'),
-    to: '/main/user',
-  },
-  ...appNavigation
-    .filter(({ item }) => item.navigation)
-    .map(({ item, owner }) => ({
-      className: 'col-start-1 ',
-      icon: item.icon,
-      key: `${owner}:${item.path}`,
-      label: item.title,
-      to: item.path,
-    })),
-])
+const items = useNavigationItems()
 </script>
 
 <template>

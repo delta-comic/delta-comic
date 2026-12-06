@@ -1,15 +1,10 @@
-import {
-  defineMutation,
-  useMutation,
-  useQueryCache,
-  useQuery as useColadaQuery,
-  type EntryKey,
-} from '@pinia/colada'
-import type { Kysely, Selectable, SelectQueryBuilder } from 'kysely'
+import { defineMutation, useMutation, useQueryCache } from '@pinia/colada'
+import type { Kysely, Selectable } from 'kysely'
 
 import { SourcedValue, type SourcedKeyType } from '../model'
 
 import type { SubscribeTable } from './generated/subscribe.table'
+import { createTableQuery } from './tableQuery'
 import { CommonQueryKey, withTransition } from './utils'
 
 import type { DB } from '.'
@@ -74,19 +69,4 @@ export const useRemove = defineMutation(() => {
   return { ...mutation, remove: mutateAsync, key }
 })
 
-export const useQuery = <T>(
-  query: (db: SelectQueryBuilder<DB, 'subscribe', {}>) => Promise<T>,
-  otherKeys: readonly EntryKey[] = [],
-  initialData?: () => T,
-) =>
-  useColadaQuery({
-    query: async () => {
-      const { db } = await import('.')
-      return await query(db.selectFrom('subscribe'))
-    },
-    key: () => [CommonQueryKey.common, QueryKey.item, query, ...otherKeys],
-    staleTime: 15000,
-    refetchOnMount: 'always',
-    initialData,
-    initialDataUpdatedAt: 0,
-  })
+export const useQuery = createTableQuery(db => db.selectFrom('subscribe'), QueryKey.item)

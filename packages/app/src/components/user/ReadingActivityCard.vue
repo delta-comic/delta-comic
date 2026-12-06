@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import type { ItemStoreDB, RecentDB } from '@delta-comic/platform/db'
+import type { ItemStoreDB } from '@delta-comic/platform/db'
 import { UniItem } from '@delta-comic/platform/model'
 import dayjs from 'dayjs'
 import { NIcon } from 'naive-ui'
-import { computed } from 'vue'
+import { computed, type Component } from 'vue'
 
 import { Icons } from '@/components/icons'
 import { DcVar } from '@/ui'
 import { createDateString } from '@/utils/date'
-const $props = defineProps<{ item: ItemStoreDB.StoredItem & RecentDB.Item }>()
+const $props = defineProps<{
+  item: ItemStoreDB.StoredItem & { timestamp: number }
+  timestampIcon: Component
+}>()
 
 const instance = computed(() => UniItem.create($props.item.item))
 </script>
@@ -24,7 +27,7 @@ const instance = computed(() => UniItem.create($props.item.item))
       </div>
       <div class="flex flex-nowrap items-center dc-ellipsis *:text-nowrap">
         <NIcon color="var(--dc-text-secondary)" size="14px">
-          <Icons.material.TimerRound />
+          <component :is="timestampIcon" />
         </NIcon>
         <span class="mr-2 dc-interactive">{{ createDateString(dayjs(item.timestamp)) }}</span>
       </div>

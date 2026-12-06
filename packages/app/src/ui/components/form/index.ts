@@ -1,25 +1,12 @@
-import DcForm from './components/DcForm.vue'
-import DcFormCheckbox from './components/DcFormCheckbox.vue'
-import DcFormDate from './components/DcFormDate.vue'
-import DcFormDateRange from './components/DcFormDateRange.vue'
-import DcFormItem from './components/DcFormItem.vue'
-import DcFormNumber from './components/DcFormNumber.vue'
-import DcFormPairs from './components/DcFormPairs.vue'
-import DcFormRadio from './components/DcFormRadio.vue'
-import DcFormString from './components/DcFormString.vue'
-import DcFormSwitch from './components/DcFormSwitch.vue'
-
-export {
-  DcForm,
-  DcFormItem,
-  DcFormCheckbox,
-  DcFormString,
-  DcFormPairs,
-  DcFormDate,
-  DcFormDateRange,
-  DcFormRadio,
-  DcFormNumber,
-  DcFormSwitch,
-}
+export { default as DcForm } from './components/DcForm.vue'
+export { default as DcFormCheckbox } from './components/DcFormCheckbox.vue'
+export { default as DcFormDate } from './components/DcFormDate.vue'
+export { default as DcFormDateRange } from './components/DcFormDateRange.vue'
+export { default as DcFormItem } from './components/DcFormItem.vue'
+export { default as DcFormNumber } from './components/DcFormNumber.vue'
+export { default as DcFormPairs } from './components/DcFormPairs.vue'
+export { default as DcFormRadio } from './components/DcFormRadio.vue'
+export { default as DcFormString } from './components/DcFormString.vue'
+export { default as DcFormSwitch } from './components/DcFormSwitch.vue'
 
 export * from './functional'

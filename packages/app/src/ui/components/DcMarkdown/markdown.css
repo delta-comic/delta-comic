@@ -1,39 +1,24 @@
-@charset "UTF-8";
-/*
- * 适用于 core/typora-bear.scss。
- * 所有 typora-bear 主题，只需 import 这个文件，然后修改配色方案即可。
- */
-/*
- * Default theme，适用于 core/mweb-base.scss。
- * 取值参考 chrome 默认样式：
- * https://chromium.googlesource.com/chromium/blink/+/refs/heads/main/Source/core/css/html.css
- * 所有 import "core/mweb-base.scss" 的文件都应该同时导入此变量文件。
- */
-/* color */
-/* font & line */
-/* boxing */
-/* elememts */
-/* font */
-/* header */
-/* spacing */
-/* table */
-/* default color */
-/**
- * 在 bear 的主题中，某些变量的取值和其他变量是绑定的。
- * 统一写在这里，这个文件应该在变量文件的最后被引入。
- */
-/*
- * 基准样式，相当于 reset.css，使主题在不同平台下有统一的表现。
- * 各个属性的默认值为 chrome 的默认样式，见 variables/default.scss。
- */
 :root {
-  --text-color: #d9d7d1;
-  --bg-color: #1f232f;
-  --side-bar-bg-color: #1f232f;
-  --active-file-bg-color: #1f232f;
-  --rawblock-edit-panel-bd: #181c25;
-  --window-border: 0 solid #1f232f;
-  --control-text-color: #d9d7d1;
+  --dc-md-text: #6b6884;
+  --dc-md-background: #fafafa;
+  --dc-md-surface: white;
+  --dc-md-highlight: #e6f9bd;
+  --dc-md-muted: #8d8f95;
+  --dc-md-code: #272d38;
+  --dc-md-border: #bfc1c4;
+  --dc-md-heading: #4d5255;
+  --dc-md-comment: #7f7e7d;
+  --dc-md-number: #0087b2;
+  --dc-md-string: #357f1e;
+  --dc-md-keyword: #2576b1;
+  --dc-md-link: #e66700;
+  --text-color: var(--dc-md-text);
+  --bg-color: var(--dc-md-background);
+  --side-bar-bg-color: var(--dc-md-background);
+  --active-file-bg-color: var(--dc-md-background);
+  --rawblock-edit-panel-bd: var(--dc-md-surface);
+  --window-border: 0 solid var(--dc-md-background);
+  --control-text-color: var(--dc-md-text);
   --primary-color: var(--p-color);
   --primary-btn-border-color: var(--primary-color);
   --active-file-border-color: var(--primary-color);
@@ -43,6 +28,23 @@
   --search-select-text-color: var(--primary-color);
   --heading-char-color: var(--primary-color);
   /* Mermaid diagrams*/
+  --mermaid-theme: default;
+}
+
+:root[data-theme='dark'] {
+  --dc-md-text: #d9d7d1;
+  --dc-md-background: #1f232f;
+  --dc-md-surface: #181c25;
+  --dc-md-highlight: #116e54;
+  --dc-md-muted: #787e8c;
+  --dc-md-code: #cfd0cb;
+  --dc-md-border: #3c4254;
+  --dc-md-heading: #9faab9;
+  --dc-md-comment: #7e91a2;
+  --dc-md-number: #b0e27d;
+  --dc-md-string: #76d0ff;
+  --dc-md-keyword: #fea759;
+  --dc-md-link: initial;
   --mermaid-theme: dark;
 }
 
@@ -67,7 +69,7 @@
     Segoe UI Symbol,
     Noto Color Emoji;
   font-size: 16px;
-  color: #d9d7d1;
+  color: var(--dc-md-text);
   /* spacing */
   /* block */
   /* list */
@@ -190,7 +192,7 @@
   list-style-type: none;
 }
 #write a {
-  color: var(--primary-color);
+  color: var(--dc-md-link, var(--primary-color));
   text-decoration: underline;
 }
 #write a img {
@@ -215,24 +217,24 @@
   font-family: var(--monospace);
 }
 #write mark {
-  color: #d9d7d1;
+  color: var(--dc-md-text);
   padding: 0.2em 0;
-  background-color: #116e54;
+  background-color: var(--dc-md-highlight);
 }
 #write del,
 #write s {
-  color: #787e8c;
+  color: var(--dc-md-muted);
 }
 #write table {
-  color: #cfd0cb;
+  color: var(--dc-md-code);
   border-collapse: collapse;
-  background-color: #181c25;
+  background-color: var(--dc-md-surface);
   border-spacing: 2px;
   font-size: 1em;
 }
 #write th,
 #write td {
-  border-color: #3c4254;
+  border-color: var(--dc-md-border);
   border-width: 1px;
   border-style: solid;
 }
@@ -250,12 +252,12 @@
 #write pre.md-meta-block,
 #write .md-rawblock-control:not(.md-rawblock-tooltip) .md-rawblock-input {
   border-radius: 3px;
-  border: 1px solid #3c4254;
+  border: 1px solid var(--dc-md-border);
   padding: 10px;
-  background-color: #181c25;
+  background-color: var(--dc-md-surface);
 }
 #write .CodeMirror div.CodeMirror-cursor {
-  border-color: #d9d7d1;
+  border-color: var(--dc-md-text);
 }
 #write .md-math-block,
 #write .md-rawblock {
@@ -263,7 +265,7 @@
   margin-bottom: 1em;
 }
 #write .md-rawblock > .md-rawblock-tooltip {
-  background-color: #181c25;
+  background-color: var(--dc-md-surface);
   transition: 0.5s;
   display: block;
   visibility: hidden;
@@ -290,11 +292,11 @@
 #write h4,
 #write h5,
 #write h6 {
-  color: #9faab9;
+  color: var(--dc-md-heading);
 }
 #write del,
 #write s {
-  color: #787e8c;
+  color: var(--dc-md-muted);
 }
 #write u {
   text-decoration: none;
@@ -328,12 +330,12 @@
   border-radius: 4px;
   margin-left: 2px;
   margin-right: 2px;
-  border: 1px solid #3c4254;
-  background-color: #181c25;
+  border: 1px solid var(--dc-md-border);
+  background-color: var(--dc-md-surface);
   word-spacing: normal;
   line-height: 1.6;
   padding: 0 2px;
-  color: #cfd0cb;
+  color: var(--dc-md-code);
 }
 #write a {
   overflow-wrap: break-word;
@@ -351,7 +353,7 @@
   border: 0px;
   height: 1px;
   background-origin: content-box;
-  background-image: linear-gradient(90deg, #3c4254, #3c4254);
+  background-image: linear-gradient(90deg, var(--dc-md-border), var(--dc-md-border));
   background-repeat: no-repeat;
 }
 #write ul {
@@ -440,7 +442,7 @@
     opacity 0.3s;
 }
 #write .task-list-item.task-list-done > p {
-  color: #787e8c;
+  color: var(--dc-md-muted);
   text-decoration: line-through;
 }
 #write .task-list-item.task-list-done > p > .md-emoji {
@@ -453,13 +455,13 @@
   -webkit-appearance: initial;
   display: block;
   position: absolute;
-  border: 1px solid #3c4254;
+  border: 1px solid var(--dc-md-border);
   border-radius: 0.25rem;
   margin-left: -1.5rem;
   height: 1.2rem;
   width: 1.2rem;
   transition: border-color 0.3s;
-  background-color: #1f232f;
+  background-color: var(--dc-md-background);
 }
 #write .task-list-item > input:focus {
   outline: none;
@@ -489,7 +491,7 @@
   background: var(--primary-color);
 }
 #write .cm-s-inner .cm-comment {
-  color: #7e91a2;
+  color: var(--dc-md-comment);
 }
 #write .cm-s-inner .cm-property,
 #write .cm-s-inner .cm-tag {
@@ -500,23 +502,23 @@
   color: #999;
 }
 #write .cm-s-inner .cm-number {
-  color: #b0e27d;
+  color: var(--dc-md-number);
 }
 #write .cm-s-inner .cm-qualifier,
 #write .cm-s-inner .cm-string,
 #write .cm-s-inner .cm-string-2,
 #write .cm-s-inner .cm-builtin {
-  color: #76d0ff;
+  color: var(--dc-md-string);
 }
 #write .cm-s-inner .cm-attribute {
-  color: #76d0ff;
+  color: var(--dc-md-string);
 }
 #write .cm-s-inner .cm-operator {
   color: #920448;
 }
 #write .cm-s-inner .cm-atom,
 #write .cm-s-inner .cm-keyword {
-  color: #fea759;
+  color: var(--dc-md-keyword);
 }
 #write .cm-s-inner .cm-def,
 #write .cm-s-inner .cm-variable,
