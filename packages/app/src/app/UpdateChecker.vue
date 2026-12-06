@@ -8,7 +8,9 @@ import { openExternal } from '@/native/platform'
 
 import pkg from '../../package.json'
 
-const DcMarkdown = defineAsyncComponent(() => import('@delta-comic/ui/markdown'))
+const DcMarkdown = defineAsyncComponent(() =>
+  import('@delta-comic/ui/components').then(ui => ui.DcMarkdown),
+)
 const { t } = useI18n()
 const markdown = computedAsync(async onCancel => {
   const controller = new AbortController()

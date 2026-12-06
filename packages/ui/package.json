@@ -9,9 +9,6 @@
     "./components": {
       "delta-comic-workspace": "./src/components.ts"
     },
-    "./markdown": {
-      "delta-comic-workspace": "./src/components/DcMarkdown/index.vue"
-    },
     "./download": {
       "delta-comic-workspace": "./src/message/download.ts"
     },
