@@ -1,5 +1,5 @@
 {
-  "jsPlugins": ["twlinter"],
+  "jsPlugins": ["twlinter", "./script/lint/assertions.mjs"],
   "plugins": ["unicorn", "typescript", "vue"],
   "categories": { "correctness": "error" },
   "rules": {
@@ -7,9 +7,14 @@
     "twlinter/suggestCanonicalClasses": "error",
     "no-thenable": "allow"
   },
+  "overrides": [
+    {
+      "files": ["packages/*/src/**", "packages/*/lib/**", "script/*/src/**"],
+      "rules": { "delta/no-double-assertion": "error" }
+    }
+  ],
   "settings": { "vitest": { "typecheck": true } },
   "ignorePatterns": [
-    ".agents",
     ".vscode",
     "*.md",
     "packages/app/src/ui/components/DcPullRefresh.vue",

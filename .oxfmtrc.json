@@ -1,6 +1,5 @@
 {
   "ignorePatterns": [
-    ".agents/**",
     "typed-router.d.ts",
     "bindings.ts",
     "**/permissions/**",

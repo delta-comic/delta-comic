@@ -13,11 +13,8 @@
     "light.css",
     "dark.css",
     "pnpm-lock.yaml",
-    "skills-lock.json",
-    ".agents",
     ".planning",
     "target",
-    ".codex",
-    "AGENTS.md"
+    ".codex"
   ]
 }
