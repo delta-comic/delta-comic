@@ -83,7 +83,7 @@ tracing-subscriber = "0.3.23"
 url = "2.5.9"
 uuid = { version = "1.29.3", features = ["serde", "v4"] }
 windows-native-keyring-store = { version = "1.1.0", default-features = false }
-windows-sys = { version = "0.61.2", features = ["Win32_Storage_FileSystem"] }
+windows-sys = { version = "0.101.0", features = ["Win32_Storage_FileSystem"] }
 zeroize = "1.9.2"
 zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2"] }
 
