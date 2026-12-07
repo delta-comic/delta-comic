@@ -1,8 +1,7 @@
 import type { FormSingleConfigure } from '@delta-comic/platform/model'
+import { DcFormItem } from '@delta-comic/ui/components'
 import { expect, it, vi } from 'vite-plus/test'
 import { createApp } from 'vue'
-
-import DcFormItem from '@/ui/components/form/components/DcFormItem.vue'
 
 const configs: FormSingleConfigure[] = [
   { type: 'switch', info: 'Switch', defaultValue: false },

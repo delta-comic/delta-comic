@@ -1,12 +1,14 @@
+import { environmentKey } from '@delta-comic/ui'
+import * as components from '@delta-comic/ui/components'
+import { Context } from 'cordis'
 import { expect, it, vi } from 'vite-plus/test'
-import { createApp, h, markRaw, nextTick, ref } from 'vue'
+import { createApp, h, nextTick, ref } from 'vue'
 
 import { hostSeed } from '../../../src/plugin/seed'
-import * as components from '../../../src/ui/components'
-import { environmentRegistry } from '../../../src/ui/environment/registry'
+import { EnvironmentService, UiService } from '../../../src/plugin/services'
 
 it('shares every Dc component with plugins under its source name', () => {
-  const sources = import.meta.glob('../../../src/ui/**/{Dc*.vue,Dc*/index.vue}')
+  const sources = import.meta.glob('../../../../ui/src/**/{Dc*.vue,Dc*/index.vue}')
   const names = Object.keys(sources).map(path => {
     const parts = path.split('/')
     const filename = parts.at(-1)
@@ -21,21 +23,29 @@ it('renders changes to the host registry in the shared environment component', a
   const title = ref('Chapter one')
   const element = document.createElement('div')
   const app = createApp(() => h(components.DcEnvironment, { name: key, args: {} }))
+  const host = new Context()
+  await host.use(ctx => {
+    new EnvironmentService(ctx)
+    new UiService(ctx, () => 'plugin-test', {})
+  })
+  app.provide(environmentKey, host.environments)
   app.mount(element)
-  const unregister = environmentRegistry.register(
-    key,
-    markRaw(() => h('span', title.value)),
-  )
+  const plugin = host.use({
+    inject: ['ui'],
+    apply(ctx) {
+      ctx.ui.registerEnvironment(key, () => h('span', title.value))
+    },
+  })
   try {
     await vi.waitFor(() => expect(element.textContent).toBe('Chapter one'))
     title.value = 'Chapter two'
     await nextTick()
     expect(element.textContent).toBe('Chapter two')
-    unregister()
+    await plugin.dispose()
     await nextTick()
     expect(element.textContent).toBe('')
   } finally {
-    unregister()
     app.unmount()
+    await host.fiber.dispose()
   }
 })

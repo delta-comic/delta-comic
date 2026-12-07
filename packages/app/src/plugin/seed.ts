@@ -1,5 +1,6 @@
 import * as client from '@delta-comic/client'
 import { hostModuleIds } from '@delta-comic/platform/manifest'
+import * as ui from '@delta-comic/ui/components'
 import * as colada from '@pinia/colada'
 import * as cordis from 'cordis'
 import * as naive from 'naive-ui'
@@ -7,8 +8,6 @@ import * as pinia from 'pinia'
 import * as vue from 'vue'
 import * as router from 'vue-router'
 import * as experimental from 'vue-router/experimental'
-
-import * as ui from '@/ui/components'
 
 const namespaces = {
   vue,

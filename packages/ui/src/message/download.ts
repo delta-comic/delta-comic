@@ -9,8 +9,8 @@ import { NButton, NIcon, NIconWrapper, NProgress } from 'naive-ui'
 import { computed, h, nextTick, reactive, ref, Transition, TransitionGroup, watch } from 'vue'
 import type { Reactive, VNode } from 'vue'
 
-import DcLoading from '@/ui/components/DcLoading.vue'
-import { CloseRound, DoneRound, FileDownloadRound, ReloadOutlined } from '@/ui/components/icons'
+import DcLoading from '../components/DcLoading.vue'
+import { CloseRound, DoneRound, FileDownloadRound, ReloadOutlined } from '../components/icons'
 
 export interface DownloadMessageProgress extends DownloadMessageLoading {
   /** 0~100 */ progress: number

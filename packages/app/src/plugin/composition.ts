@@ -53,10 +53,10 @@ import { DatabasePluginArchiveRepository } from './adapters/pluginRepository'
 import { builtinPlugins, coreManifest } from './builtins'
 import { cfg } from './core/config'
 import { revisionKey } from './install/revision'
-import { hostSeed } from './seed'
 import {
   ConfigService,
   ContentService,
+  EnvironmentService,
   I18nService,
   RemoteService,
   ShareService,
@@ -120,7 +120,11 @@ export const pluginDiagnostics = new DiagnosticRecorder({
 
 const pluginFiles = createDefaultPluginFileStore()
 const repository = new DatabasePluginArchiveRepository()
-const registry = new ModuleRegistry(hostSeed)
+let moduleRegistry: ModuleRegistry | undefined
+async function getModuleRegistry() {
+  const { hostSeed } = await import('./seed')
+  return (moduleRegistry ??= new ModuleRegistry(hostSeed))
+}
 const storedReader = new StoredPluginModuleReader(pluginFiles)
 type Prepared = Awaited<ReturnType<typeof storedReader.prepare>>
 const active = new Map<string, { archive: PluginArchiveDB.Archive; prepared: Prepared }>()
@@ -218,8 +222,7 @@ pluginContext.logger.exporter({
   },
 })
 
-const refreshInstallations = async () => {
-  const archives = await repository.list()
+const refreshInstallations = (archives: PluginArchiveDB.Archive[]) => {
   pluginInstallations.clear()
   for (const builtin of builtinPlugins) {
     pluginInstallations.set(builtin.manifest.id, {
@@ -252,7 +255,7 @@ const mount = async (id: string, override?: readonly Component.Function[]) => {
   else {
     const selected = active.get(installation.manifest.package)
     if (!selected) throw new Error(`unregistered installation: ${id}`)
-    module = selected.prepared.load(registry)
+    module = selected.prepared.load(await getModuleRegistry())
   }
   if (override) module = { ...module, functions: override }
   loadedModules.set(id, module)
@@ -308,6 +311,7 @@ export const preparePluginHost = async (options: PreparePluginHostOptions) => {
       new RemoteService(ctx, owner)
       new ShareService(ctx, owner)
       new I18nService(ctx, owner)
+      new EnvironmentService(ctx)
       new UiService(ctx, owner, options.uiRegistrars ?? {})
       ctx.provide('database', options.database)
       ctx.provide('network', options.network ?? createClientNetwork(pluginDiagnostics, 'app'))
@@ -357,8 +361,8 @@ function declared(rows: PluginArchiveDB.Archive[]) {
 }
 export const loadEnabledPlugins = () =>
   managed(async () => {
-    await refreshInstallations()
     const rows = await repository.list()
+    refreshInstallations(rows)
     await pluginFiles.collectRevisions(
       new Set(
         rows.flatMap(row => (row.revision ? [revisionKey(row.pluginName, row.revision)] : [])),
@@ -374,6 +378,7 @@ export const loadEnabledPlugins = () =>
           if (active.has(name)) continue
           const archive = byName.get(name)!
           const prepared = await storedReader.prepare(archive)
+          const registry = await getModuleRegistry()
           registry.register(prepared.entry)
           active.set(name, { archive, prepared })
         }
@@ -416,6 +421,7 @@ async function replace(archive: PluginArchiveDB.Archive) {
   const order = dependencyOrder(graph, roots, coreManifest.version)
   const candidate = archive.enable ? await storedReader.prepare(archive) : undefined
   const before = new Map(active)
+  const registry = await getModuleRegistry()
   const affected = registry.freeze([name])
   async function stop() {
     for (const pkg of affected) {
@@ -516,10 +522,11 @@ export const setPluginConfig = (id: string, config: Record<string, unknown>) =>
   managed(async () => {
     const archive = await repository.find(id)
     if (!archive) throw new Error(`installed plugin not found: ${id}`)
-    const validationRegistry = new ModuleRegistry(hostSeed)
-    for (const { prepared } of active.values()) validationRegistry.register(prepared.entry)
     let module = loadedModules.get(id)
     if (!module && !archive.enable) {
+      const { hostSeed } = await import('./seed')
+      const validationRegistry = new ModuleRegistry(hostSeed)
+      for (const { prepared } of active.values()) validationRegistry.register(prepared.entry)
       const prepared = await storedReader.prepare(archive)
       validationRegistry.register(prepared.entry)
       module = prepared.load(validationRegistry)

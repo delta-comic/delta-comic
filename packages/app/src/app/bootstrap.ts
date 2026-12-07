@@ -1,3 +1,10 @@
+import {
+  configureUiI18n,
+  environmentKey,
+  DcConfigProvider,
+  type UiMessageKey,
+  type UiMessageParams,
+} from '@delta-comic/ui'
 import { PiniaColada } from '@pinia/colada'
 import { isTauri } from '@tauri-apps/api/core'
 import { listen, TauriEvent } from '@tauri-apps/api/event'
@@ -20,8 +27,8 @@ import { createApp, defineComponent, h, vaporInteropPlugin, watch } from 'vue'
 import { DataLoaderPlugin } from 'vue-router/experimental'
 
 import { i18n } from '@/i18n'
-import { appLogger } from '@/logger'
 import '@/index.css'
+import { appLogger } from '@/logger'
 import {
   prepareAppPluginHost,
   disposeAppPluginHost,
@@ -29,15 +36,8 @@ import {
   initializePlatform,
   openExternal,
 } from '@/native'
-import { useConfig } from '@/plugin'
+import { pluginContext, useConfig } from '@/plugin'
 import { router } from '@/router'
-import {
-  configureUiI18n,
-  createDownloadMessage,
-  DcConfigProvider,
-  type UiMessageKey,
-  type UiMessageParams,
-} from '@/ui'
 
 import AppSetup from './AppSetup.vue'
 
@@ -53,9 +53,15 @@ configureCoreHost({
     isNative: isTauri,
     listenResume: callback => listen(TauriEvent.WINDOW_RESUMED, callback),
   },
-  ui: { warning: message => window.$message.warning(message), createDownloadMessage },
+  ui: {
+    warning: message => window.$message.warning(message),
+    async createDownloadMessage(title, bind) {
+      const { createDownloadMessage } = await import('@delta-comic/ui/download')
+      return createDownloadMessage(title, bind)
+    },
+  },
 })
-await initializePlatform().then(v => {
+const platformReady = initializePlatform().then(v => {
   appLogger.scoped('platform').info('platform initialized', { nativeInsets: v || undefined })
   for (const direction of ['Top', 'Bottom', 'Left', 'Right'] as const)
     document.documentElement.style.setProperty(
@@ -65,7 +71,7 @@ await initializePlatform().then(v => {
 })
 const pinia = createPinia()
 setActivePinia(pinia)
-await prepareAppPluginHost()
+await Promise.all([platformReady, prepareAppPluginHost()])
 const app = createApp(
   defineComponent(() => {
     const themeColor = Color('#fb7299').hex()
@@ -112,6 +118,7 @@ const app = createApp(
       )
   }),
 )
+app.provide(environmentKey, pluginContext.environments)
 app.use(vaporInteropPlugin)
 app.use(DataLoaderPlugin, { router })
 app.use(pinia)

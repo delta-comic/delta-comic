@@ -17,7 +17,7 @@
   "ignorePatterns": [
     ".vscode",
     "*.md",
-    "packages/app/src/ui/components/DcPullRefresh.vue",
+    "packages/ui/src/components/DcPullRefresh.vue",
     "**/_lib/**",
     "packages/app/public/runtime/**"
   ],

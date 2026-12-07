@@ -51,7 +51,8 @@ const createDialect = async (): Promise<Dialect> => {
       import('@tauri-apps/plugin-sql'),
       import('kysely-dialect-tauri'),
     ])
-    const database = await Database.load('sqlite:app.db')
+    // The native SQL plugin opens and migrates app.db before the webview starts.
+    const database = Database.get('sqlite:app.db')
     databaseLogger.info('native sqlite dialect initialized')
     return new TauriSqliteDialect({ database })
   }

@@ -5,8 +5,7 @@ import { computed, markRaw, nextTick, onUnmounted, shallowReactive, shallowRef, 
 import { useTemplateRef } from 'vue'
 import type { ComponentExposed } from 'vue-component-type-helpers'
 
-import { cn, toUnionSource } from '@/ui/utils'
-
+import { cn, toUnionSource } from '../utils'
 import type { RawSource, StyleProps } from '../utils'
 
 import DcContent from './DcContent.vue'
@@ -201,7 +200,7 @@ defineSlots<{
         :preloadScreenCount="[0, 1]"
         ref="waterfallEl"
         v-slot="{ item, index }: { item: T; index: number }"
-        :calcItemHeight="item => sizeMap.get(item) ?? minHeight"
+        :calcItemHeight="item => sizeMap.get(item) ?? (minHeight > 0 ? minHeight : 130)"
         class="waterfall"
         :minColumnCount="column[0]"
         :maxColumnCount="column[1]"

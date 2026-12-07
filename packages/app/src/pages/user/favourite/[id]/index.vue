@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { db, DBUtils, FavouriteDB, useNativeStore } from '@delta-comic/platform/db'
+import { createLoadingMessage, DcState, DcWaterfall, DcCellGroup, DcCell } from '@delta-comic/ui'
 import { useDialog, NIcon, NButton, NDrawer, NPopconfirm } from 'naive-ui'
 import { computed, shallowRef } from 'vue'
 import { useTemplateRef } from 'vue'
@@ -13,7 +14,6 @@ import FavouriteItem from '@/components/user/favouriteItem.vue'
 import FavouriteSelect from '@/components/user/userFavouriteSelect.vue'
 import Layout from '@/components/user/userLayout.vue'
 import { pluginName } from '@/symbol'
-import { createLoadingMessage, DcState, DcWaterfall, DcCellGroup, DcCell } from '@/ui'
 
 const $route = useRoute<'/user/favourite/[id]'>()
 const $router = useRouter()

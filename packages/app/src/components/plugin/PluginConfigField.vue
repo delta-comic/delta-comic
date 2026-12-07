@@ -1,8 +1,5 @@
 <script setup lang="ts">
 import type { FormSingleConfigure } from '@delta-comic/platform/model'
-import { NPopselect, NModal } from 'naive-ui'
-import { computed } from 'vue'
-
 import {
   DcCell,
   DcFormSwitch,
@@ -12,7 +9,9 @@ import {
   DcFormDate,
   DcFormDateRange,
   DcFormPairs,
-} from '@/ui'
+} from '@delta-comic/ui'
+import { NPopselect, NModal } from 'naive-ui'
+import { computed } from 'vue'
 
 const props = defineProps<{ config: FormSingleConfigure; modelValue: any }>()
 const emit = defineEmits<{ 'update:modelValue': [value: any] }>()

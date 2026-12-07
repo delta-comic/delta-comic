@@ -7,13 +7,13 @@
   "
 >
 import { logger } from '@delta-comic/platform/logger'
-import { computed } from 'vue'
+import { computed, inject } from 'vue'
 import type { ComponentProps } from 'vue-component-type-helpers'
 
 import DcAwait from '../components/DcAwait.vue'
 
 import {
-  environmentRegistry,
+  environmentKey,
   type EnvironmentKey,
   type EnvironmentRegistration,
   type GlobalEnvironments,
@@ -23,9 +23,10 @@ const environmentLogger = logger.scoped('ui:environment')
 
 const props = defineProps<{ args: ComponentProps<TComponent>; name: TKey }>()
 
-const registrations = computed(() => environmentRegistry.forKey(props.name))
+const environments = inject(environmentKey)
+const registrations = computed(() => environments?.forKey(props.name) ?? [])
 
-const matches = async (registration: EnvironmentRegistration<TKey>) => {
+const matches = async (registration: EnvironmentRegistration) => {
   try {
     return await registration.condition(props.args)
   } catch (error) {

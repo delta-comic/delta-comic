@@ -45,8 +45,12 @@ export function modulePlugin({
   let pkg: { name: string; version: string; peerDependencies?: Record<string, string> }
   let peers: Record<string, string>
   let entries: [string, string][]
-  const external = (id: string) =>
-    hostModuleIds.some(host => id === host) || pluginPeers.includes(modulePackage(id))
+  const external = (id: string) => {
+    const name = modulePackage(id)
+    if (name === '@delta-comic/ui')
+      throw new Error(`Import shared components from @delta-comic/client/ui instead of ${id}`)
+    return hostModuleIds.some(host => id === host) || pluginPeers.includes(name)
+  }
   const virtual = 'virtual:delta-comic/plugin'
   return {
     name: 'delta-comic:module-plugin',

@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { cp, mkdir, mkdtemp, readFile, rm, symlink } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -99,3 +99,17 @@ it('builds independently typed packages and executes their archived registration
     await rm(root, { recursive: true, force: true })
   }
 }, 30000)
+
+it('rejects plugin imports of the workspace UI implementation', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'dc-ui-'))
+  const parser = join(root, 'parser')
+  try {
+    await cp(join(fixtures, 'parser'), parser, { recursive: true })
+    await writeFile(join(parser, 'text.ts'), "export { DcCell } from '@delta-comic/ui/components'")
+    await expect(build(parser)).rejects.toThrow(
+      'Import shared components from @delta-comic/client/ui',
+    )
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})

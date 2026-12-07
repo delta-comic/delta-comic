@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, getCurrentInstance, useSlots } from 'vue'
 
-import { cn } from '@/ui/utils'
+import { cn } from '../utils'
 
 const $props = withDefaults(
   defineProps<{

@@ -1,5 +1,4 @@
 import { logger } from '@delta-comic/platform/logger'
-import { Octokit } from '@octokit/rest'
 
 import { pluginCatalogIdFromInstallInput, type PluginInstallCatalog } from './catalog'
 import type {
@@ -142,6 +141,7 @@ export class GitHubSourceResolver implements PluginSourceResolver {
     if (typeof input !== 'string') throw new TypeError('GitHub resolver requires a repository')
     const [owner, repo] = input.slice(3).split('/') as [string, string]
     logger.info('github use token : ', this.options.token)
+    const { Octokit } = await import('@octokit/rest')
     const octokit = new Octokit({ auth: this.options.token })
     const includePrereleases = this.options.includePrereleases?.() ?? false
     const pages = octokit.paginate.iterator(octokit.rest.repos.listReleases, {

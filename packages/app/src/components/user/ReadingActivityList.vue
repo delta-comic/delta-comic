@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ItemStoreDB } from '@delta-comic/platform/db'
+import { DcWaterfall } from '@delta-comic/ui'
 import { NIcon, NButton, NPopconfirm, useDialog } from 'naive-ui'
 import { useTemplateRef, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -7,7 +8,6 @@ import { useI18n } from 'vue-i18n'
 import { Icons } from '@/components/icons'
 import Action from '@/components/listAction.vue'
 import Searcher from '@/components/listSearcher.vue'
-import { DcWaterfall } from '@/ui'
 
 import ReadingActivityCard from './ReadingActivityCard.vue'
 import Layout from './userLayout.vue'

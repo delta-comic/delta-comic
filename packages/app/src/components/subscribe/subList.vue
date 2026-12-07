@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { SubscribeDB } from '@delta-comic/platform/db'
+import { DcWaterfall } from '@delta-comic/ui'
 import { useInfiniteQuery } from '@pinia/colada'
 import { computed } from 'vue'
 
 import { usePluginStore } from '@/plugin'
-import { DcWaterfall } from '@/ui'
 
 import Card from './subCard.vue'
 
