@@ -83,7 +83,7 @@ export interface UserActionPage {
 export type ActionPageItem =
   | {
       name: string
-      key: string
+      id: string
       type: 'button'
       icon: Component
 
@@ -91,7 +91,7 @@ export type ActionPageItem =
     }
   | {
       name: string
-      key: string
+      id: string
       type: 'statistic'
       icon?: Component
 

@@ -11,7 +11,7 @@ export type UniContentPageLike = new (
   ep: string,
 ) => UniContentPage
 
-export type UniContentType = [plugin: string, name: string]
+export type UniContentType = [plugin: string, modelId: string]
 export type UniContentType_ = UniContentType | string
 export const contentKey = new SourcedValue<UniContentType>()
 

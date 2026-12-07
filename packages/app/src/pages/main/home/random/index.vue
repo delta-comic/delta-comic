@@ -9,6 +9,7 @@ import { computed, inject, onMounted, shallowRef, useTemplateRef, watch } from '
 import { useRouter } from 'vue-router'
 
 import { Icons } from '@/components/icons'
+import { translateText } from '@/i18n/index'
 import { usePluginStore } from '@/plugin'
 import { pluginContext } from '@/plugin/context'
 import { isShowMainHomeNavBar } from '@/symbol'
@@ -108,11 +109,11 @@ watch(
           <span>{{ item.likeNumber }}</span>
         </span>
         <template v-else>
-          <span v-for="category of item.categories.slice(0, 2)" :key="category.name">
+          <span v-for="category of item.categories.slice(0, 2)" :key="category.id">
             <NIcon class="mr-0.5" size="14" color="white">
               <Icons.material.AutoAwesomeMosaicOutlined />
             </NIcon>
-            <span>{{ category.name }}</span>
+            <span>{{ translateText(category.name) }}</span>
           </span>
         </template>
         <span class="absolute right-1">{{ item.length }}</span>

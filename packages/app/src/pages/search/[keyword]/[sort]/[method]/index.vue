@@ -11,6 +11,7 @@ import noneSearchTextIcon from '@/assets/images/none-search-text-icon.webp'
 import { Icons } from '@/components/icons'
 import SearchBar from '@/components/search/searchBar.vue'
 import { searchSourceKey } from '@/components/search/source'
+import { translateText } from '@/i18n/index'
 import { Core, useConfig, usePluginStore, type Content } from '@/plugin'
 import { pluginContext } from '@/plugin/context'
 
@@ -89,7 +90,7 @@ const searchText = shallowRef(decodeURIComponent(route.params.keyword))
               type: 'group',
               label: pluginStore.displayName(plugin),
               children: sources.map(([id, { name }]) => ({
-                label: name,
+                label: translateText(name),
                 value: searchSourceKey.toString([plugin, id]),
               })),
             }))
@@ -105,7 +106,7 @@ const searchText = shallowRef(decodeURIComponent(route.params.keyword))
           <NButton quaternary>
             {{ t('search.source') }}:<span class="text-xs text-(--nui-primary-color)">
               {{ pluginStore.displayName(searchSourceKey.toJSON(route.params.method)[0]) }}:{{
-                method.name
+                translateText(method.name)
               }}
             </span>
             <template #icon>
@@ -116,7 +117,9 @@ const searchText = shallowRef(decodeURIComponent(route.params.keyword))
           </NButton>
         </NPopselect>
         <NPopselect
-          :options="method.sorts.options.map(({ label, id }) => ({ label, value: id }))"
+          :options="
+            method.sorts.options.map(({ name, id }) => ({ label: translateText(name), value: id }))
+          "
           :value="route.params.sort"
           @update:value="
             (v: string) =>
@@ -141,7 +144,7 @@ const searchText = shallowRef(decodeURIComponent(route.params.keyword))
             {{ t('search.sort') }}
             <span class="text-xs text-(--nui-primary-color)">
               -{{
-                method.sorts.options.find(v => v.id == route.params.sort)?.label ??
+                translateText(method.sorts.options.find(v => v.id === route.params.sort)?.name) ||
                 t('common.status.missing')
               }}
             </span>

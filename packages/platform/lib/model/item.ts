@@ -9,6 +9,7 @@ import type { UniResourceRaw } from './resource'
 import { MetaStruct, type Metadatable } from './struct'
 
 export interface UniItemCategory extends Metadatable {
+  id: string
   name: string
   group: string
   search: { keyword: string; source: string; sort: string }

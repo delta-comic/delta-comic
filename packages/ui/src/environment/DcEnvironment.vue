@@ -21,16 +21,16 @@ import {
 
 const environmentLogger = logger.scoped('ui:environment')
 
-const props = defineProps<{ args: ComponentProps<TComponent>; name: TKey }>()
+const props = defineProps<{ args: ComponentProps<TComponent>; id: TKey }>()
 
 const environments = inject(environmentKey)
-const registrations = computed(() => environments?.forKey(props.name) ?? [])
+const registrations = computed(() => environments?.forKey(props.id) ?? [])
 
 const matches = async (registration: EnvironmentRegistration) => {
   try {
     return await registration.condition(props.args)
   } catch (error) {
-    environmentLogger.warn('environment condition failed', { name: String(props.name) }, error)
+    environmentLogger.warn('environment condition failed', { id: props.id }, error)
     return false
   }
 }

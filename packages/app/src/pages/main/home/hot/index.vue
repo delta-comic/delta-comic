@@ -2,15 +2,14 @@
 import { isEmpty } from 'es-toolkit/compat'
 import { NScrollbar, NIcon } from 'naive-ui'
 import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 import HotMainListBlock from '@/components/home/HotMainListBlock.vue'
 import { Icons } from '@/components/icons'
+import { translateText } from '@/i18n/index'
 import { pluginContext, usePluginStore } from '@/plugin'
 
 const $router = useRouter()
-const { t } = useI18n()
 const pluginStore = usePluginStore()
 const leaderboards = computed(() =>
   [...pluginStore.content].flatMap(([plugin, content]) =>
@@ -19,12 +18,11 @@ const leaderboards = computed(() =>
 )
 const hotList = computed(() =>
   [...pluginStore.content].flatMap(([plugin, content]) =>
-    (content.promotes?.hotPageContent?.categories ?? []).map((category, blockIndex) => ({
+    (content.promotes?.hotPageContent?.categories ?? []).map(category => ({
       block: {
         ...category,
         onClick: () => pluginContext.emit('content/hot-category', plugin, category),
       },
-      blockIndex,
       plugin,
     })),
   ),
@@ -33,13 +31,15 @@ const topButtons = computed(() => {
   const buttons = [...pluginStore.content].flatMap(([plugin, content]) =>
     (content.promotes?.hotPageContent?.topButton ?? []).map(button => ({
       ...button,
+      id: JSON.stringify([plugin, button.id]),
       onClick: () => pluginContext.emit('content/hot-button', plugin, button),
     })),
   )
   if (!isEmpty(leaderboards.value)) {
     buttons.unshift({
       bgColor: '#ff9212',
-      name: t('home.ranking'),
+      id: 'ranking',
+      name: 'home.ranking',
       icon: Icons.other.HotLevel,
       onClick() {
         void $router.force.push({
@@ -60,13 +60,13 @@ const topButtons = computed(() => {
     >
       <div
         class="flex h-full w-fit flex-col items-center justify-around"
-        v-for="(btn, buttonIndex) of topButtons"
-        :key="`${btn.name}:${buttonIndex}`"
+        v-for="btn of topButtons"
+        :key="btn.id"
       >
         <button
           type="button"
           class="flex size-12 dc-interactive items-center justify-center rounded-full"
-          :aria-label="btn.name"
+          :aria-label="translateText(btn.name)"
           :style="{ backgroundColor: btn.bgColor }"
           @click="btn.onClick?.()"
         >
@@ -74,12 +74,12 @@ const topButtons = computed(() => {
             <component :is="btn.icon" />
           </NIcon>
         </button>
-        <div class="text-[13px]!">{{ btn.name }}</div>
+        <div class="text-[13px]!">{{ translateText(btn.name) }}</div>
       </div>
     </div>
     <HotMainListBlock
       v-for="entry of hotList"
-      :key="`${entry.plugin}:${entry.block.name}:${entry.blockIndex}`"
+      :key="JSON.stringify([entry.plugin, entry.block.id])"
       v-bind="entry"
     >
       <template #arrow><Icons.material.ArrowForwardIosRound /></template>

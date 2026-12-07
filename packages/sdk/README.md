@@ -35,7 +35,7 @@ const ChapterLayout: FunctionalComponent<{ page: UniContentPage }> = ({ page }, 
 function reader(ctx: Context) {
   ctx.content.register({
     models: [{
-      name: 'chapter',
+      id: 'chapter',
       ContentPage: ChapterPage,
       Layout: ChapterLayout,
       ItemTranslator: raw => new Story(raw),
@@ -155,7 +155,9 @@ deltaComic({
 
 ## 使用宿主模型服务
 
-在组件的 `inject` 中声明用到的服务。用 `ctx.content.register({ models, authorIcons })` 注册内容，用 `ctx.content.model([插件 ID, 模型名称])` 查询页面、布局和下载提供器。还原已保存的条目用 `ctx.content.createItem(raw)`。页面跳转使用 `ctx.navigation.routeToContent(...)` 或 `ctx.navigation.routeToSearch(...)`。
+插件注册字段的 `id` 用于查找、路由和缓存。需要由宿主展示的名称使用独立的 `name`，可以传入 i18n key 或普通文本。
+
+在组件的 `inject` 中声明用到的服务。用 `ctx.content.register({ models, authorIcons })` 注册内容，用 `ctx.content.model([插件 ID, 模型 ID])` 查询页面、布局和下载提供器。还原已保存的条目用 `ctx.content.createItem(raw)`。页面跳转使用 `ctx.navigation.routeToContent(...)` 或 `ctx.navigation.routeToSearch(...)`。
 
 用户登录后调用 `ctx.user.registerAccount(user)`，注销时调用返回的释放函数。资源处理器和线路通过 `ctx.remote.register(groups)` 注册，解析地址使用 `resource.getUrl(ctx.remote)`。这些注册会随组件卸载释放。旧版 ZIP 需要使用更新后的 SDK 重新构建。
 

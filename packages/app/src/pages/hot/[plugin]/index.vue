@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { SourcedValue, UniItem } from '@delta-comic/platform/model'
-import { DcVar, DcList } from '@delta-comic/ui'
+import { DcList } from '@delta-comic/ui'
 import { useQuery } from '@pinia/colada'
 import { NPageHeader, NPopselect, NButton } from 'naive-ui'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
+import { translateText } from '@/i18n/index'
 import { usePluginStore } from '@/plugin'
 import { pluginContext } from '@/plugin/context'
 
@@ -14,7 +15,7 @@ const $router = useRouter()
 const $route = useRoute<'/hot/[plugin]'>()
 const pluginStore = usePluginStore()
 const { t } = useI18n()
-const selectLevelKey = new SourcedValue<[plugin: string, name: string]>()
+const selectLevelKey = new SourcedValue<[plugin: string, id: string]>()
 
 const plugin = computed(() => $route.params.plugin.toString())
 const leaderboards = computed(
@@ -28,11 +29,11 @@ const leaderboards = computed(
     ),
 )
 const select = computed(
-  () => $route.query.dfSel?.toString() ?? leaderboards.value.get(plugin.value)?.[0]?.name ?? '',
+  () => $route.query.dfSel?.toString() ?? leaderboards.value.get(plugin.value)?.[0]?.id ?? '',
 )
 const selectLevel = computed(() => selectLevelKey.stringify([plugin.value, select.value]))
 const source = computed(() =>
-  leaderboards.value.get(plugin.value)?.find(v => v.name == select.value),
+  leaderboards.value.get(plugin.value)?.find(v => v.id === select.value),
 )
 const items = useQuery({
   key: () => ['hot-levelboard', plugin.value, select.value],
@@ -64,10 +65,10 @@ const routeToLevel = (source: string) => {
             :options="
               Array.from(leaderboards.entries()).map(([plugin, sources]) => ({
                 type: 'group',
-                label: plugin,
+                label: pluginStore.displayName(plugin),
                 children: sources.map(s => ({
-                  label: s.name,
-                  value: selectLevelKey.toString([plugin, s.name]),
+                  label: translateText(s.name),
+                  value: selectLevelKey.toString([plugin, s.id]),
                 })),
               }))
             "
@@ -78,12 +79,8 @@ const routeToLevel = (source: string) => {
           >
             <NButton text>
               <span class="text-xs text-(--nui-primary-color)">
-                <DcVar
-                  :value="selectLevelKey.toJSON(selectLevel)"
-                  v-slot="{ value: [plugin, name] }"
-                >
-                  {{ pluginStore.displayName(plugin) }}:{{ name }}
-                </DcVar>
+                {{ pluginStore.displayName(plugin) }}
+                <template v-if="source"> · {{ translateText(source.name) }}</template>
               </span>
             </NButton>
           </NPopselect>

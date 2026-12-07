@@ -13,7 +13,8 @@ const state = vi.hoisted(() => ({
   archives: new Map<
     string,
     {
-      pluginName: string
+      pluginId: string
+      displayName?: string
       revision?: string
       meta: unknown
       enable: boolean
@@ -48,12 +49,13 @@ vi.mock('../../../src/plugin/adapters/pluginRepository', () => ({
       return state.archives.get(id)
     }
     async upsert(archive: {
-      pluginName: string
+      pluginId: string
+      displayName?: string
       meta: PluginManifest
       enable: boolean
       config: Record<string, unknown>
     }) {
-      state.archives.set(archive.pluginName, archive)
+      state.archives.set(archive.pluginId, archive)
     }
   },
 }))
@@ -64,17 +66,17 @@ vi.mock('../../../src/plugin/builtins/index', () => ({
 vi.mock('@/plugin/install', async importOriginal => ({
   ...(await importOriginal<typeof import('@/plugin/install')>()),
   StoredPluginModuleReader: class {
-    async prepare(archive: { pluginName: string }) {
-      const functions = state.modules.get(archive.pluginName)
+    async prepare(archive: { pluginId: string }) {
+      const functions = state.modules.get(archive.pluginId)
       if (!functions) throw new Error('module unavailable')
       return {
         entry: {
-          package: archive.pluginName,
+          package: archive.pluginId,
           exports: [],
           externals: [],
           factory: () => ({ components: functions, modules: {} }),
         },
-        load: () => ({ functions, dispose: () => state.released(archive.pluginName) }),
+        load: () => ({ functions, dispose: () => state.released(archive.pluginId) }),
       }
     }
   },
@@ -96,7 +98,7 @@ afterEach(async () => {
 const install = (id: string, functions: readonly Component.Function[]) => {
   state.archives.set(id, {
     revision: '1'.repeat(64),
-    pluginName: id,
+    pluginId: id,
     enable: true,
     config: {},
     meta: {
@@ -156,8 +158,9 @@ describe('native package lifecycle', () => {
 
   it('keeps invalid installations manageable by ID when the manifest requires rebuilding', async () => {
     state.archives.set('invalid', {
-      pluginName: 'invalid',
+      pluginId: 'invalid',
       meta: { id: 'invalid' },
+      displayName: 'Broken plugin',
       enable: true,
       config: {},
     })
@@ -165,7 +168,7 @@ describe('native package lifecycle', () => {
     await host.loadEnabledPlugins()
     expect(host.pluginSafeMode.value).toBe(false)
     expect(host.pluginInstallations.get('invalid')).toMatchObject({ manifest: null, enabled: true })
-    expect(host.pluginStore.displayName('invalid')).toBe('invalid')
+    expect(host.pluginStore.displayName('invalid')).toBe('Broken plugin')
     await host.setPluginEnabled('invalid', false)
     expect(state.archives.get('invalid')?.enable).toBe(false)
   })

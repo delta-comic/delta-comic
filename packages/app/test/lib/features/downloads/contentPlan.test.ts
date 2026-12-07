@@ -150,7 +150,7 @@ describe('contentPlanToEnqueueInput', () => {
 
     expect(database.selectFrom).toHaveBeenCalledExactlyOnceWith('plugin')
     expect(database.select).toHaveBeenCalledExactlyOnceWith('meta')
-    expect(database.where).toHaveBeenCalledExactlyOnceWith('pluginName', '=', 'reader')
+    expect(database.where).toHaveBeenCalledExactlyOnceWith('pluginId', '=', 'reader')
   })
 
   it('keeps reconstruction coordinates when the local plugin archive is missing', async () => {

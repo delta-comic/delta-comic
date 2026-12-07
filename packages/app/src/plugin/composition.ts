@@ -72,8 +72,9 @@ export const pluginFiberStates = {
 
 export interface PluginInstallation {
   readonly installInput?: string
-  readonly loaderName?: string
+  readonly loaderId?: string
   readonly manifest: PluginManifest | null
+  readonly displayName?: string
   readonly enabled: boolean
   readonly config: Record<string, unknown>
   readonly origin: 'builtin' | 'installed'
@@ -242,11 +243,12 @@ function createPluginHost(pluginContext: Context) {
       })
     }
     for (const archive of archives) {
-      if (internalIds.has(archive.pluginName)) continue
-      pluginInstallations.set(archive.pluginName, {
+      if (internalIds.has(archive.pluginId)) continue
+      pluginInstallations.set(archive.pluginId, {
         installInput: archive.installInput,
-        loaderName: archive.loaderName,
+        loaderId: archive.loaderId,
         manifest: isPluginManifest(archive.meta) ? archive.meta : null,
+        displayName: archive.displayName ?? undefined,
         enabled: archive.enable,
         config: archive.config ?? {},
         origin: 'installed',
@@ -339,13 +341,14 @@ function createPluginHost(pluginContext: Context) {
   }
 
   function showArchive(archive: PluginArchiveDB.Archive) {
-    pluginInstallations.set(archive.pluginName, {
+    pluginInstallations.set(archive.pluginId, {
       manifest: isPluginManifest(archive.meta) ? archive.meta : null,
+      displayName: archive.displayName ?? undefined,
       enabled: archive.enable,
       config: archive.config ?? {},
       origin: 'installed',
       installInput: archive.installInput,
-      loaderName: archive.loaderName,
+      loaderId: archive.loaderId,
     })
   }
   function failed(id: string, error: unknown) {
@@ -362,7 +365,7 @@ function createPluginHost(pluginContext: Context) {
   function declared(rows: PluginArchiveDB.Archive[]) {
     return new Map(
       rows
-        .filter(row => row.enable && !internalIds.has(row.pluginName) && isPluginManifest(row.meta))
+        .filter(row => row.enable && !internalIds.has(row.pluginId) && isPluginManifest(row.meta))
         .map(row => [row.meta.package, row.meta]),
     )
   }
@@ -372,7 +375,7 @@ function createPluginHost(pluginContext: Context) {
       refreshInstallations(rows)
       await pluginFiles.collectRevisions(
         new Set(
-          rows.flatMap(row => (row.revision ? [revisionKey(row.pluginName, row.revision)] : [])),
+          rows.flatMap(row => (row.revision ? [revisionKey(row.pluginId, row.revision)] : [])),
         ),
       )
       const graph = declared(rows)
@@ -380,7 +383,7 @@ function createPluginHost(pluginContext: Context) {
         rows.filter(r => isPluginManifest(r.meta)).map(r => [r.meta.package, r]),
       )
       for (const row of rows) {
-        if (!row.enable || internalIds.has(row.pluginName)) continue
+        if (!row.enable || internalIds.has(row.pluginId)) continue
         try {
           if (!isPluginManifest(row.meta) || !row.revision) throw new Error('使用新版 SDK 重新构建')
           for (const name of dependencyOrder(graph, [row.meta.package], coreManifest.version)) {
@@ -392,33 +395,33 @@ function createPluginHost(pluginContext: Context) {
             active.set(name, { archive, prepared })
           }
         } catch (error) {
-          failed(row.pluginName, error)
+          failed(row.pluginId, error)
         }
       }
       for (const [name, { archive }] of active) {
-        if (pluginFibers.has(archive.pluginName)) continue
+        if (pluginFibers.has(archive.pluginId)) continue
         try {
           dependencyOrder(graph, [name], coreManifest.version)
-          await mount(archive.pluginName)
+          await mount(archive.pluginId)
         } catch (error) {
-          failed(archive.pluginName, error)
+          failed(archive.pluginId, error)
         }
       }
       for (const { archive } of active.values()) {
         try {
-          await settle(archive.pluginName)
+          await settle(archive.pluginId)
         } catch (error) {
-          await unload(archive.pluginName)
-          failed(archive.pluginName, error)
+          await unload(archive.pluginId)
+          failed(archive.pluginId, error)
         }
         watchDev(archive)
       }
     })
 
   async function replace(archive: PluginArchiveDB.Archive) {
-    const id = archive.pluginName
+    const id = archive.pluginId
     const previousInstallation = pluginInstallations.get(id)
-    const rows = (await repository.list()).filter(row => row.pluginName !== id)
+    const rows = (await repository.list()).filter(row => row.pluginId !== id)
     const graph = declared([...rows, archive])
     const name = archive.meta.package
     const roots = new Set([name])
@@ -436,14 +439,14 @@ function createPluginHost(pluginContext: Context) {
       for (const pkg of affected) {
         const selected = active.get(pkg)
         active.delete(pkg)
-        if (selected) await unload(selected.archive.pluginName)
+        if (selected) await unload(selected.archive.pluginId)
       }
     }
     async function start(pkg: string, selected: NonNullable<ReturnType<typeof active.get>>) {
       active.set(pkg, selected)
       registry.register(selected.prepared.entry)
       showArchive(selected.archive)
-      await mount(selected.archive.pluginName)
+      await mount(selected.archive.pluginId)
     }
     async function rollback() {
       registry.freeze(affected)
@@ -457,12 +460,12 @@ function createPluginHost(pluginContext: Context) {
         }
         for (const pkg of affected) {
           const selected = active.get(pkg)
-          if (selected) await settle(selected.archive.pluginName)
+          if (selected) await settle(selected.archive.pluginId)
         }
       } catch (error) {
         registry.freeze(affected)
         await stop()
-        for (const pkg of affected) failed(before.get(pkg)?.archive.pluginName ?? id, error)
+        for (const pkg of affected) failed(before.get(pkg)?.archive.pluginId ?? id, error)
         throw error
       } finally {
         registry.finish(affected)
@@ -479,7 +482,7 @@ function createPluginHost(pluginContext: Context) {
       }
       for (const pkg of affected) {
         const selected = active.get(pkg)
-        if (selected) await settle(selected.archive.pluginName)
+        if (selected) await settle(selected.archive.pluginId)
       }
     } catch (error) {
       await rollback()
@@ -499,7 +502,7 @@ function createPluginHost(pluginContext: Context) {
       pluginInstaller.install(input, options.signal, options.report, { afterStage: replace }),
     )
 
-  const updatePluginByName = (id: string, options: PluginInstallOptions = {}) =>
+  const updatePluginById = (id: string, options: PluginInstallOptions = {}) =>
     managed(async () => {
       const archive = await repository.find(id)
       if (!archive?.installInput) throw new Error(`plugin has no update source: ${id}`)
@@ -583,23 +586,23 @@ function createPluginHost(pluginContext: Context) {
       if (!row) throw new Error(`unknown plugin: ${id}`)
       await (await replace(row)).commit()
     })
-  const reconnectDevPlugin = updatePluginByName
+  const reconnectDevPlugin = updatePluginById
 
   const watchers = new Map<string, { source: string; events: EventSource }>()
   function watchDev(row: PluginArchiveDB.Archive) {
-    const id = row.pluginName
+    const id = row.pluginId
     const port = parseDevServerPort(row.installInput)
     const current = watchers.get(id)
     if (
       row.enable &&
-      row.loaderName === DEV_SERVER_LOADER_ID &&
+      row.loaderId === DEV_SERVER_LOADER_ID &&
       port &&
       current?.source === row.installInput
     )
       return
     current?.events.close()
     watchers.delete(id)
-    if (!row.enable || row.loaderName !== DEV_SERVER_LOADER_ID || !port) return
+    if (!row.enable || row.loaderId !== DEV_SERVER_LOADER_ID || !port) return
     const events = new EventSource(devServerUrl(port, DEV_EVENTS_PATH))
     watchers.set(id, { source: row.installInput, events })
     let sequence = 0
@@ -703,8 +706,12 @@ function createPluginHost(pluginContext: Context) {
       return service.entries
     },
     isLoaded: (id: string) => ready.value.has(id),
-    displayName: (id: string) =>
-      pluginContext.i18n.translateText(pluginInstallations.get(id)?.manifest?.name ?? id),
+    displayName: (id: string) => {
+      const installation = pluginInstallations.get(id)
+      return pluginContext.i18n.translateText(
+        installation?.manifest?.name ?? installation?.displayName ?? 'plugin.unnamed',
+      )
+    },
   }
 
   const usePluginStore = () => pluginStore
@@ -732,7 +739,7 @@ function createPluginHost(pluginContext: Context) {
     preparePluginHost,
     loadEnabledPlugins,
     installPlugin,
-    updatePluginByName,
+    updatePluginById,
     setPluginEnabled,
     setPluginConfig,
     uninstallPlugin,
@@ -765,7 +772,7 @@ export const {
   preparePluginHost,
   loadEnabledPlugins,
   installPlugin,
-  updatePluginByName,
+  updatePluginById,
   setPluginEnabled,
   setPluginConfig,
   uninstallPlugin,

@@ -4,7 +4,11 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import PluginIcon from '@/components/plugin/PluginIcon.vue'
-import type { PluginMarketplaceItem } from '@/features/pluginMarketplace/model'
+import {
+  pluginMarketplaceName,
+  type PluginMarketplaceItem,
+} from '@/features/pluginMarketplace/model'
+import { translateText } from '@/i18n/index'
 
 const props = defineProps<{
   confirming: boolean
@@ -14,9 +18,7 @@ const props = defineProps<{
 const emit = defineEmits<{ details: []; install: [] }>()
 const { t } = useI18n()
 
-const displayName = computed(
-  () => props.item.manifest?.name ?? props.item.listing.repository?.name ?? props.item.listing.id,
-)
+const displayName = computed(() => translateText(pluginMarketplaceName(props.item)))
 const version = computed(() => props.item.manifest?.version ?? props.item.listing.release?.version)
 const actionDisabled = computed(
   () =>
@@ -49,14 +51,9 @@ const compatibility = computed(() => ({
           <PluginIcon
             :icon="item.installed?.meta.icon ?? item.manifest?.icon"
             :name="displayName"
-            :plugin-id="item.installed?.pluginName"
+            :plugin-id="item.installed?.pluginId"
           />
-          <div class="grid min-w-0">
-            <strong class="dc-ellipsis">{{ displayName }}</strong>
-            <span class="dc-ellipsis text-xs text-(--nui-text-color-3)">
-              ap:{{ item.listing.id }}
-            </span>
-          </div>
+          <strong class="dc-ellipsis">{{ displayName }}</strong>
         </div>
         <NTag size="small" :type="compatibility.type" round>{{ compatibility.label }}</NTag>
       </div>

@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 
 import { Icons } from '@/components/icons'
 import ReadingActivityList from '@/components/user/ReadingActivityList.vue'
-import { pluginName } from '@/symbol'
+import { pluginId } from '@/symbol'
 
 const { state: recentState } = RecentDB.useQuery(
   db =>
@@ -18,7 +18,7 @@ const { state: recentState } = RecentDB.useQuery(
   () => [],
 )
 const { remove } = RecentDB.useRemove()
-const filters = useNativeStore(pluginName, 'recentView.filter', new Array<string>())
+const filters = useNativeStore(pluginId, 'recentView.filter', new Array<string>())
 const { t } = useI18n()
 </script>
 

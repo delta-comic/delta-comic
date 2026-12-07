@@ -6,12 +6,14 @@ import { useI18n } from 'vue-i18n'
 import { usePluginInstall } from '@/features/pluginInstall/usePluginInstall'
 import {
   pluginMarketplaceInstallInput,
+  pluginMarketplaceName,
   pluginMarketplaceSourceUrl,
   type PluginMarketplaceItem,
 } from '@/features/pluginMarketplace/model'
 import { usePluginMarketplace } from '@/features/pluginMarketplace/usePluginMarketplace'
+import { translateText } from '@/i18n/index'
 import { getCoreHost } from '@/native/ports'
-import { installPlugin, updatePluginByName } from '@/plugin'
+import { installPlugin, updatePluginById } from '@/plugin'
 
 import PluginMarketplaceDetails from './PluginMarketplaceDetails.vue'
 import PluginMarketplaceFilters from './PluginMarketplaceFilters.vue'
@@ -44,15 +46,13 @@ const runInstall = async (item: PluginMarketplaceItem) => {
   confirmingIds.delete(item.listing.id)
   installingIds.add(item.listing.id)
   try {
-    const title = t(
-      item.installed ? 'plugin.progress.updateTitle' : 'plugin.progress.installTitle',
-      item.installed
-        ? { plugin: item.manifest?.name ?? item.listing.id }
-        : { file: item.manifest?.name ?? item.listing.id },
-    )
+    const name = translateText(pluginMarketplaceName(item))
+    const title = item.installed
+      ? t('plugin.progress.updateTitle', { plugin: name })
+      : t('plugin.progress.installTitle', { file: name })
     await runPluginInstall(title, options =>
       item.installed
-        ? updatePluginByName(item.installed.pluginName, options)
+        ? updatePluginById(item.installed.pluginId, options)
         : installPlugin(pluginMarketplaceInstallInput(item.listing), options),
     )
     await marketplace.refreshInstalled()

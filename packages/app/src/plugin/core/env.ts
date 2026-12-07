@@ -1,1 +1,1 @@
-export const pluginName = 'core'
+export const pluginId = 'core'

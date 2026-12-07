@@ -55,10 +55,10 @@ const cardColumns = ['createAt', 'description', 'private', 'title']
 const validCard = [1, 'desc', true, 'Reading']
 
 const pluginColumns = [
-  'installerName',
-  'loaderName',
+  'installerId',
+  'loaderId',
   'revision',
-  'pluginName',
+  'pluginId',
   'meta',
   'enable',
   'installInput',

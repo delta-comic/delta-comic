@@ -8,6 +8,7 @@ import { useRouter } from 'vue-router'
 import userIcon from '@/assets/images/userIcon.webp'
 import MainPageSearchBar from '@/components/home/mainPageSearchBar.vue'
 import { Icons } from '@/components/icons'
+import { translateText } from '@/i18n/index'
 import { usePluginStore } from '@/plugin'
 import { useAppStore } from '@/stores/app'
 import { isShowMainHomeNavBar } from '@/symbol'
@@ -25,26 +26,16 @@ const pluginStore = usePluginStore()
 const tabItem = computed(() =>
   [...pluginStore.content].flatMap(([plugin, content]) =>
     (content.promotes?.tabbar ?? []).map(val => ({
-      title: val.title,
-      name: val.id,
-      queries: { plugin },
+      id: JSON.stringify([plugin, val.id]),
+      name: translateText(val.name),
+      route: { name: '/main/home/[id]' as const, params: { id: val.id }, query: { plugin } },
     })),
   ),
 )
 const tabs = computed(() => [
-  {
-    title: t('home.tabs.recommended'),
-    name: 'random',
-    route: { name: '/main/home/random' as const },
-  },
-  { title: t('home.tabs.hot'), name: 'hot', route: { name: '/main/home/hot' as const } },
-  ...tabItem.value.map(
-    v =>
-      ({
-        ...v,
-        route: { name: '/main/home/[id]', params: { id: v.name }, query: v.queries },
-      }) as const,
-  ),
+  { id: 'random', name: t('home.tabs.recommended'), route: { name: '/main/home/random' as const } },
+  { id: 'hot', name: t('home.tabs.hot'), route: { name: '/main/home/hot' as const } },
+  ...tabItem.value,
 ])
 </script>
 

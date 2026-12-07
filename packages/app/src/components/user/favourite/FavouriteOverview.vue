@@ -15,7 +15,7 @@ import FavouriteFolderList from '@/components/user/favourite/FavouriteFolderList
 import Layout from '@/components/user/userLayout.vue'
 import { usePluginStore } from '@/plugin'
 import { pluginContext } from '@/plugin/context'
-import { pluginName } from '@/symbol'
+import { pluginId } from '@/symbol'
 
 const isCardMode = shallowRef(true)
 const isSyncing = shallowRef(false)
@@ -120,7 +120,7 @@ const syncFromCloud = () =>
 
 const createFavouriteCard =
   useTemplateRef<InstanceType<typeof CreateFavouriteCard>>('createFavouriteCard')
-const mainFilters = useNativeStore(pluginName, 'favourite.mainFilters', new Array<string>())
+const mainFilters = useNativeStore(pluginId, 'favourite.mainFilters', new Array<string>())
 
 const toggleDisplayMode = () => {
   isCardMode.value = !isCardMode.value

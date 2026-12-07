@@ -5,24 +5,18 @@ import { useI18n } from 'vue-i18n'
 
 import PluginIcon from '@/components/plugin/PluginIcon.vue'
 import {
-  pluginMarketplaceInstallInput,
+  pluginMarketplaceName,
   pluginMarketplaceSourceUrl,
   type PluginMarketplaceItem,
 } from '@/features/pluginMarketplace/model'
-import { formatDate } from '@/i18n/index'
+import { formatDate, translateText } from '@/i18n/index'
 
 const props = defineProps<{ busy: boolean; item?: PluginMarketplaceItem }>()
 const emit = defineEmits<{ install: []; openSource: [url: string] }>()
 const show = defineModel<boolean>('show', { required: true })
 const { t } = useI18n()
 
-const title = computed(
-  () =>
-    props.item?.manifest?.name ?? props.item?.listing.repository?.name ?? props.item?.listing.id,
-)
-const installInput = computed(() =>
-  props.item ? pluginMarketplaceInstallInput(props.item.listing) : '',
-)
+const title = computed(() => (props.item ? translateText(pluginMarketplaceName(props.item)) : ''))
 const source = computed(() => (props.item ? pluginMarketplaceSourceUrl(props.item.listing) : ''))
 const publishedAt = computed(() => {
   const value = props.item?.listing.release?.publishedAt
@@ -47,8 +41,8 @@ const canInstall = computed(
       <div class="flex items-center gap-4">
         <PluginIcon
           :icon="item.installed?.meta.icon ?? item.manifest?.icon"
-          :name="title ?? item.listing.id"
-          :plugin-id="item.installed?.pluginName"
+          :name="title"
+          :plugin-id="item.installed?.pluginId"
           size="large"
         />
         <p class="m-0 text-(--nui-text-color-2)">
@@ -58,12 +52,6 @@ const canInstall = computed(
       <dl
         class="m-0 grid grid-cols-2 gap-3 *:min-w-0 *:rounded-[10px] *:bg-[color-mix(in_srgb,var(--dc-surface)_88%,var(--nui-primary-color))] *:p-2.5 max-[520px]:grid-cols-1 [&_dd]:mt-1 [&_dd]:mb-0 [&_dd]:wrap-anywhere [&_dt]:text-xs [&_dt]:text-(--nui-text-color-3)"
       >
-        <div>
-          <dt>{{ t('plugin.market.details.installId') }}</dt>
-          <dd>
-            <code>{{ installInput }}</code>
-          </dd>
-        </div>
         <div>
           <dt>{{ t('plugin.market.details.authors') }}</dt>
           <dd>{{ item.listing.authors.join(', ') }}</dd>

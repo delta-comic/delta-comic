@@ -63,7 +63,7 @@ export async function getPluginDownloadIdentity(plugin: string): Promise<PluginD
   const archive = await db
     .selectFrom('plugin')
     .select('meta')
-    .where('pluginName', '=', plugin)
+    .where('pluginId', '=', plugin)
     .executeTakeFirst()
   return {
     pluginVersion: archive?.meta.version,

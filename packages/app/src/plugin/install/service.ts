@@ -79,10 +79,10 @@ export class PluginInstallService {
     const key = revisionKey(plugin, revision)
     for (const row of await this.options.repository.list()) {
       if (
-        row.pluginName !== plugin &&
-        (row.pluginName.toLowerCase() === plugin || row.meta?.package === manifest.package)
+        row.pluginId !== plugin &&
+        (row.pluginId.toLowerCase() === plugin || row.meta?.package === manifest.package)
       )
-        throw new Error(`installation conflicts with ${row.pluginName}: ${manifest.package}`)
+        throw new Error(`installation conflicts with ${row.pluginId}: ${manifest.package}`)
     }
     if (previous?.revision && previous.meta.package !== manifest.package)
       throw new Error(`package changed for ${plugin}`)
@@ -94,11 +94,11 @@ export class PluginInstallService {
       displayName: manifest.name,
       enable: previous?.enable ?? true,
       config: previous?.config ?? {},
-      installerName: source.resolverId,
+      installerId: source.resolverId,
       installInput: source.installInput,
-      loaderName: codecId,
+      loaderId: codecId,
       meta: manifest,
-      pluginName: plugin,
+      pluginId: plugin,
     }
     try {
       signal.throwIfAborted()

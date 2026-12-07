@@ -22,9 +22,9 @@ export enum QueryKey {
   item = 'db:plugin:',
 }
 
-export const removeByNames = async (keys: Archive['pluginName'][], trx: Kysely<DB>) => {
+export const removeByIds = async (keys: Archive['pluginId'][], trx: Kysely<DB>) => {
   if (keys.length === 0) return
-  await trx.deleteFrom('plugin').where('plugin.pluginName', 'in', keys).execute()
+  await trx.deleteFrom('plugin').where('plugin.pluginId', 'in', keys).execute()
 }
 
 export const useUpsert = defineMutation(() => {
@@ -56,9 +56,9 @@ export const useRemove = defineMutation(() => {
   const queryCache = useQueryCache()
   const key = [CommonQueryKey.common, QueryKey.item]
   const { mutateAsync, ...mutation } = useMutation({
-    mutation: async ({ keys, trx }: { keys: Archive['pluginName'][]; trx?: Kysely<DB> }) =>
+    mutation: async ({ keys, trx }: { keys: Archive['pluginId'][]; trx?: Kysely<DB> }) =>
       withTransition(async trx => {
-        await removeByNames(keys, trx)
+        await removeByIds(keys, trx)
       }, trx),
     onSettled: () => {
       void queryCache.invalidateQueries({ key })
@@ -72,17 +72,17 @@ export const useToggleEnable = defineMutation(() => {
   const queryCache = useQueryCache()
   const key = [CommonQueryKey.common, QueryKey.item]
   const { mutateAsync, ...mutation } = useMutation({
-    mutation: async ({ keys, trx }: { keys: Archive['pluginName'][]; trx?: Kysely<DB> }) =>
+    mutation: async ({ keys, trx }: { keys: Archive['pluginId'][]; trx?: Kysely<DB> }) =>
       withTransition(async trx => {
         for (const key of keys) {
           const isEnable = await trx
             .selectFrom('plugin')
-            .where('pluginName', '=', key)
+            .where('pluginId', '=', key)
             .select('enable')
             .executeTakeFirstOrThrow()
           return trx
             .updateTable('plugin')
-            .where('pluginName', '=', key)
+            .where('pluginId', '=', key)
             .set({ enable: !isEnable.enable })
             .execute()
         }

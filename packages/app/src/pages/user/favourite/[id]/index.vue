@@ -14,7 +14,7 @@ import FavouriteItem from '@/components/user/favouriteItem.vue'
 import FavouriteSelect from '@/components/user/userFavouriteSelect.vue'
 import Layout from '@/components/user/userLayout.vue'
 import { pluginContext } from '@/plugin/context'
-import { pluginName } from '@/symbol'
+import { pluginId } from '@/symbol'
 
 const $route = useRoute<'/user/favourite/[id]'>()
 const $router = useRouter()
@@ -54,7 +54,7 @@ const { move } = FavouriteDB.useMoveItem()
 const { upsert } = FavouriteDB.useUpsertItem()
 const PromiseAll = Promise.all
 
-const infoFilters = useNativeStore(pluginName, 'favourite.infoFilters', new Array<string>())
+const infoFilters = useNativeStore(pluginId, 'favourite.infoFilters', new Array<string>())
 
 const $dialog = useDialog()
 </script>

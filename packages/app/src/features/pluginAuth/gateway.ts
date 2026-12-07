@@ -35,7 +35,7 @@ const chooseSelection = async (
     maskClosable: false,
     onPositiveClick: () => result.resolve(value.value),
     positiveText: confirmText(),
-    title: plugin,
+    title: pluginStore.displayName(plugin),
   })
   try {
     return await raceAbort(result.promise, signal)
@@ -62,7 +62,7 @@ const createAuthMethod = (plugin: string, signal: AbortSignal): User.Method => (
   },
   async website<T>(url: string, injectCode: User.InjectCode) {
     signal.throwIfAborted()
-    const page = new PageWebviewAuth<T>(url, injectCode, { title: plugin })
+    const page = new PageWebviewAuth<T>(url, injectCode, { title: pluginStore.displayName(plugin) })
     try {
       return await raceAbort(page.mount(), signal)
     } finally {

@@ -212,11 +212,11 @@ const [DefineUser, User] = createReusableTemplate<{ user: UniUser; plugin: strin
         <span class="mt-1 text-(--dc-text)">{{ t('user.sections.watchLater') }}</span>
       </button>
     </div>
-    <template v-for="[pluginName, plugin] of pluginStore.user.entries()" :key="pluginName">
+    <template v-for="[pluginId, plugin] of pluginStore.user.entries()" :key="pluginId">
       <ActionCard
-        :pluginName
+        :pluginId
         v-for="(card, cardIndex) of plugin.userActionPages ?? []"
-        :key="`${pluginName}:${cardIndex}`"
+        :key="`${pluginId}:${cardIndex}`"
         :card
       />
     </template>

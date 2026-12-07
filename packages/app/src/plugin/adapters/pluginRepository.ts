@@ -7,7 +7,7 @@ export class DatabasePluginArchiveRepository implements PluginArchiveRepository 
     const row = await db
       .selectFrom('plugin')
       .selectAll()
-      .where('pluginName', '=', plugin)
+      .where('pluginId', '=', plugin)
       .executeTakeFirst()
     return row ? validateReadRow('plugin', row) : undefined
   }
@@ -18,7 +18,7 @@ export class DatabasePluginArchiveRepository implements PluginArchiveRepository 
   }
 
   public async remove(plugin: string) {
-    await db.deleteFrom('plugin').where('pluginName', '=', plugin).execute()
+    await db.deleteFrom('plugin').where('pluginId', '=', plugin).execute()
   }
 
   public async upsert(archive: PluginArchiveDB.Archive) {
@@ -30,7 +30,7 @@ export class DatabasePluginArchiveRepository implements PluginArchiveRepository 
     await db
       .insertInto('plugin')
       .values(row)
-      .onConflict(conflict => conflict.column('pluginName').doUpdateSet(row))
+      .onConflict(conflict => conflict.column('pluginId').doUpdateSet(row))
       .execute()
   }
 }

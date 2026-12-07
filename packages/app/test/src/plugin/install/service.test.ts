@@ -90,11 +90,11 @@ const archive = (version: string): PluginArchiveDB.Archive => ({
   config: {},
   displayName: 'Example',
   enable: true,
-  installerName: 'local',
+  installerId: 'local',
   installInput: '',
-  loaderName: 'zip',
+  loaderId: 'zip',
   meta: manifest(version),
-  pluginName: 'example',
+  pluginId: 'example',
 })
 
 const packageFor = (pluginManifest: PluginManifest) => ({
@@ -166,7 +166,7 @@ describe('PluginInstallService', () => {
         current.delete(plugin)
       },
       upsert: async value => {
-        current.set(value.pluginName, value)
+        current.set(value.pluginId, value)
       },
     }
     const resolver: PluginSourceResolver = {
@@ -188,9 +188,9 @@ describe('PluginInstallService', () => {
 
     const installed = await service.install('dev:6173')
 
-    expect(installed).toMatchObject({ installInput: 'dev:6173', loaderName: 'dev-server' })
+    expect(installed).toMatchObject({ installInput: 'dev:6173', loaderId: 'dev-server' })
     expect(new TextDecoder().decode(await files.read('example', 'index.js'))).toBe('old')
-    expect(current.get('example')?.loaderName).toBe('dev-server')
+    expect(current.get('example')?.loaderId).toBe('dev-server')
   })
 
   it('restores both files and metadata when persistence fails', async () => {

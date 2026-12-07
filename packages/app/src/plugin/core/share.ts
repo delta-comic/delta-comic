@@ -13,7 +13,7 @@ interface CorePluginTokenShareMeta {
 export const tokenInit: Social.InitiativeItem = {
   filter: page => !!page.preload,
   icon: {},
-  key: 'token',
+  id: 'token',
   name: 'plugin.share.copyToken',
   async call(page) {
     const item = page.preload?.toJSON()
@@ -37,7 +37,7 @@ export const tokenInit: Social.InitiativeItem = {
 export const nativeInit = (ctx: Context): Social.InitiativeItem => ({
   filter: page => !!page.preload,
   icon: {},
-  key: 'native',
+  id: 'native',
   name: 'plugin.share.native',
   async call(page) {
     const item = page.preload?.toJSON()
@@ -62,8 +62,7 @@ export const nativeInit = (ctx: Context): Social.InitiativeItem => ({
 })
 
 export const tokenShare = (ctx: Context): Social.ShareToken => ({
-  key: 'token',
-  name: 'plugin.share.defaultToken',
+  id: 'token',
   isMatched(chipboard) {
     return /^\[.+\]\(复制这条口令，打开Delta Comic\).+/.test(chipboard)
   },

@@ -110,23 +110,22 @@ export class ContentService
   }
 
   public override register(value: Content.ContentModel) {
-    const names = new Set<string>()
+    const ids = new Set<string>()
     for (const model of value.models ?? []) {
-      if (!model.name || names.has(model.name))
-        throw new Error(`invalid content model name: ${model.name}`)
-      names.add(model.name)
+      if (!model.id || ids.has(model.id)) throw new Error(`invalid content model id: ${model.id}`)
+      ids.add(model.id)
     }
     const owner = this.owner(this.ctx)
     const dispose = super.register(value)
     return this.ctx.effect(() => async () => {
-      for (const name of names) this.pages.delete(contentKey.toString([owner, name]))
+      for (const id of ids) this.pages.delete(contentKey.toString([owner, id]))
       await dispose()
     })
   }
 
   public model(key: UniContentType_) {
-    const [plugin, name] = contentKey.toJSON(key)
-    return this.entries.get(plugin)?.models?.find(model => model.name === name)
+    const [plugin, id] = contentKey.toJSON(key)
+    return this.entries.get(plugin)?.models?.find(model => model.id === id)
   }
 
   public createItem(raw: UniItemRaw) {
@@ -190,12 +189,13 @@ export class RemoteService extends Service implements ClientRemote {
   public endpoints(plugin: string, type: string) {
     return this.groups.get([plugin, type])
   }
-  public processor(plugin: string, name: string) {
-    return this.processors.get([plugin, name])
+  public processor(plugin: string, id: string) {
+    return this.processors.get([plugin, id])
   }
   public select(plugin: string, type: string, url: string) {
     const group = this.endpoints(plugin, type)
-    if (!group?.urls.includes(url)) throw new Error(`unknown endpoint: ${url}`)
+    if (!group?.endpoints.some(endpoint => endpoint.url === url))
+      throw new Error(`unknown endpoint: ${url}`)
     group.selected = url
   }
 
@@ -224,18 +224,18 @@ export class RemoteService extends Service implements ClientRemote {
           )
           controller.signal.throwIfAborted()
           if (!selected && !group.allowNoConnected) {
-            throw new Error(`no reachable endpoint: ${owner}/${group.name}`)
+            throw new Error(`no reachable endpoint: ${owner}/${group.id}`)
           }
           if (group.type !== 'resource') continue
-          const key: [string, string] = [owner, group.name]
+          const key: [string, string] = [owner, group.id]
           yield bind(
             this.ctx,
             this.groups,
             key,
-            shallowReactive({ urls: remotes.map(remote => remote.url), selected: selected?.url }),
+            shallowReactive({ name: group.name, endpoints: remotes, selected: selected?.url }),
           )
           for (const processor of group.processors ?? []) {
-            yield bind(this.ctx, this.processors, [owner, processor.name], processor)
+            yield bind(this.ctx, this.processors, [owner, processor.id], processor)
           }
         }
         if (this.entries.has(owner)) throw new Error(`duplicate remote registration: ${owner}`)

@@ -216,6 +216,7 @@ const zhCN = {
     user: '我的',
   },
   plugin: {
+    unnamed: '未命名插件',
     core: { description: 'Delta Comic 核心功能' },
     config: { downloadCommand: '下载语句', installOverride: '下载源覆写', pluginId: '插件 ID' },
     install: {
@@ -284,7 +285,6 @@ const zhCN = {
       },
       details: {
         authors: '作者',
-        installId: '安装标识',
         manifest: '版本清单',
         manifestFallback: '安装时回退校验',
         manifestVerified: '已校验 manifest.json',
@@ -384,7 +384,6 @@ const zhCN = {
     },
     share: {
       copyToken: '复制口令',
-      defaultToken: '默认口令',
       native: '系统分享',
       nativeTitle: 'Delta Comic 内容分享',
       tokenDetail: '发现分享内容：{item}；所需插件：{plugin}',

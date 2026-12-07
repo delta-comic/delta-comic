@@ -8,7 +8,7 @@ import { useI18n } from 'vue-i18n'
 import { Icons } from '@/components/icons'
 import ReadingActivityList from '@/components/user/ReadingActivityList.vue'
 import { Core, useConfig } from '@/plugin'
-import { pluginName } from '@/symbol'
+import { pluginId } from '@/symbol'
 
 const { state: historiesState } = HistoryDB.useQuery(
   db =>
@@ -21,7 +21,7 @@ const { state: historiesState } = HistoryDB.useQuery(
   () => [],
 )
 const { remove } = HistoryDB.useRemove()
-const filters = useNativeStore(pluginName, 'history.filter', new Array<string>())
+const filters = useNativeStore(pluginId, 'history.filter', new Array<string>())
 const config = useConfig().load(Core.cfg)
 const showConfig = shallowRef(false)
 const { t } = useI18n()

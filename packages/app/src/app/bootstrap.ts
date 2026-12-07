@@ -137,7 +137,7 @@ app.provide(tempKey, pluginContext.temp)
 app.provide(fullscreenKey, pluginContext.fullscreen)
 app.provide(modelViewKey, {
   remote: pluginContext.remote,
-  authorIcon: (plugin, name) => pluginContext.content.entries.get(plugin)?.authorIcons?.[name],
+  authorIcon: (plugin, iconId) => pluginContext.content.entries.get(plugin)?.authorIcons?.[iconId],
 })
 app.provide(environmentKey, pluginContext.environments)
 app.use(vaporInteropPlugin)

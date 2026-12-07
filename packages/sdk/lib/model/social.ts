@@ -19,8 +19,7 @@ export interface Share {
 }
 
 export interface ShareToken {
-  key: string
-  name: string
+  id: string
   isMatched(chipboard: string): boolean
   show(chipboard: string): Promise<SharePopupConfig>
 }
@@ -33,7 +32,7 @@ export interface SharePopupConfig {
 }
 
 export interface InitiativeItem {
-  key: string
+  id: string
   name: string
   icon: Component | UniImage
   bgColor?: string

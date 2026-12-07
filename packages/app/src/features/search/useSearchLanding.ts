@@ -7,7 +7,7 @@ import { computed, readonly, shallowRef } from 'vue'
 import { type Content, usePluginStore } from '@/plugin'
 import { pluginContext } from '@/plugin/context'
 
-import { pluginName } from '../../symbol'
+import { pluginId } from '../../symbol'
 
 const searchLogger = logger.scoped('app:search')
 
@@ -31,7 +31,7 @@ interface UseSearchLandingOptions {
 export function useSearchLanding(options: UseSearchLandingOptions) {
   const pluginStore = usePluginStore()
   const query = shallowRef('')
-  const history = useNativeStore(pluginName, 'search.history', new Array<string>())
+  const history = useNativeStore(pluginId, 'search.history', new Array<string>())
   const isLoadingHotSearch = shallowRef(false)
 
   const fallbackTarget = computed<ResolvedSearchTarget | undefined>(() => {

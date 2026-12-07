@@ -31,7 +31,7 @@ export const mergePluginMarketplaceItems = (
   installedPlugins: PluginArchiveDB.Archive[],
   coreVersion: string,
 ): PluginMarketplaceItem[] => {
-  const installedById = new Map(installedPlugins.map(plugin => [plugin.pluginName, plugin]))
+  const installedById = new Map(installedPlugins.map(plugin => [plugin.pluginId, plugin]))
   return entries.map(entry => {
     const installed = installedById.get(entry.listing.id)
     const availableVersion = releaseVersion(entry)
@@ -59,6 +59,12 @@ export const mergePluginMarketplaceItems = (
     }
   })
 }
+
+export const pluginMarketplaceName = (item: PluginMarketplaceItem) =>
+  item.manifest?.name ??
+  item.installed?.meta.name ??
+  item.listing.repository?.name ??
+  'plugin.unnamed'
 
 export const pluginMarketplaceInstallInput = (listing: PluginCatalogListing) =>
   pluginCatalogInstallInput(listing.id)
