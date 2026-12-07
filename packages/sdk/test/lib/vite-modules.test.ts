@@ -32,7 +32,9 @@ async function registration(dir: string) {
     }
   }[] = []
   runInNewContext(register, {
-    __deltaComicRegister: (record: (typeof records)[number]) => records.push(record),
+    document: {
+      currentScript: { registerPlugin: (record: (typeof records)[number]) => records.push(record) },
+    },
   })
   expect(records.map(record => record.package)).toEqual([manifest.package])
   return { factory: records[0].factory, manifest }

@@ -1,5 +1,7 @@
+import { modelViewKey } from '@delta-comic/platform/model'
+import { tempKey, fullscreenKey, TempStore } from '@delta-comic/platform/utils'
 import {
-  configureUiI18n,
+  uiTranslationKey,
   environmentKey,
   DcConfigProvider,
   type UiMessageKey,
@@ -23,6 +25,7 @@ import {
   NGlobalStyle,
 } from 'naive-ui'
 import { createPinia, setActivePinia } from 'pinia'
+import { shallowRef } from 'vue'
 import { createApp, defineComponent, h, vaporInteropPlugin, watch } from 'vue'
 import { DataLoaderPlugin } from 'vue-router/experimental'
 
@@ -41,11 +44,22 @@ import { router } from '@/router'
 
 import AppSetup from './AppSetup.vue'
 
-configureUiI18n((key: UiMessageKey, params?: UiMessageParams) =>
+pluginContext.provide('translateUi', (key: UiMessageKey, params?: UiMessageParams) =>
   i18n.global.t(`ui.${key}`, params as Record<string, number | string>),
 )
 document.addEventListener('contextmenu', e => e.preventDefault())
 document.documentElement.lang = 'zh-CN'
+const temp = new TempStore()
+pluginContext.provide('temp', temp)
+const fullscreen = shallowRef(!!document.fullscreenElement)
+pluginContext.provide('fullscreen', fullscreen)
+pluginContext.effect(() => {
+  const change = () => {
+    fullscreen.value = !!document.fullscreenElement
+  }
+  document.addEventListener('fullscreenchange', change)
+  return () => document.removeEventListener('fullscreenchange', change)
+})
 configureCoreHost({
   navigation: router,
   platform: {
@@ -54,10 +68,10 @@ configureCoreHost({
     listenResume: callback => listen(TauriEvent.WINDOW_RESUMED, callback),
   },
   ui: {
-    warning: message => window.$message.warning(message),
+    warning: message => pluginContext.feedback.message.warning(message),
     async createDownloadMessage(title, bind) {
       const { createDownloadMessage } = await import('@delta-comic/ui/download')
-      return createDownloadMessage(title, bind)
+      return createDownloadMessage(pluginContext.feedback.message, pluginContext.temp, title, bind)
     },
   },
 })
@@ -118,6 +132,13 @@ const app = createApp(
       )
   }),
 )
+app.provide(uiTranslationKey, pluginContext.translateUi)
+app.provide(tempKey, pluginContext.temp)
+app.provide(fullscreenKey, pluginContext.fullscreen)
+app.provide(modelViewKey, {
+  remote: pluginContext.remote,
+  authorIcon: (plugin, name) => pluginContext.content.entries.get(plugin)?.authorIcons?.[name],
+})
 app.provide(environmentKey, pluginContext.environments)
 app.use(vaporInteropPlugin)
 app.use(DataLoaderPlugin, { router })

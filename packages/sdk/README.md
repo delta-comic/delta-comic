@@ -92,6 +92,12 @@ deltaComic({
 
 普通 npm 实现依赖随插件打包。共享库使用宿主支持的精确入口：`vue`、`cordis`、`pinia`、`@pinia/colada`、`vue-router`、`vue-router/experimental`、`naive-ui`、`@delta-comic/client` 和 `@delta-comic/client/ui`。插件可从 `@delta-comic/client/ui` 按名称导入全部 `Dc` 组件。SDK 随包提供组件声明，插件 ZIP 将此入口记录为外部依赖。运行时组件使用宿主的样式、环境注册表和主题上下文。
 
+## 使用宿主模型服务
+
+在组件的 `inject` 中声明用到的服务。用 `ctx.content.register({ models, authorIcons })` 注册内容，用 `ctx.content.model([插件 ID, 模型名称])` 查询页面、布局和下载提供器。还原已保存的条目用 `ctx.content.createItem(raw)`。页面跳转使用 `ctx.navigation.routeToContent(...)` 或 `ctx.navigation.routeToSearch(...)`。
+
+用户登录后调用 `ctx.user.registerAccount(user)`，注销时调用返回的释放函数。资源处理器和线路通过 `ctx.remote.register(groups)` 注册，解析地址使用 `resource.getUrl(ctx.remote)`。这些注册会随组件卸载释放。旧版 ZIP 需要使用更新后的 SDK 重新构建。
+
 ## 为重载设计状态和清理
 
 当阅读器已读取解析器的导出，更新解析器会重新执行阅读器的模块工厂和激活函数。把纯函数、组件定义和可丢弃缓存放在模块顶层，把用户书签、偏好设置和需要恢复的进度存入持久配置或存储。

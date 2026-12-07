@@ -2,7 +2,7 @@ import { computed, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { Icons } from '@/components/icons'
-import { appNavigation } from '@/native/clientHost'
+import { pluginContext } from '@/plugin/context'
 
 const isDesktop = __DC_APP_TARGET__ === 'desktop'
 
@@ -39,7 +39,7 @@ export function useNavigationItems() {
       label: t('navigation.user'),
       to: '/main/user',
     },
-    ...appNavigation
+    ...pluginContext.ui.navigation
       .filter(({ item }) => item.navigation)
       .map(({ item, owner }) => ({
         className: isDesktop ? 'row-start-7' : 'col-start-1',

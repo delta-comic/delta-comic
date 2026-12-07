@@ -8,6 +8,7 @@ import { useRouter, RouterView } from 'vue-router'
 
 import { Icons } from '@/components/icons'
 import { loadEnabledPlugins, pluginSafeMode } from '@/plugin'
+import { pluginContext } from '@/plugin/context'
 
 const pluginPageLogger = logger.scoped('app:plugin-page')
 const router = useRouter()
@@ -39,10 +40,10 @@ const reloadPlugins = async () => {
   try {
     await loadEnabledPlugins()
     pluginPageLogger.info('plugin reload completed')
-    window.$message.success(t('plugin.reload.success'))
+    pluginContext.feedback.message.success(t('plugin.reload.success'))
   } catch (error) {
     pluginPageLogger.error('plugin reload failed', error)
-    window.$message.error(error instanceof Error ? error.message : String(error))
+    pluginContext.feedback.message.error(error instanceof Error ? error.message : String(error))
   } finally {
     reloading.value = false
   }

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { SharedFunction } from '@delta-comic/platform/utils'
 import { NPageHeader, NScrollbar, NH1, NText, NButton } from 'naive-ui'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 import { usePluginStore } from '@/plugin'
+import { pluginContext } from '@/plugin/context'
 
 const $router = useRouter()
 const pluginStore = usePluginStore()
@@ -46,8 +46,7 @@ const categoryEntries = computed(() =>
                 v-for="cate in category"
                 :key="cate.title"
                 @click="
-                  SharedFunction.call(
-                    'routeToSearch',
+                  pluginContext.navigation.routeToSearch(
                     cate.search.input,
                     [plugin, cate.search.search.method],
                     cate.search.search.sort,

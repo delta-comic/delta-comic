@@ -1,7 +1,6 @@
 import type { PluginArchiveDB } from '@delta-comic/platform/db'
 import {
   type UniContentDownloadProvider,
-  UniContentPage,
   type UniContentPageLike,
   type UniContentType,
   type UniDownloadPlan,
@@ -15,26 +14,21 @@ const database = vi.hoisted(() => {
   const selectFrom = vi.fn(() => ({ select }))
   return { executeTakeFirst, select, selectFrom, where }
 })
-const model = vi.hoisted(() => {
-  const toString = (key: string | [string, string]) =>
-    typeof key === 'string' ? key : key.join(':')
-  const registry = () => {
-    const values = new Map<string, unknown>()
-    return {
-      clear: () => values.clear(),
-      get: (key: string | [string, string]) => values.get(toString(key)),
-      key: { toString },
-      set: (key: string | [string, string], value: unknown) => {
-        values.set(toString(key), value)
-      },
-    }
-  }
-  return { contentPages: registry(), downloadProviders: registry() }
-})
-
+const models = vi.hoisted(
+  () =>
+    new Map<
+      string,
+      { ContentPage: UniContentPageLike; DownloadProvider: UniContentDownloadProvider }
+    >(),
+)
 vi.mock('@delta-comic/platform/db', () => ({ db: { selectFrom: database.selectFrom } }))
-vi.mock('@delta-comic/platform/model', () => ({
-  UniContentPage: { contentPages: model.contentPages, downloadProviders: model.downloadProviders },
+vi.mock('@/plugin/context', () => ({
+  pluginContext: {
+    content: {
+      model: (key: string | [string, string]) =>
+        models.get(typeof key === 'string' ? key : key.join(':')),
+    },
+  },
 }))
 
 import {
@@ -83,8 +77,7 @@ const httpPlan: UniDownloadPlan = {
 const resolve = async () => httpPlan
 
 const registerProvider = (provider: UniContentDownloadProvider = { resolve }) => {
-  model.contentPages.set(contentType, TestContentPage)
-  UniContentPage.downloadProviders.set(contentType, provider)
+  models.set(contentType.join(':'), { ContentPage: TestContentPage, DownloadProvider: provider })
   return provider
 }
 
@@ -119,8 +112,7 @@ describe('contentPlanToEnqueueInput', () => {
   })
 
   afterEach(() => {
-    model.contentPages.clear()
-    UniContentPage.downloadProviders.clear()
+    models.clear()
   })
 
   it('preserves HTTP mirrors and persists the exact content reconstruction context', async () => {

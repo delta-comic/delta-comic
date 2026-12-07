@@ -6,6 +6,7 @@ import { chunk } from 'es-toolkit'
 import { NIcon } from 'naive-ui'
 
 import type { Content } from '@/plugin'
+import { pluginContext } from '@/plugin/context'
 
 type HotBlock = Content.HotCategory & { onClick?: () => void }
 const props = defineProps<{ block: HotBlock; blockIndex: number; plugin: string }>()
@@ -15,7 +16,8 @@ const source = useQuery({
   query: async ({ signal }) => await props.block.content(signal),
 })
 
-const getItemCard = (contentType: UniContentType_) => UniItem.itemCards.get(contentType)
+const getItemCard = (contentType: UniContentType_) =>
+  pluginContext.content.model(contentType)?.ItemCard
 
 const splitItems = (value: unknown) => {
   const items = Array.isArray(value) ? (value as UniItem[]) : []

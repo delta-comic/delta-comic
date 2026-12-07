@@ -247,18 +247,3 @@ export const createLogger = (scope = 'app', options: LoggerOptions = {}) =>
 
 /** Shared queue used by application modules and third-party plugins. */
 export const logger = createLogger('delta-comic', { captureErrors: false, flushOnLifecycle: false })
-
-const globalInstallations = new WeakMap<Logger, () => void>()
-
-/** Installs console/error/lifecycle capture once for the shared app logger. */
-export const installGlobalLogger = (target: Logger = logger): (() => void) => {
-  const existing = globalInstallations.get(target)
-  if (existing) return existing
-  const cleanups = [target.proxyConsole(), target.captureGlobalErrors(), target.flushOnLifecycle()]
-  const uninstall = () => {
-    for (const cleanup of [...cleanups].reverse()) cleanup()
-    globalInstallations.delete(target)
-  }
-  globalInstallations.set(target, uninstall)
-  return uninstall
-}

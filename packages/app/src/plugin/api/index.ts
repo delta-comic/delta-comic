@@ -1,5 +1,4 @@
 export * from './config'
-export type * from './host'
 export type {
   Content,
   Expose,

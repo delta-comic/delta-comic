@@ -1,8 +1,7 @@
-import { UniContentPage } from '@delta-comic/platform/model'
-import { SharedFunction } from '@delta-comic/platform/utils'
+import { contentKey } from '@delta-comic/platform/model'
+import type { Context } from 'cordis'
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string'
 
-import { pluginI18n } from '../adapters'
 import type { Social } from '../api'
 
 interface CorePluginTokenShareMeta {
@@ -23,7 +22,7 @@ export const tokenInit: Social.InitiativeItem = {
     const compressed = compressToEncodedURIComponent(
       JSON.stringify(<CorePluginTokenShareMeta>{
         item: {
-          contentType: UniContentPage.contentPages.key.toString(item.contentType),
+          contentType: contentKey.toString(item.contentType),
           ep: item.thisEp.id,
           name: item.title,
         },
@@ -35,7 +34,7 @@ export const tokenInit: Social.InitiativeItem = {
   },
 }
 
-export const nativeInit: Social.InitiativeItem = {
+export const nativeInit = (ctx: Context): Social.InitiativeItem => ({
   filter: page => !!page.preload,
   icon: {},
   key: 'native',
@@ -47,7 +46,7 @@ export const nativeInit: Social.InitiativeItem = {
     const compressed = compressToEncodedURIComponent(
       JSON.stringify(<CorePluginTokenShareMeta>{
         item: {
-          contentType: UniContentPage.contentPages.key.toString(item.contentType),
+          contentType: contentKey.toString(item.contentType),
           ep: item.thisEp.id,
           name: item.title,
         },
@@ -56,13 +55,13 @@ export const nativeInit: Social.InitiativeItem = {
       }),
     )
     const token = `[${item.title}](复制这条口令，打开Delta Comic)${compressed}`
-    await navigator.share({ title: pluginI18n.translate('plugin.share.nativeTitle'), text: token })
+    await navigator.share({ title: ctx.i18n.translate('plugin.share.nativeTitle'), text: token })
 
     return { token }
   },
-}
+})
 
-export const tokenShare: Social.ShareToken = {
+export const tokenShare = (ctx: Context): Social.ShareToken => ({
   key: 'token',
   name: 'plugin.share.defaultToken',
   isMatched(chipboard) {
@@ -76,17 +75,16 @@ export const tokenShare: Social.ShareToken = {
       ),
     )
     return {
-      title: pluginI18n.translate('plugin.share.tokenTitle'),
-      detail: pluginI18n.translate('plugin.share.tokenDetail', { item: meta.item.name }),
+      title: ctx.i18n.translate('plugin.share.tokenTitle'),
+      detail: ctx.i18n.translate('plugin.share.tokenDetail', { item: meta.item.name }),
       onNegative() {},
       onPositive() {
-        return SharedFunction.call(
-          'routeToContent',
-          UniContentPage.contentPages.key.toJSON(meta.item.contentType),
+        return ctx.navigation.routeToContent(
+          contentKey.toJSON(meta.item.contentType),
           meta.id,
           meta.item.ep,
         )
       },
     }
   },
-}
+})

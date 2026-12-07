@@ -89,7 +89,7 @@ export function modulePlugin({
             output: {
               codeSplitting: false,
               dynamicImportInCjs: false,
-              banner: `globalThis.__deltaComicRegister({package:${JSON.stringify(pkg.name)},factory(resolve){const __dcNamespaces=new WeakSet();function require(id){const ns=resolve(id);__dcNamespaces.add(ns);return ns}const module={exports:{}};(function(module,exports){`,
+              banner: `document.currentScript.registerPlugin({package:${JSON.stringify(pkg.name)},factory(resolve){const __dcNamespaces=new WeakSet();function require(id){const ns=resolve(id);__dcNamespaces.add(ns);return ns}const module={exports:{}};(function(module,exports){`,
               footer: '})(module,module.exports);return module.exports}});',
             },
           },

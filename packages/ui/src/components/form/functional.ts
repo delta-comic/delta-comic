@@ -2,12 +2,13 @@ import type { FormConfigure, FormResult, FormSingleResult } from '@delta-comic/p
 import { NButton } from 'naive-ui'
 import { h, ref, type VNode } from 'vue'
 
-import { translateUi } from '../../i18n'
+import { fallbackTranslation, type UiMessageResolver } from '../../i18n'
 
 import DcForm from './components/DcForm.vue'
 
 export const createForm = <T extends FormConfigure>(
   configs: T,
+  translateUi: UiMessageResolver = fallbackTranslation,
 ): { comp: VNode; data: Promise<FormResult<T>> } => {
   const data = ref<Record<string, FormSingleResult<any>>>({})
   const c = Promise.withResolvers<FormResult<T>>()
@@ -48,16 +49,7 @@ export const createForm = <T extends FormConfigure>(
         bottom: () =>
           h(
             NButton,
-            {
-              type: 'primary',
-              onClick: async () => {
-                try {
-                  c.resolve(data.value as FormResult<T>)
-                } catch (error) {
-                  window.$message.error(String(error))
-                }
-              },
-            },
+            { type: 'primary', onClick: () => c.resolve(data.value as FormResult<T>) },
             { default: () => translateUi('actions.submit') },
           ),
       },

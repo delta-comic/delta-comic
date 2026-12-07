@@ -6,6 +6,7 @@ import HotSearchPanel from '@/components/search/landing/HotSearchPanel.vue'
 import SearchHistoryPanel from '@/components/search/landing/SearchHistoryPanel.vue'
 import SearchLandingForm from '@/components/search/landing/SearchLandingForm.vue'
 import { useSearchLanding } from '@/features/search/useSearchLanding'
+import { pluginContext } from '@/plugin/context'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -17,7 +18,9 @@ const {
   query,
   selectHotSearchItem,
   submit,
-} = useSearchLanding({ onMissingTarget: () => window.$message.error(t('search.errors.noSource')) })
+} = useSearchLanding({
+  onMissingTarget: () => pluginContext.feedback.message.error(t('search.errors.noSource')),
+})
 </script>
 
 <template>

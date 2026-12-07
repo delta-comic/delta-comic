@@ -3,7 +3,6 @@ import { isDate, isNumber, merge } from 'es-toolkit'
 import {
   createTauRPCProxy,
   type ClearCookiesConfig,
-  type ClientConfig,
   type CookieEntry,
   type DeleteCookieConfig,
   type GetAllCookiesConfig,
@@ -19,19 +18,6 @@ let commands: ReturnType<typeof createTauRPCProxy>['http'] | undefined
 
 function getCommands() {
   return (commands ??= createTauRPCProxy().http)
-}
-
-declare global {
-  interface Window {
-    CORSFetch?: CORSFetch
-    fetchNative: typeof fetch
-    fetchCORS: (
-      input: Parameters<typeof fetch>[0],
-      init: CORSFetchInit,
-    ) => ReturnType<CORSFetch['fetch']>
-    fetch: CORSFetch['fetch']
-    XMLHttpRequestNative: typeof XMLHttpRequest
-  }
 }
 
 export interface CookieOptions {
@@ -53,34 +39,13 @@ type DeepPartial<T> = T extends readonly unknown[]
 export const GLOBAL_INSTANCE_KEY = ''
 
 export class CORSFetch {
-  /**
-   * @param config 如果`config.request.instanceKey`是`""`或`undefined`，则默认注入全局，并使用全局instance
-   */
   public static async init(config?: DeepPartial<CORSFetchConfig>): Promise<CORSFetch> {
-    const cors = new CORSFetch(config)
-    const instanceKey = cors.config.request.instanceKey
-
-    console.debug('Create cors instance.', instanceKey)
-    const prepareConfig: ClientConfig = cors.config.request
-    await getCommands().prepare_requester(prepareConfig)
-
-    if (instanceKey == GLOBAL_INSTANCE_KEY && !window.CORSFetch) {
-      const corsFetch = cors.fetch.bind(cors)
-
-      window.CORSFetch = cors
-      window.fetchNative = window.fetch.bind(window)
-      window.fetch = corsFetch
-      window.fetchCORS = (input, init) => cors.fetch(input, init, true)
-      window.XMLHttpRequestNative = window.XMLHttpRequest
-      window.XMLHttpRequest = cors.XHR
-    }
-    console.debug('Create cors instance done.', instanceKey)
+    const cors = new CORSFetch()
+    await cors.setConfig(config ?? {})
     return cors
   }
 
-  protected constructor(config?: DeepPartial<CORSFetchConfig>) {
-    void this.setConfig(config ?? {})
-  }
+  private constructor() {}
 
   private _config: CORSFetchConfig = {
     include: [],
@@ -107,9 +72,7 @@ export class CORSFetch {
 
   public setConfig(newConfig: DeepPartial<CORSFetchConfig>): Promise<void> {
     merge(this._config, newConfig)
-    return getCommands()
-      .prepare_requester(this._config.request)
-      .catch(() => {})
+    return getCommands().prepare_requester(this._config.request)
   }
 
   public fetch(

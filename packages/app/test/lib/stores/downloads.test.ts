@@ -70,9 +70,8 @@ const { client, handlers, sourceRefresh } = vi.hoisted(() => {
   }
 })
 
-vi.mock('../../../src/features/downloads/downloaderClient', () => ({ downloaderClient: client }))
-vi.mock('@delta-comic/platform/model', () => ({
-  UniContentPage: { contentPages: { get: vi.fn() }, downloadProviders: { get: vi.fn() } },
+vi.mock('@/plugin/context', () => ({
+  pluginContext: { downloader: client, content: { model: vi.fn() } },
 }))
 vi.mock('@/plugin', () => ({ usePluginStore: () => sourceRefresh.pluginStore }))
 vi.mock('../../../src/features/downloads/contentPlan', () => ({

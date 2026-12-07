@@ -1,5 +1,4 @@
 export * from './api/config'
-export type * from './api/host'
 export type { Content, User, Remote, Social, PluginLocaleMessages } from '@delta-comic/client'
 export * from './composition'
 export type { PluginAuthGateway } from './services'

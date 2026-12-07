@@ -3,7 +3,7 @@ import { shallowReactive } from 'vue'
 
 import { logger } from '../logger'
 
-import { MetaStruct, SourcedKeyMap, type Metadatable } from './struct'
+import { MetaStruct, type Metadatable } from './struct'
 
 const resourceLogger = logger.scoped('model:resource')
 
@@ -21,18 +21,16 @@ export interface UniResourceRaw extends Metadatable {
   type: string
   processSteps?: UniResourceProcessStep_[]
 }
+export interface ResourceEndpoints {
+  urls: string[]
+  selected?: string
+}
+export interface ResourceResolver {
+  endpoints(plugin: string, type: string): ResourceEndpoints | undefined
+  processor(plugin: string, name: string): UniResourceProcessor | undefined
+}
+
 export class UniResource extends MetaStruct<UniResourceRaw> implements UniResourceRaw {
-  public static processInstances = SourcedKeyMap.createReactive<
-    [plugin: string, referenceName: string],
-    UniResourceProcessor
-  >()
-
-  public static fork = SourcedKeyMap.createReactive<[plugin: string, type: string], string[]>()
-
-  public static precedenceFork = SourcedKeyMap.createReactive<
-    [plugin: string, type: string],
-    string
-  >()
   public static is(value: unknown): value is UniResource {
     return value instanceof this
   }
@@ -44,11 +42,11 @@ export class UniResource extends MetaStruct<UniResourceRaw> implements UniResour
   processSteps = (this.$$raw.processSteps ?? []).map<UniResourceProcessStep>(step =>
     isString(step) ? { referenceName: step, ignoreExit: false } : step,
   )
-  public async getUrl(): Promise<string> {
+  public async getUrl(remote: ResourceResolver): Promise<string> {
     let resultPath = this.pathname
     for (const option of this.processSteps) {
       // preflight
-      const instance = UniResource.processInstances.get([this.$$plugin, option.referenceName])
+      const instance = remote.processor(this.$$plugin, option.referenceName)
       if (!instance) {
         resourceLogger.warn('resource process not found', {
           plugin: this.$$plugin,
@@ -63,15 +61,15 @@ export class UniResource extends MetaStruct<UniResourceRaw> implements UniResour
       if (option.ignoreExit || !result[1]) continue
       break
     }
-    if (!URL.canParse(resultPath)) return `${this.getThisFork()}/${resultPath}`
+    if (!URL.canParse(resultPath)) return `${this.getThisFork(remote)}/${resultPath}`
     return resultPath
   }
   public omittedForks = shallowReactive(new Set<string>())
-  public getThisFork() {
-    const all = new Set(UniResource.fork.get([this.$$plugin, this.type]) ?? [])
+  public getThisFork(remote: ResourceResolver) {
+    const all = new Set(remote.endpoints(this.$$plugin, this.type)?.urls ?? [])
     let fork: string | undefined
     if (isEmpty(this.omittedForks)) {
-      fork = UniResource.precedenceFork.get([this.$$plugin, this.type])
+      fork = remote.endpoints(this.$$plugin, this.type)?.selected
     } else {
       const diff = Array.from(all.difference(this.omittedForks).values())
       fork = diff[0]
@@ -82,9 +80,9 @@ export class UniResource extends MetaStruct<UniResourceRaw> implements UniResour
       )
     return fork
   }
-  public localChangeFork() {
-    const all = new Set(UniResource.fork.get([this.$$plugin, this.type]) ?? [])
-    this.omittedForks.add(this.getThisFork())
+  public localChangeFork(remote: ResourceResolver) {
+    const all = new Set(remote.endpoints(this.$$plugin, this.type)?.urls ?? [])
+    this.omittedForks.add(this.getThisFork(remote))
     const isChangedFail = isEmpty(all.difference(this.omittedForks))
     if (isChangedFail) this.omittedForks.clear()
     return isChangedFail

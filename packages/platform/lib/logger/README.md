@@ -13,11 +13,16 @@ log.error('sync failed', error)
 宿主应用应尽早安装全局捕获，用于复制 `console` 输出并捕获未处理错误。客户端应用向 logger 注入 Tauri transport：
 
 ```ts
-import { installGlobalLogger, logger } from '@delta-comic/platform/logger'
+import { logger } from '@delta-comic/platform/logger'
 import { TauriLoggerClient } from './logger/TauriLoggerClient'
 
 logger.setTransport(new TauriLoggerClient())
-installGlobalLogger()
+ctx.effect(() => {
+  logger.proxyConsole()
+  logger.captureGlobalErrors()
+  logger.flushOnLifecycle()
+  return () => logger.dispose()
+})
 ```
 
 Tauri 原生日志 crate 位于 `packages/logger`。Rust 宿主需要在其他插件之前注册插件，之后可直接使用 `tracing`：

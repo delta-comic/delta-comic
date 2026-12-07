@@ -8,6 +8,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import { usePluginStore } from '@/plugin'
+import { pluginContext } from '@/plugin/context'
 
 const $router = useRouter()
 const $route = useRoute<'/hot/[plugin]'>()
@@ -38,7 +39,7 @@ const items = useQuery({
   query: async ({ signal }) => (source.value ? await source.value.content(signal) : []),
 })
 
-const getItemCard = (item: UniItem) => UniItem.itemCards.get(item.contentType)
+const getItemCard = (item: UniItem) => pluginContext.content.model(item.contentType)?.ItemCard
 const getColor = (index: number) => {
   if (index == 0) return 'rgb(255,215,0)'
   if (index == 1) return 'rgb(192,192,192)' // silver

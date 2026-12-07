@@ -13,6 +13,7 @@ import { useRouter } from 'vue-router'
 import { Icons } from '@/components/icons'
 import ActionCard from '@/components/user/actionCard.vue'
 import { useConfig, usePluginStore } from '@/plugin'
+import { pluginContext } from '@/plugin/context'
 import { useAppStore } from '@/stores/app'
 const $router = useRouter()
 const config = useConfig()
@@ -38,14 +39,14 @@ const { data: recentCount } = RecentDB.useQuery(
 
 const app = useAppStore()
 watch(
-  () => UniUser.userBase,
+  () => Array.from(pluginContext.user.accounts.values()),
   user => {
-    if (!app.activatedUser) app.activatedUser = Array.from(user.values()).at(0)
+    if (!app.activatedUser || !user.includes(app.activatedUser)) app.activatedUser = user.at(0)
   },
   { immediate: true },
 )
 const userNoTopUserList = computed(() =>
-  Array.from(UniUser.userBase.entries()).filter(v => v[1] != app.activatedUser),
+  Array.from(pluginContext.user.accounts.entries()).filter(v => v[1] != app.activatedUser),
 )
 
 const showActivatedUserSelect = shallowRef(false)
@@ -125,7 +126,7 @@ const [DefineUser, User] = createReusableTemplate<{ user: UniUser; plugin: strin
       :initial="{ opacity: 0 }"
       :animate="{ opacity: 1 }"
       :exit="{ opacity: 0 }"
-      v-if="UniUser.userBase.size > 1"
+      v-if="pluginContext.user.accounts.size > 1"
     >
       <NDivider class="my-0! bg-(--dc-surface)">
         <NButton quaternary circle @click="showActivatedUserSelect = !showActivatedUserSelect">
@@ -141,7 +142,7 @@ const [DefineUser, User] = createReusableTemplate<{ user: UniUser; plugin: strin
   </AnimatePresence>
 
   <div
-    v-if="isEmpty(UniUser.userBase)"
+    v-if="isEmpty(pluginContext.user.accounts)"
     class="flex h-20 w-full items-center justify-center bg-(--dc-surface)"
   >
     <span class="text-(--dc-text-secondary) italic">{{ t('user.noRegisteredUsers') }}</span>

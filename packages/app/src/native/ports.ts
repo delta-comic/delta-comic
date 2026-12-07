@@ -1,5 +1,7 @@
-import type { createDownloadMessage } from '@delta-comic/ui'
+import type { DownloadMessageBind } from '@delta-comic/ui'
 import type { Router, RouteRecordRaw } from 'vue-router'
+
+import { pluginContext } from '@/plugin/context'
 
 export interface PlatformPort {
   openExternal: (url: string) => Promise<void>
@@ -15,7 +17,10 @@ export interface NavigationPort extends Pick<Router, 'currentRoute' | 'replace'>
 
 export interface UiPort {
   warning: (message: string) => void
-  createDownloadMessage: typeof createDownloadMessage
+  createDownloadMessage: <T>(
+    title: string,
+    bind: (method: DownloadMessageBind) => Promise<T>,
+  ) => Promise<T>
 }
 
 export interface CoreHost {
@@ -24,13 +29,14 @@ export interface CoreHost {
   ui: UiPort
 }
 
-let host: CoreHost | undefined
-
-export function configureCoreHost(value: CoreHost) {
-  host = value
+declare module 'cordis' {
+  interface Context {
+    coreHost: CoreHost
+  }
 }
-
+export function configureCoreHost(value: CoreHost) {
+  pluginContext.provide('coreHost', value)
+}
 export function getCoreHost(): CoreHost {
-  if (!host) throw new Error('Client core host has not been configured')
-  return host
+  return pluginContext.coreHost
 }

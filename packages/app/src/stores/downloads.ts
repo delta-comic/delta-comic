@@ -1,9 +1,9 @@
 import { logger } from '@delta-comic/platform/logger'
-import { UniContentPage } from '@delta-comic/platform/model'
 import { defineStore } from 'pinia'
 import { computed, shallowRef, watch } from 'vue'
 
 import { usePluginStore } from '@/plugin'
+import { pluginContext } from '@/plugin/context'
 
 import { getPluginDownloadIdentity } from '../features/downloads/contentPlan'
 import {
@@ -12,7 +12,6 @@ import {
   type ContentSourceRefreshCandidate,
 } from '../features/downloads/contentSourceRefresh'
 import {
-  downloaderClient,
   type Destination,
   type DownloadAttentionEvent,
   type DownloadCollection,
@@ -54,6 +53,7 @@ function errorMessage(error: unknown) {
 }
 
 export const useDownloadsStore = defineStore('downloads', () => {
+  const downloaderClient = pluginContext.downloader
   const tasks = shallowRef<DownloadTask[]>([])
   const collections = shallowRef<DownloadCollection[]>([])
   const capabilities = shallowRef<DownloaderCapabilities>({ ...DEFAULT_CAPABILITIES })
@@ -99,9 +99,10 @@ export const useDownloadsStore = defineStore('downloads', () => {
 
   const sourceRefreshRuntime = {
     isPluginLoaded: (plugin: string) => pluginStore.isLoaded(plugin),
-    getContentPage: (contentType: [string, string]) => UniContentPage.contentPages.get(contentType),
+    getContentPage: (contentType: [string, string]) =>
+      pluginContext.content.model(contentType)?.ContentPage,
     getDownloadProvider: (contentType: [string, string]) =>
-      UniContentPage.downloadProviders.get(contentType),
+      pluginContext.content.model(contentType)?.DownloadProvider,
     getPluginIdentity: getPluginDownloadIdentity,
   }
 

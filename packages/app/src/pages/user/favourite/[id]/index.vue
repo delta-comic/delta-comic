@@ -13,6 +13,7 @@ import Searcher from '@/components/listSearcher.vue'
 import FavouriteItem from '@/components/user/favouriteItem.vue'
 import FavouriteSelect from '@/components/user/userFavouriteSelect.vue'
 import Layout from '@/components/user/userLayout.vue'
+import { pluginContext } from '@/plugin/context'
 import { pluginName } from '@/symbol'
 
 const $route = useRoute<'/user/favourite/[id]'>()
@@ -71,7 +72,11 @@ const $dialog = useDialog()
               if (!selCard) return
               const selectCardKeys = await selCard!.create()
 
-              createLoadingMessage(t('common.progress.moving')).bind(
+              createLoadingMessage(
+                pluginContext.feedback.message,
+                pluginContext.translateUi,
+                t('common.progress.moving'),
+              ).bind(
                 DBUtils.withTransition(trx =>
                   PromiseAll(
                     sel.map(v => move({ from: cardKey, aims: selectCardKeys, item: v.item, trx })),
@@ -86,7 +91,11 @@ const $dialog = useDialog()
             async onTrigger(sel) {
               if (!selCard) return
               const selectCardKeys = await selCard!.create()
-              createLoadingMessage(t('common.progress.copying')).bind(
+              createLoadingMessage(
+                pluginContext.feedback.message,
+                pluginContext.translateUi,
+                t('common.progress.copying'),
+              ).bind(
                 DBUtils.withTransition(trx =>
                   PromiseAll(
                     sel.map(v => upsert({ item: v.item, belongTos: selectCardKeys, trx })),
@@ -107,7 +116,11 @@ const $dialog = useDialog()
                 positiveText: t('common.actions.confirm'),
                 negativeText: t('common.actions.cancel'),
                 onPositiveClick: () => {
-                  createLoadingMessage(t('common.progress.deleting')).bind(
+                  createLoadingMessage(
+                    pluginContext.feedback.message,
+                    pluginContext.translateUi,
+                    t('common.progress.deleting'),
+                  ).bind(
                     PromiseAll(
                       sel.map(v =>
                         db

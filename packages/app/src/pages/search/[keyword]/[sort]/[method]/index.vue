@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { UniItem } from '@delta-comic/platform/model'
-import { SharedFunction } from '@delta-comic/platform/utils'
 import { DcImage, DcList } from '@delta-comic/ui'
 import { useInfiniteQuery } from '@pinia/colada'
 import { isEmpty } from 'es-toolkit/compat'
@@ -14,6 +12,7 @@ import { Icons } from '@/components/icons'
 import SearchBar from '@/components/search/searchBar.vue'
 import { searchSourceKey } from '@/components/search/source'
 import { Core, useConfig, usePluginStore, type Content } from '@/plugin'
+import { pluginContext } from '@/plugin/context'
 
 const route = useRoute<'/search/[keyword]/[sort]/[method]'>()
 const pluginStore = usePluginStore()
@@ -98,7 +97,7 @@ const searchText = shallowRef(decodeURIComponent(route.params.keyword))
           :value="route.params.method"
           @update:value="
             (v: string) =>
-              SharedFunction.call('routeToSearch', searchText, searchSourceKey.parse(v))
+              pluginContext.navigation.routeToSearch(searchText, searchSourceKey.parse(v))
           "
           placement="bottom"
           size="large"
@@ -121,8 +120,7 @@ const searchText = shallowRef(decodeURIComponent(route.params.keyword))
           :value="route.params.sort"
           @update:value="
             (v: string) =>
-              SharedFunction.call(
-                'routeToSearch',
+              pluginContext.navigation.routeToSearch(
                 searchText,
                 searchSourceKey.parse(route.params.method),
                 v,
@@ -158,8 +156,7 @@ const searchText = shallowRef(decodeURIComponent(route.params.keyword))
         :aria-label="t('search.actions.searchAgain')"
         @click="
           () =>
-            SharedFunction.call(
-              'routeToSearch',
+            pluginContext.navigation.routeToSearch(
               searchText,
               searchSourceKey.parse(route.params.method),
             )
@@ -201,7 +198,7 @@ const searchText = shallowRef(decodeURIComponent(route.params.keyword))
       ref="list"
       :source="{ type: 'stream', value: query }"
     >
-      <component :is="UniItem.itemCards.get(item.contentType)" :item />
+      <component :is="pluginContext.content.model(item.contentType)?.ItemCard" :item />
     </DcList>
   </div>
 </template>

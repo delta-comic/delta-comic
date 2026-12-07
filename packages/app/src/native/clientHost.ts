@@ -1,45 +1,17 @@
-import { type ClientRouteRegistration, type ClientUiRegistrars } from '@delta-comic/client'
+import { type ClientRouteRegistration } from '@delta-comic/client'
 import { db, PluginDiagnosticLogDB } from '@delta-comic/platform/db'
-import { shallowReactive } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
 
+import { i18nAdapter, localeMessages } from '@/i18n'
 import { appLogger } from '@/logger'
 import { configurePluginHost, disposePluginHost, preparePluginHost } from '@/plugin/composition'
 
 import { getCoreHost } from './ports'
 
-export interface AppNavigationRegistration {
-  readonly item: ClientRouteRegistration
-  readonly owner: string
-}
-
-export const appNavigation = shallowReactive<AppNavigationRegistration[]>([])
-
-const appCommands = new Map<string, { handler: () => void | Promise<void>; owner: string }>()
-
-export const invokeAppCommand = async (id: string) => {
-  const command = appCommands.get(id)
-  if (!command) throw new Error(`Unknown app command: ${id}`)
-  await command.handler()
-}
-
-const removeNavigation = (item: AppNavigationRegistration) => {
-  const index = appNavigation.indexOf(item)
-  if (index >= 0) appNavigation.splice(index, 1)
-}
-
-const pluginPath = (owner: string, path: string) => {
-  const normalized = path.startsWith('/') ? path : `/${path}`
-  const prefix = `/plugins/${owner}`
-  return normalized === prefix || normalized.startsWith(`${prefix}/`)
-    ? normalized
-    : `${prefix}${normalized}`
-}
-
 const registerRoute = (route: ClientRouteRegistration, owner: string) => {
   const router = getCoreHost().navigation
   if (!route.component) throw new Error(`Client route ${route.path} requires a component`)
-  const path = pluginPath(owner, route.path)
+  const path = route.path
   const name = `plugin:${owner}:${path}`
   if (router.hasRoute(name)) throw new Error(`App route is already registered: ${path}`)
   const record: RouteRecordRaw = {
@@ -55,31 +27,6 @@ const registerRoute = (route: ClientRouteRegistration, owner: string) => {
     void router.replace({ path: currentPath, query, hash, force: true })
   }
   return () => router.hasRoute(name) && router.removeRoute(name)
-}
-
-const registerNavItem = (item: ClientRouteRegistration, owner: string) => {
-  const registration = { item: { ...item, path: pluginPath(owner, item.path) }, owner }
-  appNavigation.push(registration)
-  return () => removeNavigation(registration)
-}
-
-const registerCommand = (id: string, handler: () => void | Promise<void>, owner: string) => {
-  const previous = appCommands.get(id)
-  if (previous && previous.owner !== owner) {
-    throw new Error(`App command is already registered: ${id}`)
-  }
-  appCommands.set(id, { handler, owner })
-  return () => {
-    if (appCommands.get(id)?.owner !== owner) return
-    if (previous) appCommands.set(id, previous)
-    else appCommands.delete(id)
-  }
-}
-
-const clientUiRegistrars: ClientUiRegistrars = {
-  command: registerCommand,
-  navItem: registerNavItem,
-  route: registerRoute,
 }
 
 let diagnosticWrites = Promise.resolve()
@@ -111,7 +58,8 @@ export const prepareAppPluginHost = () => {
   })
   return preparePluginHost({
     database: { db, query: (_name, operation) => operation(db) },
-    uiRegistrars: clientUiRegistrars,
+    locales: [i18nAdapter, localeMessages],
+    uiRegistrars: { route: registerRoute },
   })
 }
 

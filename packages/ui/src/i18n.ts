@@ -1,3 +1,4 @@
+import { inject, type InjectionKey } from 'vue'
 export type UiMessageKey =
   | 'actions.retry'
   | 'actions.submit'
@@ -28,11 +29,6 @@ const fallbackMessages: Record<UiMessageKey, string> = {
   'status.unknownReason': 'Unknown reason',
 }
 
-let resolver: UiMessageResolver | undefined
-
-export const configureUiI18n = (nextResolver?: UiMessageResolver): void => {
-  resolver = nextResolver
-}
-
-export const translateUi = (key: UiMessageKey, params?: UiMessageParams): string =>
-  resolver?.(key, params) || fallbackMessages[key]
+export const uiTranslationKey: InjectionKey<UiMessageResolver> = Symbol('uiTranslation')
+export const fallbackTranslation: UiMessageResolver = key => fallbackMessages[key]
+export const useUiTranslation = () => inject(uiTranslationKey, fallbackTranslation)

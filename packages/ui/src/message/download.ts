@@ -1,6 +1,6 @@
 // cspell:ignore Minsize minsize maxsize
 
-import { useGlobalVar } from '@delta-comic/platform/utils'
+import type { TempStore } from '@delta-comic/platform/utils'
 import { until } from '@vueuse/core'
 import { isError, isUndefined, delay } from 'es-toolkit'
 import { isNumber, toString } from 'es-toolkit/compat'
@@ -37,11 +37,6 @@ type DownloadMessageItem = {
   progress?: number
   pc: { reject: (reason?: unknown) => void }
 } & ({ state: 'success' | undefined } | { state: 'error'; error: Error })
-
-const allDownloadMessagesIsMinsize = useGlobalVar(
-  reactive(new Array<boolean | undefined>()),
-  'utils/message/allDownloadMessagesIsMinsize',
-)
 
 const renderDownloadContent = (
   content: unknown,
@@ -247,9 +242,15 @@ const renderDownloadContent = (
   )
 
 export const createDownloadMessage = async <T>(
+  messageApi: ReturnType<typeof import('naive-ui').useMessage>,
+  temp: TempStore,
   title: string,
   bind: (method: DownloadMessageBind) => Promise<T>,
 ): Promise<T> => {
+  const allDownloadMessagesIsMinsize = temp.$apply(
+    'downloadMessageSlots',
+    () => new Array<boolean | undefined>(),
+  )
   const availableIndex = allDownloadMessagesIsMinsize.findIndex(isUndefined)
   const index = availableIndex === -1 ? allDownloadMessagesIsMinsize.length : availableIndex
   allDownloadMessagesIsMinsize[index] = false
@@ -266,7 +267,7 @@ export const createDownloadMessage = async <T>(
   const indexOnMinList = computed(
     () => allDownloadMessagesIsMinsize.slice(0, index).filter(v => v).length,
   )
-  const message = window.$message.create(title, {
+  const message = messageApi.create(title, {
     render: $props =>
       renderDownloadContent($props.content, minsize, isAllDone, messageList, indexOnMinList),
     duration: 0,

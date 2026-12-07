@@ -44,9 +44,8 @@ tauri::Builder::default()
 TypeScript：
 
 ```ts
-import { Downloader } from '@delta-comic/platform/downloader'
-
-const downloader = Downloader.get()
+// 在 Cordis 组件中声明 inject: ['downloader'] 后使用
+const downloader = ctx.downloader
 const secretRef = await downloader.storeSecret('Bearer private-token')
 await downloader.enqueueUrl({
   url: 'https://example.com/archive.zip',

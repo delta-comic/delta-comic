@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useNativeStore } from '@delta-comic/platform/db'
-import { SharedFunction } from '@delta-comic/platform/utils'
 import { ReuseableAbortController } from '@delta-comic/platform/utils'
 import { usePreventBack, DcCellGroup, DcCell } from '@delta-comic/ui'
 import { computedAsync } from '@vueuse/core'
@@ -14,6 +13,7 @@ import { useRouter } from 'vue-router'
 
 import { Icons } from '@/components/icons'
 import { usePluginStore } from '@/plugin'
+import { pluginContext } from '@/plugin/context'
 import { pluginName } from '@/symbol'
 import { getBarcodeList, type ThinkList } from '@/utils/search'
 
@@ -34,7 +34,7 @@ const $router = useRouter()
 const history = useNativeStore(pluginName, 'search.history', new Array<string>())
 const handleSearch = (text: string) => {
   history.value = uniq([text, ...history.value])
-  return SharedFunction.call('routeToSearch', text)
+  return pluginContext.navigation.routeToSearch(text)
 }
 
 const pluginStore = usePluginStore()

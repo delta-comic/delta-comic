@@ -1,5 +1,4 @@
-import { UniContentPage } from '@delta-comic/platform/model'
-import { SharedFunction } from '@delta-comic/platform/utils'
+import { contentKey } from '@delta-comic/platform/model'
 import type { DeltaRouter } from '@delta-comic/platform/utils'
 import { toValue } from 'vue'
 import {
@@ -15,37 +14,31 @@ import { routes, handleHotUpdate } from 'vue-router/auto-routes'
 import { searchSourceKey } from '@/components/search/source'
 import { setStatusBar } from '@/native/platform'
 import { useConfig } from '@/plugin'
-import { useContentStore } from '@/stores/content'
-import { pluginName } from '@/symbol'
+import { pluginContext } from '@/plugin/context'
 
 type RouteAim = Parameters<DeltaRouter['force']['push']>[0]
 
-export const router = (window.$router = Object.assign(
+export const router = Object.assign(
   // The main app is hosted by main.html in both native windows and the web iframe.
   createRouter({ history: createWebHashHistory(), routes }),
   {
     force: { push: to => $routerForceDo('push', to), replace: to => $routerForceDo('replace', to) },
   } as Pick<DeltaRouter, 'force'>,
-) as DeltaRouter & _RouterClassic)
+) as DeltaRouter & _RouterClassic
 
-SharedFunction.define(
-  (contentType_, id, ep, preload) => {
-    const contentStore = useContentStore()
-    contentStore.$load(contentType_, id, ep, preload)
+pluginContext.provide('navigation', {
+  routeToContent(contentType_, id, ep, preload) {
+    pluginContext.content.openPage(contentType_, id, ep, preload)
     return router.force.push({
       name: '/content/[contentType]/[id]/[ep]',
       params: {
         id: encodeURI(id),
         ep: encodeURI(ep),
-        contentType: UniContentPage.contentPages.key.toString(contentType_),
+        contentType: contentKey.toString(contentType_),
       },
     })
   },
-  pluginName,
-  'routeToContent',
-)
-SharedFunction.define(
-  (input, source, sort) => {
+  routeToSearch(input, source, sort) {
     return router.force.push({
       name: '/search/[keyword]/[sort]/[method]',
       params: {
@@ -55,9 +48,7 @@ SharedFunction.define(
       },
     })
   },
-  pluginName,
-  'routeToSearch',
-)
+})
 
 const $routerForceDo = async (mode: keyof typeof router.force, to: RouteAim) => {
   const aim: RouteLocationRaw =

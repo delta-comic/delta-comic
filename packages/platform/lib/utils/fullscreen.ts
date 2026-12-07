@@ -1,27 +1,18 @@
-import { shallowRef, type ShallowRef } from 'vue'
+import { inject, type InjectionKey, type ShallowRef } from 'vue'
 
-import { useGlobalVar } from './var'
-
-const isFullscreen = useGlobalVar(
-  (() => {
-    const isFc = shallowRef(!!document.fullscreenElement)
-    document.addEventListener('fullscreenchange', () => {
-      isFc.value = !!document.fullscreenElement
-    })
-    return isFc
-  })(),
-  'core/isFc',
-)
-
-export const useFullscreen = () => ({
-  isFullscreen: isFullscreen as ShallowRef<boolean>,
-  entry(): void {
-    isFullscreen.value = true
-  },
-  exit(): void {
-    isFullscreen.value = false
-  },
-  toggle(): void {
-    isFullscreen.value = !isFullscreen.value
-  },
-})
+export const fullscreenKey: InjectionKey<ShallowRef<boolean>> = Symbol('fullscreen')
+export const useFullscreen = () => {
+  const isFullscreen = inject(fullscreenKey)!
+  return {
+    isFullscreen,
+    entry() {
+      isFullscreen.value = true
+    },
+    exit() {
+      isFullscreen.value = false
+    },
+    toggle() {
+      isFullscreen.value = !isFullscreen.value
+    },
+  }
+}

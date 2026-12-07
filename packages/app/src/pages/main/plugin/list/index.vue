@@ -32,6 +32,7 @@ import {
   type PluginInstallation,
   usePluginStore,
 } from '@/plugin'
+import { pluginContext } from '@/plugin/context'
 
 const pluginListLogger = logger.scoped('app:plugin-list')
 
@@ -100,7 +101,7 @@ const saveConfig = async () => {
     await setPluginConfig(editing.value.pluginName, Object.fromEntries(Object.entries(value)))
     editing.value = undefined
   } catch (error) {
-    window.$message.error(error instanceof Error ? error.message : String(error))
+    pluginContext.feedback.message.error(error instanceof Error ? error.message : String(error))
   }
 }
 const fiberState = (id: string) =>
@@ -164,7 +165,7 @@ const handleAction = async (plugin: ManagedPlugin, key: string) => {
         const name = translateText(plugin.meta.name)
         try {
           await setPluginEnabled(plugin.pluginName, enabled)
-          window.$message.success(
+          pluginContext.feedback.message.success(
             enabled
               ? t('plugin.list.feedback.enabled', { plugin: name })
               : t('plugin.list.feedback.disabled', { plugin: name }),
@@ -175,7 +176,9 @@ const handleAction = async (plugin: ManagedPlugin, key: string) => {
             { plugin: plugin.pluginName, enabled },
             error,
           )
-          window.$message.error(error instanceof Error ? error.message : String(error))
+          pluginContext.feedback.message.error(
+            error instanceof Error ? error.message : String(error),
+          )
         }
         break
       }
@@ -194,7 +197,7 @@ const handleAction = async (plugin: ManagedPlugin, key: string) => {
         break
     }
   } catch (error) {
-    window.$message.error(error instanceof Error ? error.message : String(error))
+    pluginContext.feedback.message.error(error instanceof Error ? error.message : String(error))
   }
 }
 </script>

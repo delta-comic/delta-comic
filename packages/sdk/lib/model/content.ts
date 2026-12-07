@@ -11,6 +11,7 @@ import type {
 import type { Component } from 'vue'
 
 export interface ContentModel {
+  authorIcons?: Record<string, Component>
   models?: Model[]
   search?: Search
   promotes?: Promotes

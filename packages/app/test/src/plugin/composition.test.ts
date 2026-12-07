@@ -38,7 +38,6 @@ vi.mock('../../../src/plugin/adapters/index', () => ({
     }
   },
   createDefaultPluginFileStore: () => ({ collectRevisions: vi.fn() }),
-  pluginI18n: { translateText: (text: string) => text },
 }))
 vi.mock('../../../src/plugin/adapters/pluginRepository', () => ({
   DatabasePluginArchiveRepository: class {

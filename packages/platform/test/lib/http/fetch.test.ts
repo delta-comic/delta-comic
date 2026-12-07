@@ -42,7 +42,7 @@ describe('createCORSFetch', () => {
   it('uses the native fetch implementation for excluded URLs', async () => {
     const nativeResponse = new Response('native')
     const nativeFetch = vi.fn(async () => nativeResponse)
-    window.fetchNative = nativeFetch as typeof fetch
+    window.fetch = nativeFetch as typeof fetch
     mockIPC(cmd => {
       throw new Error(`unexpected IPC command: ${cmd}`)
     })

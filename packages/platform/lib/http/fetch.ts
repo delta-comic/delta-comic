@@ -28,10 +28,6 @@ interface ReadStreamContext {
 const NULL_BODY_STATUS = [101, 103, 204, 205, 304]
 const cancelError = new AbortError('User cancelled the request')
 
-function fetchNative(input: Parameters<typeof fetch>[0], init?: CORSFetchInit) {
-  return (window.fetchNative ?? window.fetch.bind(window))(input, init)
-}
-
 function combineChunks(chunks: Uint8Array[], totalSize: number): Uint8Array {
   const combined = new Uint8Array(totalSize)
   let offset = 0
@@ -125,7 +121,10 @@ async function readStream(
   }
 }
 
-export function createCORSFetch(getConfig: () => CORSFetchConfig) {
+export function createCORSFetch(
+  getConfig: () => CORSFetchConfig,
+  fetchNative = globalThis.fetch.bind(globalThis),
+) {
   const streamConfig = { bufferSize: 5, maxBufferBytes: 256 * 1024 }
 
   return async function corsFetch(

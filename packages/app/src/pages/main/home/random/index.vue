@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { UniItem } from '@delta-comic/platform/model'
 import { useTemp } from '@delta-comic/platform/utils'
 import { DcWaterfall } from '@delta-comic/ui'
 import { useInfiniteQuery } from '@pinia/colada'
@@ -11,6 +10,7 @@ import { useRouter } from 'vue-router'
 
 import { Icons } from '@/components/icons'
 import { usePluginStore } from '@/plugin'
+import { pluginContext } from '@/plugin/context'
 import { isShowMainHomeNavBar } from '@/symbol'
 const waterfall = useTemplateRef('waterfall')
 const $router = useRouter()
@@ -77,7 +77,7 @@ watch(
     ref="waterfall"
   >
     <component
-      :is="UniItem.itemCards.get(item.contentType)"
+      :is="pluginContext.content.model(item.contentType)?.ItemCard"
       :item
       type="small"
       free-height

@@ -1,7 +1,7 @@
 import { defineMutation, useMutation, useQueryCache } from '@pinia/colada'
 import type { Kysely, Selectable } from 'kysely'
 
-import { SourcedValue, UniContentPage, type UniItem, type UniItemRaw } from '../model'
+import { contentKey, SourcedValue, type UniItem, type UniItemRaw } from '../model'
 
 import type { ItemStoreTable } from './generated/item_store.table'
 import { CommonQueryKey, withTransition } from './utils'
@@ -23,10 +23,7 @@ export const useUpsert = defineMutation(() => {
   const { mutateAsync, ...mutation } = useMutation({
     mutation: async ({ item, trx }: { item: StorableItem; trx?: Kysely<DB> }) =>
       withTransition(async trx => {
-        const k = itemKey.toString([
-          UniContentPage.contentPages.key.toString(item.contentType),
-          item.id,
-        ])
+        const k = itemKey.toString([contentKey.toString(item.contentType), item.id])
         await trx
           .replaceInto('itemStore')
           .values({ item: JSON.stringify(item), key: k })

@@ -1,6 +1,7 @@
 import { isTauri } from '@tauri-apps/api/core'
 
 import { getTauriPluginRoot } from '@/plugin/adapters/fileStore'
+import { pluginContext } from '@/plugin/context'
 
 export const isTauriRuntime = isTauri
 
@@ -12,15 +13,24 @@ export interface SafeAreaInsets {
 }
 
 export const initializePlatform = async (): Promise<SafeAreaInsets | false> => {
-  window.$api.M3 = { getInsets: async () => false, setBarColor: async () => true }
   if (!isTauriRuntime()) return false
   const { CORSFetch } = await import('@delta-comic/platform/http')
-  await CORSFetch.init({
+  const cors = await CORSFetch.init({
     request: { danger: { acceptInvalidCerts: true, acceptInvalidHostnames: true } },
+  })
+  pluginContext.provide('http', cors)
+  pluginContext.effect(() => {
+    const originalFetch = window.fetch
+    const originalXHR = window.XMLHttpRequest
+    window.fetch = cors.fetch.bind(cors)
+    window.XMLHttpRequest = cors.XHR
+    return () => {
+      window.fetch = originalFetch
+      window.XMLHttpRequest = originalXHR
+    }
   })
   if (__DC_APP_TARGET__ === 'desktop') return false
   const { M3 } = await import('tauri-plugin-m3')
-  window.$api.M3 = M3
   return M3.getInsets()
 }
 

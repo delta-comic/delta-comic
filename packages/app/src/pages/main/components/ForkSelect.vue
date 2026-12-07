@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { UniImage } from '@delta-comic/platform/model'
+import { contentKey } from '@delta-comic/platform/model'
 import { NSelect, NDrawer } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
+
+import { pluginContext } from '@/plugin/context'
 
 const show = defineModel<boolean>('show', { required: true })
 const $emit = defineEmits<{ change: [] }>()
@@ -15,9 +17,9 @@ const { t } = useI18n()
       <div
         v-for="[plugin, value] in Object.entries(
           Object.groupBy(
-            Array.from(UniImage.fork.entries()).map(([key, forks]) => {
-              const [plugin, namespace] = UniImage.fork.key.toJSON(key)
-              return { plugin, namespace, forks, active: UniImage.precedenceFork.get(key)!, key }
+            Array.from(pluginContext.remote.groups.entries()).map(([key, forks]) => {
+              const [plugin, namespace] = contentKey.toJSON(key)
+              return { plugin, namespace, forks: forks.urls, active: forks.selected }
             }),
             v => v.plugin,
           ),
@@ -31,7 +33,7 @@ const { t } = useI18n()
             :value="v.active"
             @update:value="
               url => {
-                UniImage.precedenceFork.set(v.key, url)
+                pluginContext.remote.select(plugin, v.namespace, url)
                 $emit('change')
               }
             "

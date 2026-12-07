@@ -1,8 +1,18 @@
 import type { DB } from '@delta-comic/platform/db'
 import type { Downloader } from '@delta-comic/platform/downloader'
+import type {
+  ResourceResolver,
+  ResourceEndpoints,
+  UniContentType_,
+  UniContentPage,
+  UniItem,
+  UniItemRaw,
+  UniUser,
+} from '@delta-comic/platform/model'
 
 import type { DiagnosticRecorder } from './diagnostic.js'
 import type { ClientDatabase, ClientUi } from './host.js'
+import type { Model } from './model/content.js'
 import type { ContentModel } from './model/content.js'
 import type { RemoteModel } from './model/remote.js'
 import type { SocialModel } from './model/social.js'
@@ -28,15 +38,27 @@ export interface ClientCollection<T> {
 }
 
 export interface ClientContent extends ClientCollection<ContentModel> {
+  model(key: UniContentType_): Model | undefined
+  openPage(
+    type: UniContentType_,
+    id: string,
+    ep: string,
+    preload?: UniItem,
+  ): UniContentPage | undefined
+  createItem(raw: UniItemRaw): UniItem
   onHotCategoryClick(category: import('./model/content.js').HotCategory): void
   onHotTopButtonClick(button: import('./model/content.js').HotTopButton): void
 }
 
 export interface ClientUser extends ClientCollection<UserModel> {
+  readonly accounts: ReadonlyMap<string, UniUser>
+  registerAccount(user: UniUser): () => Promise<void>
   authenticate(signal: AbortSignal): Promise<void>
 }
 
-export interface ClientRemote {
+export interface ClientRemote extends ResourceResolver {
+  readonly groups: ReadonlyMap<string, ResourceEndpoints>
+  select(plugin: string, type: string, url: string): void
   readonly entries: ReadonlyMap<string, RemoteModel>
   register(value: RemoteModel): Promise<() => Promise<void>>
 }

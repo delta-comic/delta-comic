@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { logger } from '@delta-comic/platform/logger'
-import { type UniImage_, UniResource } from '@delta-comic/platform/model'
+import { modelViewKey, type UniImage_, UniResource } from '@delta-comic/platform/model'
 import { useTemp } from '@delta-comic/platform/utils'
 import { computedAsync } from '@vueuse/core'
 import { isString } from 'es-toolkit/compat'
@@ -9,17 +9,20 @@ import {
   type ImgHTMLAttributes,
   type StyleValue,
   computed,
+  inject,
   nextTick,
   shallowRef,
   useTemplateRef,
   watch,
 } from 'vue'
 
-import { translateUi } from '../i18n'
+import { useUiTranslation } from '../i18n'
 import { cn } from '../utils'
 
 import DcLoading from './DcLoading.vue'
 import { WarningRound } from './icons'
+
+const translateUi = useUiTranslation()
 
 const imageLogger = logger.scoped('ui:image')
 
@@ -43,11 +46,12 @@ const $props = withDefaults(
   }>(),
   { fetchpriority: 'auto', retryMax: 4 },
 )
+const services = inject(modelViewKey)!
 const src = computedAsync(async () => {
   try {
     if (!$props.src) return ''
     if (isString($props.src)) return $props.src
-    return await $props.src.getUrl()
+    return await $props.src.getUrl(services.remote)
   } catch (error) {
     imageLogger.warn('image source resolution failed', error)
   }
@@ -71,7 +75,7 @@ const handleFail = async () => {
       handleFail()
       return
     }
-    if ($props.src.localChangeFork()) {
+    if ($props.src.localChangeFork(services.remote)) {
       isForkEmpty = true
       handleFail()
       return
@@ -100,7 +104,7 @@ const fallbackSrc = computedAsync(async () => {
   try {
     if (!$props.fallback) return
     if (isString($props.fallback)) return $props.fallback
-    return await $props.fallback.getUrl()
+    return await $props.fallback.getUrl(services.remote)
   } catch (error) {
     imageLogger.error('fallback image source resolution failed', error)
   }
