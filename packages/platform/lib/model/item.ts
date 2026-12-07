@@ -2,13 +2,14 @@ import { type Component } from 'vue'
 import type { StyleValue } from 'vue'
 import type { ClassValue } from 'vue'
 
-import { UniContentPage, type UniContentType, type UniContentType_ } from './content'
+import { contentKey, type UniContentType_ } from './content'
 import { UniEp, type UniEpRaw } from './ep'
 import * as image from './image'
 import type { UniResourceRaw } from './resource'
-import { MetaStruct, SourcedKeyMap, type Metadatable } from './struct'
+import { MetaStruct, type Metadatable } from './struct'
 
 export interface UniItemCategory extends Metadatable {
+  id: string
   name: string
   group: string
   search: { keyword: string; source: string; sort: string }
@@ -72,25 +73,6 @@ export type UniItemDescription =
   | { type: 'text'; content: string }
 
 export abstract class UniItem extends MetaStruct<UniItemRaw> implements UniItemRaw {
-  public static itemTranslator = SourcedKeyMap.createReactive<
-    [plugin: string, name: string],
-    UniItemTranslator
-  >()
-  public static create(raw: UniItemRaw) {
-    const translator = this.itemTranslator.get(raw.contentType)
-    if (!translator)
-      throw new Error(
-        `can not found itemTranslator contentType:"${UniContentPage.contentPages.key.toString(raw.contentType)}"`,
-      )
-    return translator(raw)
-  }
-  public static authorIcon = SourcedKeyMap.createReactive<
-    [plugin: string, name: string],
-    Component
-  >()
-
-  public static itemCards = SourcedKeyMap.createReactive<UniContentType, UniItemCardComponent>()
-
   public abstract like(): Promise<unknown>
   public abstract report(): Promise<unknown>
   public abstract sendComment(text: string): Promise<unknown>
@@ -112,7 +94,7 @@ export abstract class UniItem extends MetaStruct<UniItemRaw> implements UniItemR
   isLiked = this.$$raw.isLiked
   description = this.$$raw.description
   updateTime = this.$$raw.updateTime
-  contentType = UniContentPage.contentPages.key.toJSON(this.$$raw.contentType)
+  contentType = contentKey.toJSON(this.$$raw.contentType)
   length = this.$$raw.length
   epLength = this.$$raw.epLength
   thisEp = this.$$raw.thisEp

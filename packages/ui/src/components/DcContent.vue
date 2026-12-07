@@ -6,11 +6,13 @@ import { AnimatePresence, motion, type VariantType } from 'motion-v'
 import { NButton, NEmpty, NIcon, NResult } from 'naive-ui'
 import { type StyleValue, computed, useTemplateRef } from 'vue'
 
-import { translateUi } from '../i18n'
+import { useUiTranslation } from '../i18n'
 import { cn, type StyleProps } from '../utils'
 
 import DcLoading from './DcLoading.vue'
 import { ReloadOutlined, WifiTetheringErrorRound } from './icons'
+
+const translateUi = useUiTranslation()
 const $props = defineProps<
   {
     hideError?: boolean

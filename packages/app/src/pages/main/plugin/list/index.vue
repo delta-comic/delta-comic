@@ -28,10 +28,11 @@ import {
   reconnectDevPlugin,
   setPluginEnabled,
   uninstallPlugin,
-  updatePluginByName,
+  updatePluginById,
   type PluginInstallation,
   usePluginStore,
 } from '@/plugin'
+import { pluginContext } from '@/plugin/context'
 
 const pluginListLogger = logger.scoped('app:plugin-list')
 
@@ -48,23 +49,23 @@ type ManagedPlugin = {
     'name' | 'version' | 'icon' | 'description'
   >
   origin: PluginInstallation['origin']
-  pluginName: string
+  pluginId: string
 }
 const updatePlugin = async (plugin: ManagedPlugin) => {
-  if (updating.has(plugin.pluginName)) throw new Error(t('plugin.list.feedback.alreadyUpdating'))
-  updating.add(plugin.pluginName)
-  pluginListLogger.info('plugin update started', { plugin: plugin.pluginName })
+  if (updating.has(plugin.pluginId)) throw new Error(t('plugin.list.feedback.alreadyUpdating'))
+  updating.add(plugin.pluginId)
+  pluginListLogger.info('plugin update started', { plugin: plugin.pluginId })
   try {
     await runPluginInstall(
       t('plugin.progress.updateTitle', { plugin: translateText(plugin.meta.name) }),
-      options => updatePluginByName(plugin.pluginName, options),
+      options => updatePluginById(plugin.pluginId, options),
     )
-    pluginListLogger.info('plugin update completed', { plugin: plugin.pluginName })
+    pluginListLogger.info('plugin update completed', { plugin: plugin.pluginId })
   } catch (error) {
-    pluginListLogger.error('plugin update failed', { plugin: plugin.pluginName }, error)
+    pluginListLogger.error('plugin update failed', { plugin: plugin.pluginId }, error)
     throw error
   } finally {
-    updating.delete(plugin.pluginName)
+    updating.delete(plugin.pluginId)
   }
 }
 
@@ -76,18 +77,18 @@ const getCardClass = (plugin: ManagedPlugin) => {
 
 const pluginStore = usePluginStore()
 const plugins = computed<ManagedPlugin[]>(() =>
-  [...pluginStore.installations].map(([pluginName, candidate]) => ({
+  [...pluginStore.installations].map(([pluginId, candidate]) => ({
     enable: candidate.enabled,
     config: candidate.config,
-    meta: candidate.manifest ?? { name: pluginName, version: '' },
+    meta: candidate.manifest ?? { name: candidate.displayName ?? 'plugin.unnamed', version: '' },
     origin: candidate.origin,
-    pluginName,
+    pluginId,
   })),
 )
 const isBuiltIn = (plugin: ManagedPlugin) => plugin.origin === 'builtin'
 const canOpenLocally = (plugin: ManagedPlugin) => isTauriRuntime() && !isBuiltIn(plugin)
 const isDevServerPlugin = (plugin: ManagedPlugin) =>
-  pluginStore.installations.get(plugin.pluginName)?.loaderName === 'dev-server'
+  pluginStore.installations.get(plugin.pluginId)?.loaderId === 'dev-server'
 const editing = shallowRef<ManagedPlugin>()
 const configText = shallowRef('')
 const saveConfig = async () => {
@@ -97,10 +98,10 @@ const saveConfig = async () => {
     if (typeof value !== 'object' || value === null || Array.isArray(value)) {
       throw new Error(t('plugin.list.configObject'))
     }
-    await setPluginConfig(editing.value.pluginName, Object.fromEntries(Object.entries(value)))
+    await setPluginConfig(editing.value.pluginId, Object.fromEntries(Object.entries(value)))
     editing.value = undefined
   } catch (error) {
-    window.$message.error(error instanceof Error ? error.message : String(error))
+    pluginContext.feedback.message.error(error instanceof Error ? error.message : String(error))
   }
 }
 const fiberState = (id: string) =>
@@ -117,7 +118,7 @@ const actionsFor = (plugin: ManagedPlugin): DropdownOption[] => {
       ]
     : []
   if (isBuiltIn(plugin)) return actions
-  if (!pluginStore.fibers.has(plugin.pluginName) && plugin.enable) {
+  if (!pluginStore.fibers.has(plugin.pluginId) && plugin.enable) {
     actions.unshift({ key: 'activate', label: t('plugin.list.actions.enable') })
   }
   const installedActions: DropdownOption[] = [
@@ -126,12 +127,12 @@ const actionsFor = (plugin: ManagedPlugin): DropdownOption[] => {
   ]
   if (
     isDevServerPlugin(plugin) &&
-    pluginStore.statuses.get(plugin.pluginName)?.state === pluginFiberStates.FAILED
+    pluginStore.statuses.get(plugin.pluginId)?.state === pluginFiberStates.FAILED
   ) {
     installedActions.unshift({
       key: 'reconnect',
       label: t('plugin.list.actions.reconnectDevServer', {
-        source: pluginStore.installations.get(plugin.pluginName)?.installInput,
+        source: pluginStore.installations.get(plugin.pluginId)?.installInput,
       }),
     })
   }
@@ -139,7 +140,7 @@ const actionsFor = (plugin: ManagedPlugin): DropdownOption[] => {
     installedActions.splice(installedActions.length - 1, 0, {
       key: 'update',
       label: t('plugin.list.actions.updateFromSource'),
-      disabled: updating.has(plugin.pluginName),
+      disabled: updating.has(plugin.pluginId),
     })
   }
   if (canOpenLocally(plugin)) {
@@ -149,11 +150,11 @@ const actionsFor = (plugin: ManagedPlugin): DropdownOption[] => {
 }
 
 const handleAction = async (plugin: ManagedPlugin, key: string) => {
-  pluginListLogger.debug('plugin action requested', { action: key, plugin: plugin.pluginName })
+  pluginListLogger.debug('plugin action requested', { action: key, plugin: plugin.pluginId })
   try {
     switch (key) {
       case 'activate':
-        await setPluginEnabled(plugin.pluginName, true)
+        await setPluginEnabled(plugin.pluginId, true)
         break
       case 'config':
         configText.value = JSON.stringify(plugin.config, null, 2)
@@ -163,8 +164,8 @@ const handleAction = async (plugin: ManagedPlugin, key: string) => {
         const enabled = !plugin.enable
         const name = translateText(plugin.meta.name)
         try {
-          await setPluginEnabled(plugin.pluginName, enabled)
-          window.$message.success(
+          await setPluginEnabled(plugin.pluginId, enabled)
+          pluginContext.feedback.message.success(
             enabled
               ? t('plugin.list.feedback.enabled', { plugin: name })
               : t('plugin.list.feedback.disabled', { plugin: name }),
@@ -172,10 +173,12 @@ const handleAction = async (plugin: ManagedPlugin, key: string) => {
         } catch (error) {
           pluginListLogger.error(
             'plugin toggle failed',
-            { plugin: plugin.pluginName, enabled },
+            { plugin: plugin.pluginId, enabled },
             error,
           )
-          window.$message.error(error instanceof Error ? error.message : String(error))
+          pluginContext.feedback.message.error(
+            error instanceof Error ? error.message : String(error),
+          )
         }
         break
       }
@@ -183,18 +186,18 @@ const handleAction = async (plugin: ManagedPlugin, key: string) => {
         await updatePlugin(plugin)
         break
       case 'reconnect':
-        await reconnectDevPlugin(plugin.pluginName)
+        await reconnectDevPlugin(plugin.pluginId)
         break
       case 'remove':
-        await uninstallPlugin(plugin.pluginName)
-        pluginListLogger.info('plugin removed', { plugin: plugin.pluginName })
+        await uninstallPlugin(plugin.pluginId)
+        pluginListLogger.info('plugin removed', { plugin: plugin.pluginId })
         break
       case 'open-local':
-        await openPluginDirectory(plugin.pluginName)
+        await openPluginDirectory(plugin.pluginId)
         break
     }
   } catch (error) {
-    window.$message.error(error instanceof Error ? error.message : String(error))
+    pluginContext.feedback.message.error(error instanceof Error ? error.message : String(error))
   }
 }
 </script>
@@ -218,7 +221,7 @@ const handleAction = async (plugin: ManagedPlugin, key: string) => {
     <TransitionGroup tag="ul" name="list">
       <NCard
         v-for="plugin of plugins"
-        :key="plugin.pluginName"
+        :key="plugin.pluginId"
         header-class="pt-1! pb-0! px-3!"
         content-class="pb-1! px-3!"
         :class="[getCardClass(plugin)]"
@@ -228,7 +231,7 @@ const handleAction = async (plugin: ManagedPlugin, key: string) => {
           <div class="flex min-w-0 items-center gap-2.5">
             <PluginIcon
               :name="translateText(plugin.meta.name)"
-              :plugin-id="plugin.pluginName"
+              :plugin-id="plugin.pluginId"
               :icon="plugin.meta.icon"
               size="small"
             />
@@ -243,7 +246,7 @@ const handleAction = async (plugin: ManagedPlugin, key: string) => {
         <template #header-extra>
           <span class="ml-2 font-light text-(--nui-text-color-3) italic">
             {{ plugin.enable ? t('plugin.list.status.enabled') : t('plugin.list.status.disabled') }}
-            · {{ fiberState(plugin.pluginName) }}
+            · {{ fiberState(plugin.pluginId) }}
           </span>
           <NDropdown
             v-if="actionsFor(plugin).length > 0"
@@ -268,11 +271,11 @@ const handleAction = async (plugin: ManagedPlugin, key: string) => {
           {{ translateText(plugin.meta.description ?? '') }}
         </span>
         <div
-          v-if="pluginStore.statuses.get(plugin.pluginName)?.error"
+          v-if="pluginStore.statuses.get(plugin.pluginId)?.error"
           class="mb-1 text-xs text-(--nui-warning-color)"
         >
-          {{ pluginStore.statuses.get(plugin.pluginName)?.source }}:
-          {{ pluginStore.statuses.get(plugin.pluginName)?.error }}
+          {{ pluginStore.statuses.get(plugin.pluginId)?.source }}:
+          {{ pluginStore.statuses.get(plugin.pluginId)?.error }}
         </div>
       </NCard>
     </TransitionGroup>

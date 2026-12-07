@@ -43,11 +43,6 @@ afterEach(() => {
   clearMocks()
   vi.restoreAllMocks()
 
-  Reflect.deleteProperty(window, 'CORSFetch')
-  Reflect.deleteProperty(window, 'fetchCORS')
-  Reflect.deleteProperty(window, 'fetchNative')
-  Reflect.deleteProperty(window, 'XMLHttpRequestNative')
-
   window.fetch = nativeFetch
   window.XMLHttpRequest = NativeXMLHttpRequest as typeof XMLHttpRequest
 })

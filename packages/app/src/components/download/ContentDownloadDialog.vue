@@ -20,6 +20,7 @@ import DestinationSelect from '@/components/download/DestinationSelect.vue'
 import { resolveDestinationId, type ContentDownloadRequest } from '@/features/downloads/destination'
 import type { Destination } from '@/features/downloads/downloaderClient'
 import { loadContentEpisodes } from '@/features/downloads/loadContentEpisodes'
+import { translateText } from '@/i18n/index'
 
 type SelectionMode = 'allEpisodes' | 'currentEpisode' | 'episodes'
 
@@ -134,7 +135,7 @@ onUnmounted(() => loadController?.abort())
           <NCheckboxGroup v-if="episodes.length" v-model:value="selectedEpisodeIds">
             <div :class="isDesktop ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-2'">
               <NCheckbox v-for="episode in episodes" :key="episode.id" :value="episode.id">
-                <span class="wrap-break-word">{{ episode.name }}</span>
+                <span class="wrap-break-word">{{ translateText(episode.name) }}</span>
               </NCheckbox>
             </div>
           </NCheckboxGroup>

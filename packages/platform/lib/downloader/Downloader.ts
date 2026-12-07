@@ -174,61 +174,21 @@ const toClientTaskDetail = (detail: RpcDownloadTaskDetail): DownloadTaskDetail =
   completedRanges: detail.completedRanges,
 })
 
-export interface CreateDownloaderOptions {
-  key?: string
-}
-
 export class Downloader {
-  static readonly #defaultKey = 'default'
-  static readonly #instances = new Map<string, Downloader>()
-  readonly #key: string
   readonly #subscriptions = new Set<DownloaderUnlisten>()
   #rpc: DownloaderRpc | undefined
   #disposed = false
-
-  private constructor(key: string) {
-    this.#key = key
-  }
-
-  /** Creates and registers a downloader instance under a stable runtime key. */
-  static create(options: CreateDownloaderOptions = {}): Downloader {
-    const key = this.#normalizeKey(options.key)
-    if (this.#instances.has(key)) {
-      throw new Error(`downloader instance already exists: ${key}`)
-    }
-    const downloader = new Downloader(key)
-    this.#instances.set(key, downloader)
-    return downloader
-  }
-
-  /** Returns the registered instance, lazily creating the default Tauri client when absent. */
-  static get(key = this.#defaultKey): Downloader {
-    const normalizedKey = this.#normalizeKey(key)
-    return this.#instances.get(normalizedKey) ?? this.create({ key: normalizedKey })
-  }
-
-  static #normalizeKey(key = this.#defaultKey): string {
-    const normalized = key.trim()
-    if (!normalized) throw new TypeError('downloader instance key must not be empty')
-    return normalized
-  }
 
   #getRpc(): DownloaderRpc {
     this.#assertActive()
     return (this.#rpc ??= createTauRPCProxy().downloader)
   }
 
-  get key(): string {
-    return this.#key
-  }
-
-  /** Removes native event listeners and unregisters this instance. */
   dispose(): void {
     if (this.#disposed) return
     this.#disposed = true
     const subscriptions = [...this.#subscriptions]
     this.#subscriptions.clear()
-    if (Downloader.#instances.get(this.#key) === this) Downloader.#instances.delete(this.#key)
 
     for (const unlisten of subscriptions) unlisten()
   }
@@ -405,7 +365,7 @@ export class Downloader {
     const nativeUnlisten = await subscribe(handler)
     if (this.#disposed) {
       nativeUnlisten()
-      throw new Error(`downloader instance is disposed: ${this.#key}`)
+      throw new Error('downloader instance is disposed')
     }
     let active = true
     const unlisten = () => {
@@ -419,6 +379,6 @@ export class Downloader {
   }
 
   #assertActive(): void {
-    if (this.#disposed) throw new Error(`downloader instance is disposed: ${this.#key}`)
+    if (this.#disposed) throw new Error('downloader instance is disposed')
   }
 }

@@ -1,8 +1,7 @@
 import { type Component } from 'vue'
 
-import type { UniContentType } from './content'
 import type { UniItem } from './item'
-import { MetaStruct, SourcedKeyMap, type Metadatable, type StreamQuery } from './struct'
+import { MetaStruct, type Metadatable, type StreamQuery } from './struct'
 import type { UniUser } from './user'
 
 export interface UniCommentRaw extends Metadatable {
@@ -24,8 +23,6 @@ export type UniCommentRow = Component<{
 }>
 
 export abstract class UniComment extends MetaStruct<UniCommentRaw> implements UniCommentRaw {
-  public static commentRow = SourcedKeyMap.createReactive<UniContentType, UniCommentRow>()
-
   public abstract sender: UniUser
   content = this.$$raw.content
   time = this.$$raw.time

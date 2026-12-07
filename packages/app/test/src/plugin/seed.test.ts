@@ -22,7 +22,7 @@ it('renders changes to the host registry in the shared environment component', a
   const key = 'plugin-test'
   const title = ref('Chapter one')
   const element = document.createElement('div')
-  const app = createApp(() => h(components.DcEnvironment, { name: key, args: {} }))
+  const app = createApp(() => h(components.DcEnvironment, { id: key, args: {} }))
   const host = new Context()
   await host.use(ctx => {
     new EnvironmentService(ctx)

@@ -58,16 +58,16 @@ CREATE TABLE IF NOT EXISTS subscribe (
 CREATE INDEX IF NOT EXISTS subscribe_key_plugin ON subscribe (key, plugin);
 
 CREATE TABLE IF NOT EXISTS plugin (
-  installer_name TEXT NOT NULL,
-  loader_name TEXT NOT NULL,
-  plugin_name TEXT PRIMARY KEY NOT NULL,
+  installer_id TEXT NOT NULL,
+  loader_id TEXT NOT NULL,
+  plugin_id TEXT PRIMARY KEY NOT NULL,
   meta JSON NOT NULL,
   enable TEXT NOT NULL,
   install_input TEXT NOT NULL,
   display_name TEXT
 );
 CREATE INDEX IF NOT EXISTS plugin_enable ON plugin (enable);
-CREATE INDEX IF NOT EXISTS plugin_plugin_name ON plugin (plugin_name);
+CREATE INDEX IF NOT EXISTS plugin_plugin_id ON plugin (plugin_id);
 
 CREATE TABLE IF NOT EXISTS native_store (
   namespace TEXT NOT NULL,

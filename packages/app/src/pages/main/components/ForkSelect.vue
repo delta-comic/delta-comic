@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import { UniImage } from '@delta-comic/platform/model'
+import { contentKey } from '@delta-comic/platform/model'
 import { NSelect, NDrawer } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
+
+import { translateText } from '@/i18n/index'
+import { usePluginStore } from '@/plugin'
+import { pluginContext } from '@/plugin/context'
 
 const show = defineModel<boolean>('show', { required: true })
 const $emit = defineEmits<{ change: [] }>()
 const { t } = useI18n()
+const pluginStore = usePluginStore()
 </script>
 
 <template>
@@ -15,23 +20,29 @@ const { t } = useI18n()
       <div
         v-for="[plugin, value] in Object.entries(
           Object.groupBy(
-            Array.from(UniImage.fork.entries()).map(([key, forks]) => {
-              const [plugin, namespace] = UniImage.fork.key.toJSON(key)
-              return { plugin, namespace, forks, active: UniImage.precedenceFork.get(key)!, key }
+            Array.from(pluginContext.remote.groups.entries()).map(([key, forks]) => {
+              const [plugin, id] = contentKey.toJSON(key)
+              return { plugin, id, ...forks }
             }),
             v => v.plugin,
           ),
         )"
+        :key="plugin"
       >
-        <div class="text-lg text-(--p-color)">{{ plugin }}</div>
-        <div v-for="v in value!">
-          <div class="-mt-1 pl-1 text-[14px]">{{ v.namespace }}</div>
+        <div class="text-lg text-(--p-color)">{{ pluginStore.displayName(plugin) }}</div>
+        <div v-for="v in value!" :key="v.id">
+          <div class="-mt-1 pl-1 text-[14px]">{{ translateText(v.name) }}</div>
           <NSelect
-            :options="v.forks.map(v => ({ value: v, label: v }))"
-            :value="v.active"
+            :options="
+              v.endpoints.map(endpoint => ({
+                value: endpoint.url,
+                label: translateText(endpoint.name),
+              }))
+            "
+            :value="v.selected"
             @update:value="
               url => {
-                UniImage.precedenceFork.set(v.key, url)
+                pluginContext.remote.select(plugin, v.id, url)
                 $emit('change')
               }
             "

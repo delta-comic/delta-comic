@@ -1,9 +1,9 @@
 import { ConfigPointer } from '../api/config'
 
-import { pluginName } from './env'
+import { pluginId } from './env'
 
 export const cfg = new ConfigPointer(
-  pluginName,
+  pluginId,
   {
     recordHistory: {
       type: 'switch',

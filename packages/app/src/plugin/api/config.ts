@@ -12,10 +12,10 @@ export class ConfigPointer<T extends ConfigDescription = ConfigDescription> {
   declare public readonly _type: T
 
   public constructor(
-    public readonly pluginName: string,
+    public readonly pluginId: string,
     public readonly config: T,
     public readonly configName: string,
   ) {
-    this.key = Symbol.for(`config:${pluginName}`)
+    this.key = Symbol.for(`config:${pluginId}`)
   }
 }

@@ -16,10 +16,4 @@ declare module 'vue-i18n' {
   export interface DefineLocaleMessage extends AppMessageSchema {}
 }
 
-declare module '@delta-comic/platform/utils' {
-  interface AppApiRegistry {
-    M3?: Pick<typeof import('tauri-plugin-m3').M3, 'getInsets' | 'setBarColor'>
-  }
-}
-
 export {}

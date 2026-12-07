@@ -180,11 +180,11 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/user/action/[plugin]/[key]': RouteRecordInfo<
-      '/user/action/[plugin]/[key]',
-      '/user/action/:plugin/:key',
-      { key: ParamValue<true>, plugin: ParamValue<true> },
-      { key: ParamValue<false>, plugin: ParamValue<false> },
+    '/user/action/[plugin]/[id]': RouteRecordInfo<
+      '/user/action/[plugin]/[id]',
+      '/user/action/:plugin/:id',
+      { id: ParamValue<true>, plugin: ParamValue<true> },
+      { id: ParamValue<false>, plugin: ParamValue<false> },
       | never
     >,
     '/user/download': RouteRecordInfo<
@@ -413,13 +413,13 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/user/action/[plugin]/[key]/index.vue': {
+    'src/pages/user/action/[plugin]/[id]/index.vue': {
       routes:
-        | '/user/action/[plugin]/[key]'
+        | '/user/action/[plugin]/[id]'
       views:
         | never
       pathParamNames:
-        | 'key'
+        | 'id'
     }
     'src/pages/user/download/index.vue': {
       routes:

@@ -42,10 +42,9 @@ fn decode_zip_meta_value<R: Read + Seek>(zip: &mut ZipArchive<R>) -> Result<Valu
 
 fn plugin_id(meta: &Value) -> Result<&str, String> {
   let id = meta
-    .get("name")
-    .and_then(|name| name.get("id"))
+    .get("id")
     .and_then(Value::as_str)
-    .ok_or_else(|| "plugin meta missing name.id".to_string())?;
+    .ok_or_else(|| "plugin manifest missing id".to_string())?;
   if id.is_empty() || id.contains('/') || id.contains('\\') || id == "." || id == ".." {
     return Err(format!("invalid plugin id: {id}"));
   }

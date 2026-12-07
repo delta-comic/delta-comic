@@ -1,9 +1,7 @@
+import { useTemp } from '@delta-comic/platform/utils'
 import { tryOnUnmounted } from '@vueuse/core'
-import { remove } from 'es-toolkit'
 import { watch, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
-
-const preventIndexMap = new Array<Ref<boolean>>()
 
 /**
  * @description
@@ -11,7 +9,12 @@ const preventIndexMap = new Array<Ref<boolean>>()
  * 同时还会自动处理force路由
  */
 export const usePreventBack = (isShow: Ref<boolean>): (() => void) => {
-  const $router = window.$router ?? useRouter()
+  const $router = useRouter()
+  const preventIndexMap = useTemp().$applyRaw('preventBack', () => new Array<Ref<boolean>>())
+  const remove = () => {
+    const index = preventIndexMap.indexOf(isShow)
+    if (index >= 0) preventIndexMap.splice(index, 1)
+  }
 
   const isLast = () => preventIndexMap.at(-1) === isShow
 
@@ -19,7 +22,7 @@ export const usePreventBack = (isShow: Ref<boolean>): (() => void) => {
     isShow,
     val => {
       if (val) preventIndexMap.push(isShow)
-      else remove(preventIndexMap, v => v == isShow)
+      else remove()
     },
     { immediate: true },
   )
@@ -29,7 +32,7 @@ export const usePreventBack = (isShow: Ref<boolean>): (() => void) => {
 
     if (isForce || (isLast() && isShow.value)) {
       isShow.value = false
-      preventIndexMap.pop()
+      remove()
       return true
     }
 
@@ -39,6 +42,7 @@ export const usePreventBack = (isShow: Ref<boolean>): (() => void) => {
   tryOnUnmounted(() => {
     stopRouter()
     watcher()
+    remove()
   })
   return stopRouter
 }

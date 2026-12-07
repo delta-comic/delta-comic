@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { UniItem } from '@delta-comic/platform/model'
-import { SharedFunction } from '@delta-comic/platform/utils'
 import { DcAuthorIcon, DcImage } from '@delta-comic/ui'
 import { NButton, NDropdown, NIcon, type DropdownOption } from 'naive-ui'
 import { computed, h } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { Icons } from '@/components/icons'
+import { pluginContext } from '@/plugin/context'
 import { createDateString } from '@/utils/date'
 
 defineProps<{ item: UniItem }>()
@@ -34,7 +34,9 @@ const handleMenuSelect = (key: string | number, item: UniItem) => {
 <template>
   <div
     class="dc-hairline-bottom w-full bg-(--dc-background-2)"
-    @click="SharedFunction.call('routeToContent', item.contentType, item.id, item.thisEp.id, item)"
+    @click="
+      pluginContext.navigation.routeToContent(item.contentType, item.id, item.thisEp.id, item)
+    "
   >
     <!-- user -->
     <div class="relative flex w-full py-2">

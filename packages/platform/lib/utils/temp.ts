@@ -1,8 +1,7 @@
 import { reactive, shallowReactive, type Reactive } from 'vue'
+import { inject, type InjectionKey } from 'vue'
 
-import { useGlobalVar } from './var'
-
-class TempStore {
+export class TempStore {
   private readonly tempBase = shallowReactive(new Map<string, unknown>())
 
   $apply<T extends object>(id: string, def: () => T): Reactive<T> {
@@ -42,6 +41,5 @@ class TempStore {
   }
 }
 
-const temp = useGlobalVar(new TempStore(), 'store/temp')
-
-export const useTemp = () => temp
+export const tempKey: InjectionKey<TempStore> = Symbol('temp')
+export const useTemp = () => inject(tempKey)!

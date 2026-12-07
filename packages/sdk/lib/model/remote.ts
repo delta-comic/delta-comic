@@ -18,7 +18,7 @@ export interface Definition {
 }
 
 export interface TestGroupBase {
-  name: string
+  id: string
   remotes: RemoteSource[] | RemoteListProvider
   /**
    * group-level default test
@@ -33,6 +33,7 @@ export interface TestRemoteGroup extends TestGroupBase {
 
 export interface TestResourceGroup extends TestGroupBase {
   type: 'resource'
+  name: string
   processors?: UniResourceProcessor[]
 }
 
@@ -48,6 +49,7 @@ export interface ResolvedTestRemoteGroup extends ResolvedTestGroupBase {
 
 export interface ResolvedTestResourceGroup extends ResolvedTestGroupBase {
   type: 'resource'
+  name: string
   processors?: UniResourceProcessor[]
 }
 

@@ -1,12 +1,15 @@
 import { db } from '@delta-comic/platform/db'
 import type { ContentRefreshContext, EnqueuePlanInput } from '@delta-comic/platform/downloader'
 import {
+  contentKey,
   type UniContentDownloadProvider,
   UniContentPage,
   type UniContentPageLike,
   type UniContentType,
   type UniDownloadPlan,
 } from '@delta-comic/platform/model'
+
+import { pluginContext } from '@/plugin/context'
 
 async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))
@@ -45,9 +48,7 @@ export async function fingerprintContentPage(ContentPage: UniContentPageLike): P
 
 export class ContentDownloadRuntimeChangedError extends Error {
   public constructor(contentType: UniContentType) {
-    super(
-      `content download runtime changed for ${UniContentPage.downloadProviders.key.toString(contentType)}`,
-    )
+    super(`content download runtime changed for ${contentKey.toString(contentType)}`)
     this.name = 'ContentDownloadRuntimeChangedError'
   }
 }
@@ -62,7 +63,7 @@ export async function getPluginDownloadIdentity(plugin: string): Promise<PluginD
   const archive = await db
     .selectFrom('plugin')
     .select('meta')
-    .where('pluginName', '=', plugin)
+    .where('pluginId', '=', plugin)
     .executeTakeFirst()
   return {
     pluginVersion: archive?.meta.version,
@@ -76,8 +77,8 @@ const createRefreshContext = async (
   expectedProvider?: UniContentDownloadProvider,
 ): Promise<ContentRefreshContext> => {
   const contentType = page.contentType
-  const provider = UniContentPage.downloadProviders.get(contentType)
-  const ContentPage = UniContentPage.contentPages.get(contentType)
+  const provider = pluginContext.content.model(contentType)?.DownloadProvider
+  const ContentPage = pluginContext.content.model(contentType)?.ContentPage
   if (!provider || !ContentPage || (expectedProvider && provider !== expectedProvider)) {
     throw new ContentDownloadRuntimeChangedError(contentType)
   }
@@ -91,8 +92,8 @@ const createRefreshContext = async (
     fingerprintContentPage(ContentPage),
   ])
   if (
-    UniContentPage.contentPages.get(contentType) !== ContentPage ||
-    UniContentPage.downloadProviders.get(contentType) !== provider
+    pluginContext.content.model(contentType)?.ContentPage !== ContentPage ||
+    pluginContext.content.model(contentType)?.DownloadProvider !== provider
   ) {
     throw new ContentDownloadRuntimeChangedError(page.contentType)
   }

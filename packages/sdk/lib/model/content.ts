@@ -11,6 +11,7 @@ import type {
 import type { Component } from 'vue'
 
 export interface ContentModel {
+  authorIcons?: Record<string, Component>
   models?: Model[]
   search?: Search
   promotes?: Promotes
@@ -18,7 +19,7 @@ export interface ContentModel {
 
 // model
 export interface Model {
-  name: string
+  id: string
   ItemCard?: UniItemCardComponent
   CommentRow?: UniCommentRow
   Layout?: UniContentLayoutComponent
@@ -39,7 +40,7 @@ export type HotSearchProvider = (signal: AbortSignal) => Promise<SearchAim[]>
 export interface SearchMethod {
   name: string
   id: string
-  sorts: { options: { label: string; id: string }[]; default: string }
+  sorts: { options: { name: string; id: string }[]; default: string }
 
   fetchSearchResult: StreamQuery<UniItem, { aim: SearchAim }>
   getAutoComplete: AutoCompleteProvider
@@ -74,13 +75,14 @@ export interface Promotes {
 export type ItemProvider = (signal: AbortSignal) => Promise<UniItem[]>
 
 export interface Category {
-  title: string
-  namespace: string
+  id: string
+  name: string
+  group: { id: string; name: string }
   search: SearchAim
 }
 
 export interface Tabbar {
-  title: string
+  name: string
   id: string
   comp: Component<{ isActive: boolean; tabbar: Tabbar }>
 }
@@ -99,10 +101,12 @@ export interface HotLevelboard {
   content: ItemProvider
 }
 export interface HotCategory {
+  id: string
   name: string
   content: ItemProvider
 }
 export interface HotTopButton {
+  id: string
   name: string
   icon: Component
   bgColor: string

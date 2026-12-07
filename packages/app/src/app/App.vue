@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { logger } from '@delta-comic/platform/logger'
-import { SharedFunction } from '@delta-comic/platform/utils'
 import { useIntervalFn } from '@vueuse/core'
 import { Mutex } from 'es-toolkit'
 import { onMounted } from 'vue'
@@ -8,9 +7,9 @@ import { useI18n } from 'vue-i18n'
 import { useRouter, useRoute, RouterView } from 'vue-router'
 
 import { useDownloadLifecycle } from '@/features/downloads/useDownloadLifecycle'
-import { readClipboardText, writeClipboardText } from '@/native/platform'
+import { readClipboardText } from '@/native/platform'
 import { usePluginStore } from '@/plugin'
-import { pluginName } from '@/symbol'
+import { pluginContext } from '@/plugin/context'
 
 const appShellLogger = logger.scoped('app:shell')
 const $router = useRouter()
@@ -22,15 +21,6 @@ useDownloadLifecycle()
 await $router.isReady()
 
 const scanned = new Set<string>()
-SharedFunction.define(
-  async token => {
-    await writeClipboardText(token)
-    scanned.add(token)
-    window.$message.success(t('common.feedback.copied'))
-  },
-  pluginName,
-  'pushShareToken',
-)
 
 const handleShareTokenCheck = async () => {
   try {
@@ -45,7 +35,7 @@ const handleShareTokenCheck = async () => {
     for (const handler of handlers) {
       await lock.acquire()
       const detail = await handler.show(chipText)
-      window.$dialog.info({
+      pluginContext.feedback.dialog.info({
         title: t('share.tokenDetected', { title: detail.title }),
         content: detail.detail,
         closeOnEsc: false,

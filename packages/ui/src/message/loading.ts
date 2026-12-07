@@ -1,7 +1,7 @@
 import { isFunction, delay } from 'es-toolkit'
 import { type MaybeRefOrGetter, computed, isRef, watch } from 'vue'
 
-import { translateUi } from '../i18n'
+import { fallbackTranslation, type UiMessageResolver } from '../i18n'
 
 type LoadingMessageReactive = {
   content?: any
@@ -35,8 +35,9 @@ export type LoadingInstance = {
   instance: LoadingMessageReactive
 }
 export const createLoadingMessage = (
+  api: LoadingMessageApi,
+  translateUi: UiMessageResolver = fallbackTranslation,
   text: MaybeRefOrGetter<string> = translateUi('status.loading'),
-  api: LoadingMessageApi = window.$message,
 ): LoadingInstance => {
   const data = computed(() => (isRef(text) ? text.value : isFunction(text) ? text() : text))
   let loading = api.loading(data.value, { duration: 0 })

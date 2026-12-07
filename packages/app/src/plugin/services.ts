@@ -6,6 +6,7 @@ import type {
   ClientRemote,
   ClientUi,
   ClientUiRegistrars,
+  ClientRouteRegistration,
   ClientUser,
   Content,
   Remote,
@@ -14,18 +15,22 @@ import type {
   PluginLocaleMessages,
 } from '@delta-comic/client'
 import {
-  UniComment,
-  UniContentPage,
-  UniItem,
-  UniResource,
-  UniUser,
+  contentKey,
+  SourcedKeyMap,
+  type ResourceEndpoints,
+  type UniContentType_,
+  type UniContentPage,
+  type UniItem,
+  type UniItemRaw,
+  type UniResourceProcessor,
+  type UniUser,
 } from '@delta-comic/platform/model'
 import type { EnvironmentRegistration } from '@delta-comic/ui'
 import { Service, type Context } from 'cordis'
 import { shallowReactive } from 'vue'
 
 import { selectFastestEndpoint } from './adapters/endpointProbe'
-import { pluginI18n } from './adapters/i18n'
+import { PluginI18nRegistry } from './adapters/i18n'
 
 export interface PluginAuthGateway {
   authenticate(plugin: string, auth: User.Auth, signal: AbortSignal): Promise<void>
@@ -66,9 +71,8 @@ const bind = <Key, Value>(
   ctx: Context,
   registry: ModelRegistry<Key, Value>,
   key: Key,
-  value: Value | undefined,
+  value: Value,
 ) => {
-  if (value === undefined) return () => {}
   return ctx.effect(() => {
     if (registry.has(key)) throw new Error(`duplicate model registration: ${String(key)}`)
     registry.set(key, value)
@@ -86,24 +90,49 @@ export class ContentService
     super(ctx, 'content', owner)
   }
 
+  private readonly pages = new Map<string, Map<string, UniContentPage>>()
+
+  public openPage(type: UniContentType_, id: string, ep: string, preload?: UniItem) {
+    const model = this.model(type)
+    if (!model?.ContentPage) return
+    const modelKey = contentKey.toString(type)
+    let cache = this.pages.get(modelKey)
+    if (!cache) {
+      cache = new Map()
+      this.pages.set(modelKey, cache)
+    }
+    const key = JSON.stringify([id, ep])
+    const cached = cache.get(key)
+    if (cached) return cached
+    const page = new model.ContentPage(preload, id, ep)
+    cache.set(key, page)
+    return page
+  }
+
   public override register(value: Content.ContentModel) {
+    const ids = new Set<string>()
+    for (const model of value.models ?? []) {
+      if (!model.id || ids.has(model.id)) throw new Error(`invalid content model id: ${model.id}`)
+      ids.add(model.id)
+    }
     const owner = this.owner(this.ctx)
     const dispose = super.register(value)
-    return this.ctx.effect(
-      function* (this: ContentService) {
-        yield dispose
-        for (const model of value.models ?? []) {
-          if (!model.name) throw new Error('content model name cannot be empty')
-          const key: [string, string] = [owner, model.name]
-          yield bind(this.ctx, UniContentPage.layouts, key, model.Layout)
-          yield bind(this.ctx, UniItem.itemCards, key, model.ItemCard)
-          yield bind(this.ctx, UniContentPage.contentPages, key, model.ContentPage)
-          yield bind(this.ctx, UniContentPage.downloadProviders, key, model.DownloadProvider)
-          yield bind(this.ctx, UniComment.commentRow, key, model.CommentRow)
-          yield bind(this.ctx, UniItem.itemTranslator, key, model.ItemTranslator)
-        }
-      }.bind(this),
-    )
+    return this.ctx.effect(() => async () => {
+      for (const id of ids) this.pages.delete(contentKey.toString([owner, id]))
+      await dispose()
+    })
+  }
+
+  public model(key: UniContentType_) {
+    const [plugin, id] = contentKey.toJSON(key)
+    return this.entries.get(plugin)?.models?.find(model => model.id === id)
+  }
+
+  public createItem(raw: UniItemRaw) {
+    const translate = this.model(raw.contentType)?.ItemTranslator
+    if (!translate)
+      throw new Error(`missing item translator: ${contentKey.toString(raw.contentType)}`)
+    return translate(raw)
   }
 
   public onHotCategoryClick(category: Content.HotCategory) {
@@ -124,16 +153,10 @@ export class UserService extends CollectionService<User.UserModel> implements Cl
     super(ctx, 'user', owner)
   }
 
-  public override register(value: User.UserModel) {
-    const owner = this.owner(this.ctx)
-    const dispose = super.register(value)
-    return this.ctx.effect(
-      function* (this: UserService) {
-        yield dispose
-        yield bind(this.ctx, UniUser.userCards, owner, value.card)
-        yield bind(this.ctx, UniUser.userEditorBase, owner, value.edit)
-      }.bind(this),
-    )
+  public readonly accounts = shallowReactive(new Map<string, UniUser>())
+
+  public registerAccount(user: UniUser) {
+    return bind(this.ctx, this.accounts, this.owner(this.ctx), user)
   }
 
   public async authenticate(signal: AbortSignal) {
@@ -158,6 +181,22 @@ export class RemoteService extends Service implements ClientRemote {
     private readonly owner: PluginOwner,
   ) {
     super(ctx, 'remote')
+  }
+
+  public readonly groups = new SourcedKeyMap<[string, string], ResourceEndpoints>()
+  private readonly processors = new SourcedKeyMap<[string, string], UniResourceProcessor>()
+
+  public endpoints(plugin: string, type: string) {
+    return this.groups.get([plugin, type])
+  }
+  public processor(plugin: string, id: string) {
+    return this.processors.get([plugin, id])
+  }
+  public select(plugin: string, type: string, url: string) {
+    const group = this.endpoints(plugin, type)
+    if (!group?.endpoints.some(endpoint => endpoint.url === url))
+      throw new Error(`unknown endpoint: ${url}`)
+    group.selected = url
   }
 
   public async register(value: Remote.RemoteModel) {
@@ -185,19 +224,18 @@ export class RemoteService extends Service implements ClientRemote {
           )
           controller.signal.throwIfAborted()
           if (!selected && !group.allowNoConnected) {
-            throw new Error(`no reachable endpoint: ${owner}/${group.name}`)
+            throw new Error(`no reachable endpoint: ${owner}/${group.id}`)
           }
           if (group.type !== 'resource') continue
-          const key: [string, string] = [owner, group.name]
+          const key: [string, string] = [owner, group.id]
           yield bind(
             this.ctx,
-            UniResource.fork,
+            this.groups,
             key,
-            remotes.map(remote => remote.url),
+            shallowReactive({ name: group.name, endpoints: remotes, selected: selected?.url }),
           )
-          yield bind(this.ctx, UniResource.precedenceFork, key, selected?.url)
           for (const processor of group.processors ?? []) {
-            yield bind(this.ctx, UniResource.processInstances, [owner, processor.name], processor)
+            yield bind(this.ctx, this.processors, [owner, processor.id], processor)
           }
         }
         if (this.entries.has(owner)) throw new Error(`duplicate remote registration: ${owner}`)
@@ -211,6 +249,10 @@ export class RemoteService extends Service implements ClientRemote {
 }
 
 export class I18nService extends Service implements ClientI18n {
+  private readonly registry = new PluginI18nRegistry()
+  public install(...args: Parameters<PluginI18nRegistry['install']>) {
+    this.registry.install(...args)
+  }
   public constructor(
     ctx: Context,
     private readonly owner: PluginOwner,
@@ -219,19 +261,19 @@ export class I18nService extends Service implements ClientI18n {
   }
 
   public register(messages: PluginLocaleMessages) {
-    const owner = `${this.owner(this.ctx)}:${this.ctx.fiber.uid}`
+    const owner = Symbol(this.owner(this.ctx))
     return this.ctx.effect(() => {
-      pluginI18n.register(owner, messages)
-      return () => pluginI18n.remove(owner)
+      this.registry.register(owner, messages)
+      return () => this.registry.remove(owner)
     })
   }
 
   public translate(key: string, params?: Record<string, string | number>) {
-    return pluginI18n.translate(key, params)
+    return this.registry.translate(key, params)
   }
 
   public translateText(value: string) {
-    return pluginI18n.translateText(value)
+    return this.registry.translateText(value)
   }
 }
 
@@ -267,6 +309,14 @@ export class EnvironmentService extends Service {
   }
 }
 
+const pluginPath = (owner: string, path: string) => {
+  const normalized = path.startsWith('/') ? path : `/${path}`
+  const prefix = `/plugins/${owner}`
+  return normalized === prefix || normalized.startsWith(`${prefix}/`)
+    ? normalized
+    : prefix + normalized
+}
+
 export class UiService extends Service implements ClientUi {
   public constructor(
     ctx: Context,
@@ -276,19 +326,36 @@ export class UiService extends Service implements ClientUi {
     super(ctx, 'ui')
   }
 
-  public registerRoute(...args: Parameters<ClientUi['registerRoute']>) {
-    const dispose = this.registrars.route?.(...args, this.owner(this.ctx))
-    return this.ctx.effect(() => dispose ?? (() => {}))
-  }
+  public readonly navigation = shallowReactive<
+    Array<{ item: ClientRouteRegistration; owner: string }>
+  >([])
+  private readonly commands = new Map<string, () => void | Promise<void>>()
 
-  public registerNavItem(...args: Parameters<ClientUi['registerNavItem']>) {
-    const dispose = this.registrars.navItem?.(...args, this.owner(this.ctx))
-    return this.ctx.effect(() => dispose ?? (() => {}))
+  public registerRoute(route: ClientRouteRegistration) {
+    const owner = this.owner(this.ctx)
+    return this.ctx.effect(
+      () =>
+        this.registrars.route?.({ ...route, path: pluginPath(owner, route.path) }, owner) ??
+        (() => {}),
+    )
   }
-
-  public registerCommand(...args: Parameters<ClientUi['registerCommand']>) {
-    const dispose = this.registrars.command?.(...args, this.owner(this.ctx))
-    return this.ctx.effect(() => dispose ?? (() => {}))
+  public registerNavItem(item: ClientRouteRegistration) {
+    const owner = this.owner(this.ctx)
+    return this.ctx.effect(() => {
+      const entry = { owner, item: { ...item, path: pluginPath(owner, item.path) } }
+      this.navigation.push(entry)
+      return () => {
+        this.navigation.splice(this.navigation.indexOf(entry), 1)
+      }
+    })
+  }
+  public registerCommand(id: string, handler: () => void | Promise<void>) {
+    return bind(this.ctx, this.commands, id, handler)
+  }
+  public async invokeCommand(id: string) {
+    const handler = this.commands.get(id)
+    if (!handler) throw new Error(`unknown command: ${id}`)
+    await handler()
   }
 
   public registerEnvironment(...args: Parameters<ClientUi['registerEnvironment']>) {

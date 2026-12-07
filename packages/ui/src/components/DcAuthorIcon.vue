@@ -2,11 +2,11 @@
 import {
   UniImage,
   type UniImageRaw,
-  UniItem,
+  modelViewKey,
   type UniResourceRaw,
 } from '@delta-comic/platform/model'
 import { isString } from 'es-toolkit'
-import { computed } from 'vue'
+import { computed, inject } from 'vue'
 
 import DcImagedIcon from './DcImagedIcon.vue'
 
@@ -14,9 +14,10 @@ const $props = defineProps<{
   author: { $$plugin: string; icon: string | UniResourceRaw | UniImageRaw }
   sizeSpacing: number
 }>()
+const services = inject(modelViewKey)!
 const icon = computed(() =>
   isString($props.author.icon)
-    ? UniItem.authorIcon.get([$props.author.$$plugin, $props.author.icon])!
+    ? services.authorIcon($props.author.$$plugin, $props.author.icon)!
     : UniImage.create($props.author.icon),
 )
 </script>

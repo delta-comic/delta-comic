@@ -14,14 +14,16 @@ import CreateFavouriteCard from '@/components/user/favourite/CreateFavouriteCard
 import FavouriteFolderList from '@/components/user/favourite/FavouriteFolderList.vue'
 import Layout from '@/components/user/userLayout.vue'
 import { usePluginStore } from '@/plugin'
-import { pluginName } from '@/symbol'
+import { pluginContext } from '@/plugin/context'
+import { pluginId } from '@/symbol'
 
 const isCardMode = shallowRef(true)
 const isSyncing = shallowRef(false)
 const { t } = useI18n()
 const message = useMessage()
 const router = useRouter()
-const temp = useTemp().$apply('favourite', () => ({ selectMode: 'pack' }))
+const store = useTemp()
+const temp = store.$apply('favourite', () => ({ selectMode: 'pack' }))
 
 const searcher = useTemplateRef<InstanceType<typeof Searcher>>('searcher')
 const searchText = computed(() => searcher.value?.searchText ?? '')
@@ -42,78 +44,83 @@ const { createCard } = FavouriteDB.useCreateCard()
 
 const pluginStore = usePluginStore()
 const syncFromCloud = () =>
-  createDownloadMessage(t('favourite.sync.start'), async ({ createLoading }) => {
-    if (isSyncing.value) return
-    isSyncing.value = true
-    const controller = new AbortController()
-    try {
-      await Promise.all(
-        Array.from(pluginStore.user.entries()).map(async ([plugin, user], index) => {
-          if (!user?.favourites) return
+  createDownloadMessage(
+    pluginContext.feedback.message,
+    store,
+    t('favourite.sync.start'),
+    async ({ createLoading }) => {
+      if (isSyncing.value) return
+      isSyncing.value = true
+      const controller = new AbortController()
+      try {
+        await Promise.all(
+          Array.from(pluginStore.user.entries()).map(async ([plugin, user], index) => {
+            if (!user?.favourites) return
 
-          const { download, upload } = user.favourites
-          const downloadItems = await createLoading(
-            t('favourite.sync.download', { plugin: pluginStore.displayName(plugin) }),
-            async c => {
-              c.retryable = true
-              return await download(controller.signal)
-            },
-          )
-
-          const diff = await createLoading(
-            t('favourite.sync.persist', { plugin: pluginStore.displayName(plugin) }),
-            c =>
-              DBUtils.withTransition(async trx => {
+            const { download, upload } = user.favourites
+            const downloadItems = await createLoading(
+              t('favourite.sync.download', { plugin: pluginStore.displayName(plugin) }),
+              async c => {
                 c.retryable = true
-                c.description = t('favourite.sync.writing')
-                await createCard({
-                  card: {
-                    title: t('favourite.sync.folderName', { plugin }),
-                    description: '',
-                    createAt: index,
-                    private: true,
-                  },
-                  trx,
-                })
-                for (const item of downloadItems) {
-                  await upsertFavouriteItem({ item, belongTos: [index], trx })
-                }
+                return await download(controller.signal)
+              },
+            )
 
-                c.description = t('favourite.sync.comparing')
-                const allItems = await trx
-                  .selectFrom('favouriteItem')
-                  .innerJoin('itemStore', 'favouriteItem.itemKey', 'itemStore.key')
-                  .selectAll()
-                  .execute()
+            const diff = await createLoading(
+              t('favourite.sync.persist', { plugin: pluginStore.displayName(plugin) }),
+              c =>
+                DBUtils.withTransition(async trx => {
+                  c.retryable = true
+                  c.description = t('favourite.sync.writing')
+                  await createCard({
+                    card: {
+                      title: t('favourite.sync.folderName', { plugin }),
+                      description: '',
+                      createAt: index,
+                      private: true,
+                    },
+                    trx,
+                  })
+                  for (const item of downloadItems) {
+                    await upsertFavouriteItem({ item, belongTos: [index], trx })
+                  }
 
-                const pluginItems = allItems
-                  .filter(item => item.item.$$plugin === plugin)
-                  .map(item => item.item)
-                const remoteIds = new Set(downloadItems.map(item => item.id))
-                return uniqBy(
-                  pluginItems.filter(item => !remoteIds.has(item.id)),
-                  item => item.id,
-                )
-              }),
-          )
+                  c.description = t('favourite.sync.comparing')
+                  const allItems = await trx
+                    .selectFrom('favouriteItem')
+                    .innerJoin('itemStore', 'favouriteItem.itemKey', 'itemStore.key')
+                    .selectAll()
+                    .execute()
 
-          await createLoading(
-            t('favourite.sync.upload', { plugin: pluginStore.displayName(plugin) }),
-            async c => {
-              c.retryable = true
-              await upload(diff, controller.signal)
-            },
-          )
-        }),
-      )
-    } finally {
-      isSyncing.value = false
-    }
-  })
+                  const pluginItems = allItems
+                    .filter(item => item.item.$$plugin === plugin)
+                    .map(item => item.item)
+                  const remoteIds = new Set(downloadItems.map(item => item.id))
+                  return uniqBy(
+                    pluginItems.filter(item => !remoteIds.has(item.id)),
+                    item => item.id,
+                  )
+                }),
+            )
+
+            await createLoading(
+              t('favourite.sync.upload', { plugin: pluginStore.displayName(plugin) }),
+              async c => {
+                c.retryable = true
+                await upload(diff, controller.signal)
+              },
+            )
+          }),
+        )
+      } finally {
+        isSyncing.value = false
+      }
+    },
+  )
 
 const createFavouriteCard =
   useTemplateRef<InstanceType<typeof CreateFavouriteCard>>('createFavouriteCard')
-const mainFilters = useNativeStore(pluginName, 'favourite.mainFilters', new Array<string>())
+const mainFilters = useNativeStore(pluginId, 'favourite.mainFilters', new Array<string>())
 
 const toggleDisplayMode = () => {
   isCardMode.value = !isCardMode.value

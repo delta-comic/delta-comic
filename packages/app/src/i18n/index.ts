@@ -4,7 +4,7 @@ import { createI18n } from 'vue-i18n'
 import 'dayjs/locale/zh-cn'
 import 'dayjs/locale/zh-tw'
 
-import { pluginI18n, type PluginI18nAdapter } from '@/plugin'
+import type { PluginI18nAdapter } from '@/plugin/adapters/i18n'
 
 import { localeMessages } from './locales'
 
@@ -17,7 +17,7 @@ export const i18n = createI18n({
   messages: localeMessages,
 })
 
-const i18nAdapter: PluginI18nAdapter = {
+export const i18nAdapter: PluginI18nAdapter = {
   setLocaleMessage(locale, message) {
     const composer = i18n.global as PluginI18nAdapter
     composer.setLocaleMessage(locale, message)
@@ -30,7 +30,7 @@ const i18nAdapter: PluginI18nAdapter = {
   },
 }
 
-pluginI18n.install(i18nAdapter, localeMessages)
+export { localeMessages }
 
 /**
  * 软翻译宿主渲染的展示文本：值命中已注册的 i18n key 时返回翻译结果，

@@ -1,10 +1,9 @@
 import { type Component } from 'vue'
 
 import * as comment from './comment'
-import type { UniContentDownloadProvider } from './download'
 import * as ep from './ep'
 import * as item from './item'
-import { SourcedKeyMap, type StreamQuery, type SourcedKeyType } from './struct'
+import { SourcedValue, type StreamQuery } from './struct'
 
 export type UniContentPageLike = new (
   preload: item.UniItem | undefined,
@@ -12,8 +11,9 @@ export type UniContentPageLike = new (
   ep: string,
 ) => UniContentPage
 
-export type UniContentType_ = SourcedKeyType<typeof UniContentPage.contentPages>
-export type UniContentType = Exclude<UniContentType_, string>
+export type UniContentType = [plugin: string, modelId: string]
+export type UniContentType_ = UniContentType | string
+export const contentKey = new SourcedValue<UniContentType>()
 
 export type UniContentViewComponent = Component<{ page: UniContentPage; union?: item.UniItem }>
 export type UniContentLayoutComponent = Component<
@@ -27,16 +27,6 @@ export type UniContentLayoutComponent = Component<
 >
 
 export abstract class UniContentPage {
-  public static layouts = SourcedKeyMap.createReactive<UniContentType, UniContentLayoutComponent>()
-  public static contentPages = SourcedKeyMap.createReactive<
-    [plugin: string, name: string],
-    UniContentPageLike
-  >()
-  public static downloadProviders = SourcedKeyMap.createReactive<
-    UniContentType,
-    UniContentDownloadProvider
-  >()
-
   constructor(
     public preload: item.UniItem | undefined,
     public id: string,

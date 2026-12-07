@@ -3,10 +3,10 @@ import type { Insertable, Selectable, Updateable, JSONColumnType } from 'kysely'
 import type { PluginManifest, PluginUserConfig } from '../../manifest'
 
 export interface PluginTable {
-  installerName: string
-  loaderName: string
+  installerId: string
+  loaderId: string
   revision: string | null
-  pluginName: string
+  pluginId: string
   meta: JSONColumnType<PluginManifest>
   config: JSONColumnType<PluginUserConfig> | null
   enable: boolean

@@ -4,7 +4,7 @@
 
 ## 写一个可安装的阅读页
 
-在插件项目的 `package.json` 中设置 `"name": "@acme/reader"`、`"version": "1.0.0"` 和 `"type": "module"`。在开发环境安装与宿主兼容的 `@delta-comic/client`、`vue`、`vite-plus` 和 `typescript`。在项目根目录创建两个文件。
+在插件项目的 `package.json` 中设置 `"name": "@acme/reader"`、`"version": "1.0.0"` 和 `"type": "module"`。在开发环境安装与宿主兼容的 `@delta-comic/client`、`vue`、`vite-plus` 和 `typescript`。下面的示例使用本地章节数据，可以直接打开验证。
 
 **vite.config.mts**
 
@@ -19,25 +19,86 @@ export default defineConfig({
 
 **src/main.ts**
 
-```ts
-import type { Context } from '@delta-comic/client'
-import { DcCell } from '@delta-comic/client/ui'
-import { defineComponent, h } from 'vue'
+插件通过 `ctx.content.register` 把 `ContentPage` 和 `Layout` 注册在同一个内容类型下。这里插件 ID 为 `reader`，模型名为 `chapter`，因此打开章节时使用的内容类型是 `['reader', 'chapter']`。
 
-const ReadingPage = defineComponent({
-  setup: () => () => h(DcCell, { title: '第一章' }),
-})
+```ts
+import type { Context, UniContentPage } from '@delta-comic/client'
+import { h, type FunctionalComponent } from 'vue'
+import { ChapterPage, Story } from './chapter'
+
+const ChapterLayout: FunctionalComponent<{ page: UniContentPage }> = ({ page }, { slots }) =>
+  h('main', [
+    h('h1', `第 ${page.ep} 章`),
+    slots.view?.({ item: page.preload }),
+  ])
 
 function reader(ctx: Context) {
-  ctx.ui.registerRoute({ path: '/read', title: '阅读', component: ReadingPage })
+  ctx.content.register({
+    models: [{
+      id: 'chapter',
+      ContentPage: ChapterPage,
+      Layout: ChapterLayout,
+      ItemTranslator: raw => new Story(raw),
+    }],
+  })
 }
 
-export default [Object.assign(reader, { inject: ['ui'] })]
+export default [Object.assign(reader, { inject: ['content'] })]
 ```
 
-宿主用安装 ID 隔离路由，这个页面的路径是 `/plugins/reader/read`。入口默认导出 Cordis 组件函数数组，在 `inject` 里声明组件要使用的服务。使用 Vue 单文件组件时，在构建配置中同时启用 Vue SFC 编译插件。
+**src/chapter.ts**
 
-运行 `vp dev --port 6173 --strictPort`，在同机 Delta Comic 的插件安装页输入 `dev:6173`。修改页面后查看已打开的阅读页。准备交付时运行 `vp build`，用宿主安装 `dist/plugin.zip` 验证正式产物。ZIP 中的清单记录了脚本和资源摘要，修改源码后应重新构建整包。
+`ChapterPage.ViewComponent` 决定章节正文。宿主将页面实例作为 `page` 传给布局，并为布局提供 `view` 插槽。布局调用插槽时，宿主渲染 `page.ViewComponent`，把同一个 `page` 和插槽参数 `item`（作为可选的 `union` 属性）传给正文。布局也可以把自己加载的条目传入插槽。
+
+```ts
+import {
+  StreamQuery, UniContentPage, UniEp, UniItem,
+  type UniContentType, type UniContentViewComponent,
+} from '@delta-comic/client'
+import { h } from 'vue'
+
+const ChapterView: UniContentViewComponent = ({ page, union }) =>
+  h('article', [
+    h('p', union?.title ?? `作品 ${page.id}`),
+    h('p', '雨停时，山脚下的小书店刚刚开门。'),
+  ])
+
+export class Story extends UniItem {
+  async like() { throw new Error('示例作品仅供阅读') }
+  async report() { throw new Error('示例作品仅供阅读') }
+  async sendComment() { throw new Error('示例作品仅供阅读') }
+}
+
+export class ChapterPage extends UniContentPage {
+  plugin = 'reader'
+  contentType: UniContentType = [this.plugin, 'chapter']
+  ViewComponent = ChapterView
+
+  async fetchShortId() { return this.id }
+
+  async fetchDetail() {
+    return this.preload ?? new Story({
+      $$plugin: this.plugin, id: this.id, title: '山下书店', contentType: this.contentType,
+      thisEp: { $$plugin: this.plugin, id: this.ep, name: `第 ${this.ep} 章` },
+      cover: { $$plugin: this.plugin, type: 'cover', pathname: new URL('/favicon.png', location.href).href },
+      categories: [], author: [], length: '1', epLength: '1', commentSendable: false,
+    })
+  }
+
+  fetchEps = new StreamQuery(async () => ({
+    data: [new UniEp({ $$plugin: this.plugin, id: this.ep, name: `第 ${this.ep} 章` })],
+    lastPage: 1,
+  }), 1)
+  fetchRecommends = new StreamQuery(async () => ({ data: [], lastPage: 1 }), 1)
+  fetchComments = new StreamQuery(async () => ({ data: [], lastPage: 1 }), 1)
+}
+```
+
+运行 `vp dev --port 6173 --strictPort`，在同机 Delta Comic 的插件安装页输入 `dev:6173`。启用插件后，在 Web 宿主打开 `#/content/reader:chapter/book-1/1`，布局应显示「第 1 章」，正文应显示书店开门的段落。宿主也会调用 `fetchDetail()` 将作品写入阅读历史。
+
+从插件的条目点击回调打开同一章时，在该 Cordis 组件的 `inject` 中声明 `navigation`，调用 `ctx.navigation.routeToContent(['reader', 'chapter'], 'book-1', '1')`。已有 `UniItem` 时可作为第四个参数传入，布局即可通过 `page.preload` 取得它。
+
+准备交付时运行 `vp build`，在宿主安装 `dist/plugin.zip` 后打开同一章验证。ZIP 中的清单记录了脚本和资源摘要，修改源码后应重新构建整包。
 
 ## 选择稳定的标识
 
@@ -92,11 +153,19 @@ deltaComic({
 
 普通 npm 实现依赖随插件打包。共享库使用宿主支持的精确入口：`vue`、`cordis`、`pinia`、`@pinia/colada`、`vue-router`、`vue-router/experimental`、`naive-ui`、`@delta-comic/client` 和 `@delta-comic/client/ui`。插件可从 `@delta-comic/client/ui` 按名称导入全部 `Dc` 组件。SDK 随包提供组件声明，插件 ZIP 将此入口记录为外部依赖。运行时组件使用宿主的样式、环境注册表和主题上下文。
 
+## 使用宿主模型服务
+
+插件注册字段的 `id` 用于查找、路由和缓存。需要由宿主展示的名称使用独立的 `name`，可以传入 i18n key 或普通文本。
+
+在组件的 `inject` 中声明用到的服务。用 `ctx.content.register({ models, authorIcons })` 注册内容，用 `ctx.content.model([插件 ID, 模型 ID])` 查询页面、布局和下载提供器。还原已保存的条目用 `ctx.content.createItem(raw)`。页面跳转使用 `ctx.navigation.routeToContent(...)` 或 `ctx.navigation.routeToSearch(...)`。
+
+用户登录后调用 `ctx.user.registerAccount(user)`，注销时调用返回的释放函数。资源处理器和线路通过 `ctx.remote.register(groups)` 注册，解析地址使用 `resource.getUrl(ctx.remote)`。这些注册会随组件卸载释放。旧版 ZIP 需要使用更新后的 SDK 重新构建。
+
 ## 为重载设计状态和清理
 
 当阅读器已读取解析器的导出，更新解析器会重新执行阅读器的模块工厂和激活函数。把纯函数、组件定义和可丢弃缓存放在模块顶层，把用户书签、偏好设置和需要恢复的进度存入持久配置或存储。
 
-在激活函数中调用 `ctx.ui.registerRoute` 等宿主服务，宿主会随组件卸载清理注册。自行订阅浏览器事件时，把注册与释放放在同一个 `ctx.effect` 中：
+在激活函数中调用 `ctx.content.register`，组件卸载时宿主会释放该组件注册的内容模型。自行订阅浏览器事件时，把注册与释放放在同一个 `ctx.effect` 中：
 
 ```ts
 ctx.effect(() => {
@@ -111,5 +180,5 @@ ctx.effect(() => {
 ## 发布前在宿主验证
 
 - **类型与依赖**　在消费方运行类型检查，确认公开子路径及返回值有具体类型。出现 peer 错误时，核对完整请求名、声明的版本范围，以及宿主实际启用的提供方版本。
-- **升级**　打开阅读页，仅更新解析器，确认新标题出现且当前路由只注册一次。另开一个独立插件，确认它的编辑状态保留。尚未调用的延迟导入应在首次调用时读到新实现。
+- **升级**　打开阅读页，仅更新解析器，重新打开同一章，确认布局和正文显示更新后的标题。另开一个独立插件，确认它的编辑状态保留。尚未调用的延迟导入应在首次调用时读到新实现。
 - **恢复与冷启动**　在开发环境让候选插件激活失败，确认旧页面恢复、样式与订阅各保留一份。最后用正式 ZIP 安装，关闭插件开发服务器，重启宿主重新打开阅读页。

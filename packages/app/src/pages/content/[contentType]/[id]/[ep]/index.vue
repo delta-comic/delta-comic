@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { HistoryDB } from '@delta-comic/platform/db'
-import { UniContentPage } from '@delta-comic/platform/model'
 import { useFullscreen } from '@delta-comic/platform/utils'
 import { usePreventBack } from '@delta-comic/ui'
 import { NButton, NIcon, useMessage } from 'naive-ui'
 import { storeToRefs } from 'pinia'
-import { computed, onUnmounted, shallowRef } from 'vue'
+import { computed, onUnmounted, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
@@ -13,24 +12,21 @@ import ContentDownloadDialog from '@/components/download/ContentDownloadDialog.v
 import { Icons } from '@/components/icons'
 import { contentPlanToEnqueueInput } from '@/features/downloads/contentPlan'
 import type { ContentDownloadRequest } from '@/features/downloads/destination'
-import { useContentStore } from '@/stores/content'
+import { pluginContext } from '@/plugin/context'
 import { useDownloadsStore } from '@/stores/downloads'
 
 const $route = useRoute<'/content/[contentType]/[id]/[ep]'>()
-const ep = $route.params.ep.toString()
-const id = $route.params.id.toString()
-const contentType = $route.params.contentType
-
-const contentStore = useContentStore()
-contentStore.$load(contentType, id, ep)
-
 const page = computed(() =>
-  contentStore.history.get(contentStore.$createHistoryKey(contentType, id, ep))!,
+  pluginContext.content.openPage(
+    $route.params.contentType,
+    $route.params.id.toString(),
+    $route.params.ep.toString(),
+  ),
 )
 
-const layout = computed(() => UniContentPage.layouts.get($route.params.contentType))
-const downloadProvider = computed(() =>
-  UniContentPage.downloadProviders.get(page.value.contentType),
+const layout = computed(() => pluginContext.content.model($route.params.contentType)?.Layout)
+const downloadProvider = computed(
+  () => pluginContext.content.model($route.params.contentType)?.DownloadProvider,
 )
 
 const { isFullscreen } = useFullscreen()
@@ -38,7 +34,23 @@ usePreventBack(isFullscreen)
 
 // history
 const { upsert } = HistoryDB.useUpsert()
-page.value.fetchDetail().then(item => upsert({ item: item.toJSON() }))
+watch(
+  page,
+  (current, _, cleanup) => {
+    if (!current) return
+    const controller = new AbortController()
+    cleanup(() => controller.abort())
+    void current
+      .fetchDetail(controller.signal)
+      .then(item => {
+        if (!controller.signal.aborted) return upsert({ item: item.toJSON() })
+      })
+      .catch(error => {
+        if (!controller.signal.aborted) message.error(String(error))
+      })
+  },
+  { immediate: true },
+)
 
 const { t } = useI18n()
 const message = useMessage()
@@ -51,7 +63,7 @@ let downloadController: AbortController | undefined
 async function downloadContent(request: ContentDownloadRequest) {
   const provider = downloadProvider.value
   const currentPage = page.value
-  if (!provider || resolvingDownload.value) return
+  if (!currentPage || !provider || resolvingDownload.value) return
   downloadController?.abort()
   const controller = new AbortController()
   downloadController = controller
@@ -88,13 +100,13 @@ onUnmounted(() => downloadController?.abort())
 </script>
 
 <template>
-  <component :page :is="layout" v-if="layout">
+  <component :page :is="layout" v-if="page && layout">
     <template #view="{ item }">
       <component :page :is="page.ViewComponent" :union="item" />
     </template>
   </component>
   <NButton
-    v-if="downloadProvider"
+    v-if="page && downloadProvider"
     circle
     class="fixed! right-4 bottom-[calc(var(--safe-area-inset-bottom)+1rem)] z-30 shadow-lg"
     :aria-label="t('download.actions.downloadCurrent')"
@@ -108,7 +120,7 @@ onUnmounted(() => downloadController?.abort())
     </template>
   </NButton>
   <ContentDownloadDialog
-    v-if="downloadProvider"
+    v-if="page && downloadProvider"
     v-model:show="showDownloadDialog"
     :destinations
     :disabled="resolvingDownload"

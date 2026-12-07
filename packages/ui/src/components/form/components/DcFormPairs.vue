@@ -3,7 +3,9 @@ import type { FormPairs, FormSingleResult } from '@delta-comic/platform/model'
 import { NDynamicInput, NInput } from 'naive-ui'
 import { watch } from 'vue'
 
-import { translateUi } from '../../../i18n'
+import { useUiTranslation } from '../../../i18n'
+
+const translateUi = useUiTranslation()
 
 const $props = defineProps<{ config: FormPairs }>()
 

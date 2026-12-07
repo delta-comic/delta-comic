@@ -1,9 +1,9 @@
-import { SharedFunction } from '@delta-comic/platform/utils'
 import { DcCell } from '@delta-comic/ui'
 import { h, type Component } from 'vue'
 
 import { i18n } from '@/i18n/index'
 import { usePluginStore } from '@/plugin'
+import { pluginContext } from '@/plugin/context'
 export type ThinkList = ({ text: string; value: string } | Component)[]
 export const getBarcodeList = (searchText: string, signal: AbortSignal): Promise<ThinkList> => {
   const store = usePluginStore()
@@ -23,8 +23,7 @@ export const getBarcodeList = (searchText: string, signal: AbortSignal): Promise
         title: barcode.getTipText(aim),
         onClick: () => {
           if (!signal.aborted)
-            void SharedFunction.call(
-              'routeToSearch',
+            void pluginContext.navigation.routeToSearch(
               aim.input,
               [plugin, aim.search.method],
               aim.search.sort,

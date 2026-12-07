@@ -88,10 +88,10 @@ const subscribeTable = defineTable(
 const pluginTable = defineTable(
   'plugin',
   {
-    installer_name: Type.String(),
-    loader_name: Type.String(),
+    installer_id: Type.String(),
+    loader_id: Type.String(),
     revision: Type.Optional(Type.String()),
-    plugin_name: Type.String(),
+    plugin_id: Type.String(),
     meta: jsonColumn('PluginManifest', '../../manifest'),
     config: Type.Optional(jsonColumn('PluginUserConfig', '../../manifest')),
     enable: Type.Boolean(),
@@ -99,10 +99,10 @@ const pluginTable = defineTable(
     display_name: Type.Optional(Type.String()),
   },
   {
-    primaryKey: ['plugin_name'],
+    primaryKey: ['plugin_id'],
     indexes: [
       { name: 'plugin_enable', columns: ['enable'] },
-      { name: 'plugin_plugin_name', columns: ['plugin_name'] },
+      { name: 'plugin_plugin_id', columns: ['plugin_id'] },
     ],
   },
   { kyselyCamelCase: true, kyselyBoolean: true },

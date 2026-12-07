@@ -13,7 +13,7 @@ export interface PluginI18nAdapter {
 export class PluginI18nRegistry {
   private adapter?: PluginI18nAdapter
   private baseMessages: PluginLocaleMessages = {}
-  private readonly pluginMessages = new Map<string, PluginLocaleMessages>()
+  private readonly pluginMessages = new Map<symbol | string, PluginLocaleMessages>()
 
   public install(adapter: PluginI18nAdapter, baseMessages: PluginLocaleMessages) {
     this.adapter = adapter
@@ -21,14 +21,14 @@ export class PluginI18nRegistry {
     this.refresh(this.locales())
   }
 
-  public register(plugin: string, messages: PluginLocaleMessages) {
+  public register(plugin: symbol | string, messages: PluginLocaleMessages) {
     const previous = this.pluginMessages.get(plugin) ?? {}
     const merged: PluginLocaleMessages = defaultsDeep({}, messages, previous)
     this.pluginMessages.set(plugin, merged)
     this.refresh(new Set([...Object.keys(previous), ...Object.keys(messages)]))
   }
 
-  public remove(plugin: string) {
+  public remove(plugin: symbol | string) {
     const messages = this.pluginMessages.get(plugin)
     if (!messages) return
     this.pluginMessages.delete(plugin)
@@ -73,5 +73,3 @@ export class PluginI18nRegistry {
     for (const locale of locales) this.adapter.setLocaleMessage(locale, this.compose(locale))
   }
 }
-
-export const pluginI18n = new PluginI18nRegistry()

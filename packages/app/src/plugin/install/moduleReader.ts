@@ -16,7 +16,7 @@ export function parseClientPluginEntry(value: unknown, id: string): readonly Com
 export class StoredPluginModuleReader {
   constructor(private readonly files: PluginFileStore) {}
   async prepare(archive: PluginArchiveDB.Archive) {
-    const id = archive.pluginName
+    const id = archive.pluginId
     if (!archive.revision) throw new Error(`${id}: 使用新版 SDK 重新构建`)
     const { manifest, resources } = await readRevision(this.files, id, archive.revision)
     if (JSON.stringify(manifest) !== JSON.stringify(archive.meta))

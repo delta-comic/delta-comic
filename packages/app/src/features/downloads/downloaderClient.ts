@@ -1,5 +1,4 @@
 import {
-  Downloader,
   type ContentRefreshContext,
   type Destination,
   type DownloadCollection,
@@ -33,6 +32,3 @@ export type DownloadTaskUpsertEvent = TaskUpsertEvent
 export type DownloadTaskRemovedEvent = TaskRemovedEvent
 export type DownloadAttentionEvent = TaskAttention
 export type DownloadEventHandlers = DownloaderEventHandlers
-
-/** Keeps the native SDK boundary out of stores and components. */
-export const downloaderClient = Downloader.get()

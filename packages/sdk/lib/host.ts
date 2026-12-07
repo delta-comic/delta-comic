@@ -15,6 +15,8 @@ export interface ClientRouteRegistration {
 }
 
 export interface ClientUi {
+  readonly navigation: readonly { item: ClientRouteRegistration; owner: string }[]
+  invokeCommand(id: string): Promise<void>
   registerRoute(route: ClientRouteRegistration): () => void
   registerNavItem(item: ClientRouteRegistration): () => void
   registerCommand(id: string, handler: () => void | Promise<void>): () => void
@@ -27,6 +29,4 @@ export interface ClientUi {
 
 export interface ClientUiRegistrars {
   readonly route?: (route: ClientRouteRegistration, owner: string) => () => void
-  readonly navItem?: (item: ClientRouteRegistration, owner: string) => () => void
-  readonly command?: (id: string, handler: () => void | Promise<void>, owner: string) => () => void
 }

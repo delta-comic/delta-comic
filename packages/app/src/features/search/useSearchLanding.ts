@@ -1,13 +1,13 @@
 import { useNativeStore } from '@delta-comic/platform/db'
 import { logger } from '@delta-comic/platform/logger'
-import { SharedFunction } from '@delta-comic/platform/utils'
 import { computedAsync } from '@vueuse/core'
 import { uniq } from 'es-toolkit'
 import { computed, readonly, shallowRef } from 'vue'
 
 import { type Content, usePluginStore } from '@/plugin'
+import { pluginContext } from '@/plugin/context'
 
-import { pluginName } from '../../symbol'
+import { pluginId } from '../../symbol'
 
 const searchLogger = logger.scoped('app:search')
 
@@ -31,7 +31,7 @@ interface UseSearchLandingOptions {
 export function useSearchLanding(options: UseSearchLandingOptions) {
   const pluginStore = usePluginStore()
   const query = shallowRef('')
-  const history = useNativeStore(pluginName, 'search.history', new Array<string>())
+  const history = useNativeStore(pluginId, 'search.history', new Array<string>())
   const isLoadingHotSearch = shallowRef(false)
 
   const fallbackTarget = computed<ResolvedSearchTarget | undefined>(() => {
@@ -101,8 +101,7 @@ export function useSearchLanding(options: UseSearchLandingOptions) {
 
     query.value = normalized
     history.value = uniq([normalized, ...history.value]).slice(0, 20)
-    await SharedFunction.call(
-      'routeToSearch',
+    await pluginContext.navigation.routeToSearch(
       normalized,
       [resolvedTarget.plugin, resolvedTarget.method],
       resolvedTarget.sort,

@@ -1,8 +1,4 @@
-<script
-  setup
-  lang="ts"
-  generic="T extends { name: string; title: string; route?: RouteLocationRaw }"
->
+<script setup lang="ts" generic="T extends { id: string; name: string; route?: RouteLocationRaw }">
 import { Mutex } from 'es-toolkit'
 import { FreeMode } from 'swiper/modules'
 import type { Swiper as SwiperInstance } from 'swiper/types'
@@ -21,7 +17,7 @@ const $props = withDefaults(
   defineProps<
     {
       /**
-       * 基于路由的name匹配
+       * 基于目标路由匹配
        */
       items: T[]
       mode?: 'replace' | 'push'
@@ -45,30 +41,35 @@ const selecting = computed<string | undefined>(() => {
     const item = $props.items.find(v => {
       if (!v.route) return false
       const route = $router.resolve(v.route)
-      return route.path == $route.path
+      return (
+        route.path === $route.path &&
+        Object.entries(route.query).every(
+          ([key, value]) => JSON.stringify(value) === JSON.stringify($route.query[key]),
+        )
+      )
     })
-    return item?.name ?? $props.items.at(0)?.name
+    return item?.id ?? $props.items.at(0)?.id
   }
   // 非路由模式：使用 v-model
-  if (active.value && $props.items.some(v => v.name === active.value)) {
+  if (active.value && $props.items.some(v => v.id === active.value)) {
     return active.value
   }
-  return $props.items.at(0)?.name
+  return $props.items.at(0)?.id
 })
 
 const routeLock = new Mutex()
-const handleRoute = async (aimName: string) => {
+const handleRoute = async (aimId: string) => {
   if (routeLock.isLocked) return false
   await routeLock.acquire()
   try {
-    const item = $props.items.find(v => v.name == aimName)
-    if (!item) throw new Error('Not found item in <DcTab>, name: ' + aimName)
+    const item = $props.items.find(v => v.id == aimId)
+    if (!item) throw new Error('Not found item in <DcTab>, id: ' + aimId)
 
     if ($props.router) {
-      if (!item.route) throw new Error('Missing route in item <DcTab>, name: ' + aimName)
+      if (!item.route) throw new Error('Missing route in item <DcTab>, id: ' + aimId)
       await $router.force[$props.mode](item.route)
     } else {
-      active.value = aimName
+      active.value = aimId
     }
     return true
   } finally {
@@ -86,12 +87,12 @@ const indicatorWidth = ref(0)
 /** 首次渲染不显示下划线，避免从0位置闪动到目标 */
 const indicatorReady = ref(false)
 
-const selectedIndex = computed(() => $props.items.findIndex(v => v.name === selecting.value))
+const selectedIndex = computed(() => $props.items.findIndex(v => v.id === selecting.value))
 
-function setTabRef(name: string) {
+function setTabRef(id: string) {
   return (el: unknown) => {
     if (el instanceof HTMLElement) {
-      tabRefs.value[name] = el
+      tabRefs.value[id] = el
       // 首个标签出现后标记就绪
       if (!indicatorReady.value) indicatorReady.value = true
       requestAnimationFrame(updateIndicator)
@@ -100,9 +101,9 @@ function setTabRef(name: string) {
 }
 
 function updateIndicator() {
-  const name = selecting.value
-  if (!name) return
-  const el = tabRefs.value[name]
+  const id = selecting.value
+  if (!id) return
+  const el = tabRefs.value[id]
   if (!el || !swiperContainerRef.value) return
   const swiperRect = swiperContainerRef.value.getBoundingClientRect()
   const elRect = el.getBoundingClientRect()
@@ -148,9 +149,9 @@ const onSwipeEnd = (swiper: SwiperInstance) => {
   const threshold = 60
   const diff = swiper.touches.diff
   if (diff < -threshold && selectedIndex.value < $props.items.length - 1) {
-    handleRoute($props.items[selectedIndex.value + 1].name)
+    handleRoute($props.items[selectedIndex.value + 1].id)
   } else if (diff > threshold && selectedIndex.value > 0) {
-    handleRoute($props.items[selectedIndex.value - 1].name)
+    handleRoute($props.items[selectedIndex.value - 1].id)
   }
 }
 
@@ -178,31 +179,31 @@ defineSlots<{ left(): any; right(): any; bottom(): any }>()
         >
           <SwiperSlide
             v-for="item of items"
-            :key="item.name"
+            :key="item.id"
             :class="
               cn('dc-tabs__slide flex! h-full min-w-0', shrink && 'dc-tabs__slide--shrink w-auto!')
             "
           >
             <div
-              :ref="setTabRef(item.name)"
+              :ref="setTabRef(item.id)"
               :class="
                 cn(
                   'dc-tabs__tab relative flex h-full flex-1 cursor-pointer touch-manipulation items-center justify-center px-3 select-none',
                   shrink && 'min-w-0 flex-none',
-                  selecting === item.name && 'dc-tabs__tab--active',
+                  selecting === item.id && 'dc-tabs__tab--active',
                 )
               "
-              @click="handleRoute(item.name)"
+              @click="handleRoute(item.id)"
             >
               <span
                 :class="
                   cn(
                     'dc-tabs__tab-text text-sm whitespace-nowrap text-(--dc-color-text-secondary) transition-[color,font-weight] duration-200 ease-[ease]',
-                    selecting === item.name && 'font-medium text-(--dc-color-text)',
+                    selecting === item.id && 'font-medium text-(--dc-color-text)',
                   )
                 "
               >
-                {{ item.title }}
+                {{ item.name }}
               </span>
             </div>
           </SwiperSlide>
