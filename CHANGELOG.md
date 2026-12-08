@@ -1,5 +1,14 @@
 **请谨慎更新，当前版本为预发布版本，可能包含未完成的功能或兼容性问题**
 
+# [3.0.0-next.39](https://github.com/delta-comic/delta-comic/compare/3.0.0-next.38...3.0.0-next.39) (2026-12-08)
+
+
+### Bug Fixes
+
+* **release:** 同步 UI 包版本以修复 SDK 发布失败 ([945be1c](https://github.com/delta-comic/delta-comic/commit/945be1c3660e0d6de5bc9a44b9320953c663fa7c))
+
+**请谨慎更新，当前版本为预发布版本，可能包含未完成的功能或兼容性问题**
+
 # [3.0.0-next.36](https://github.com/delta-comic/delta-comic/compare/3.0.0-next.35...3.0.0-next.36) (2026-11-29)
 
 
