@@ -23,6 +23,7 @@ export default defineConfig({
     'packages/app/package.json',
     'packages/platform/package.json',
     'packages/sdk/package.json',
+    'packages/ui/package.json',
     'packages/app/src-tauri/tauri.conf.json',
   ],
   cargoTomlVersionPaths: [
