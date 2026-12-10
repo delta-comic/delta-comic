@@ -50,8 +50,6 @@ rfd = { version = "0.18.0", default-features = false, features = ["xdg-portal"] 
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 sha2 = "0.11.3"
-specta = "=2.0.0-rc.29"
-specta-typescript = "0.0.16"
 sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "sqlite"] }
 tauri = "2.13.0"
 tauri-build = "2.8.0"
@@ -72,7 +70,6 @@ tauri-plugin-sql = { git = "https://github.com/tauri-apps/plugins-workspace", br
   "sqlite",
 ] }
 tauri-plugin-utils = { path = "crates/utils" }
-taurpc = "0.8.2"
 tempfile = "3.27.0"
 thiserror = "2.0.21"
 tokio = "1.54.1"
@@ -85,6 +82,10 @@ windows-native-keyring-store = { version = "1.1.0", default-features = false }
 windows-sys = { version = "0.101.0", features = ["Win32_Storage_FileSystem"] }
 zeroize = "1.9.2"
 zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2"] }
+# DON'T CHANGE specta VERSION!!!
+taurpc = "^0.8.2"
+specta = "=2.0.0-rc.25"
+specta-typescript = "0.0.12"
 
 [profile.dev]
 debug = "line-tables-only"
