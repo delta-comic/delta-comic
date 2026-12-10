@@ -59,7 +59,7 @@ jobs:
         run: echo 'No releasable Conventional Commit was found.'
 
   build-pages:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref_name == 'main' || github.ref_name == 'next'
     runs-on: ubuntu-latest
     permissions:
       contents: read
