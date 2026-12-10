@@ -50,7 +50,7 @@ rfd = { version = "0.18.0", default-features = false, features = ["xdg-portal"] 
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 sha2 = "0.11.3"
-specta = "=2.0.0-rc.25"
+specta = "=2.0.0-rc.29"
 specta-typescript = "0.0.16"
 sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "sqlite"] }
 tauri = "2.13.0"
@@ -68,7 +68,6 @@ tauri-plugin-persisted-scope = "2.5.0"
 tauri-plugin-plugin = { path = "crates/plugin" }
 tauri-plugin-shell = "2.6.0"
 tauri-plugin-webview-upgrade = { git = "https://github.com/readest/tauri-plugin-webview-upgrade" }
-
 tauri-plugin-sql = { git = "https://github.com/tauri-apps/plugins-workspace", branch = "v2", features = [
   "sqlite",
 ] }
