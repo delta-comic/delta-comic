@@ -1,5 +1,28 @@
 **请谨慎更新，当前版本为预发布版本，可能包含未完成的功能或兼容性问题**
 
+# [3.0.0-next.40](https://github.com/delta-comic/delta-comic/compare/3.0.0-next.39...3.0.0-next.40) (2026-12-10)
+
+### Bug Fixes
+
+* **ci:** 修复 Android JNI 依赖和 Windows 文档构建路径 ([57ca113](https://github.com/delta-comic/delta-comic/commit/57ca113751817b84885cc6759e259049e060210d))
+* **docs:** 配置新版 VitePress 压缩器 ([6d26535](https://github.com/delta-comic/delta-comic/commit/6d2653587a1b1cf0fa5fe581c7fcddf4bda0a86a))
+* **typecheck:** 适配原生类型工具链与 Cordis 新版接口 ([d8ffea5](https://github.com/delta-comic/delta-comic/commit/d8ffea59f8a5af9730e7fc45c3e85aa26f734fa0))
+
+### Features
+
+* **docs:** 新增 SDK 文档工作区与 API 参考站点 ([9e75844](https://github.com/delta-comic/delta-comic/commit/9e75844471ad6c0cf7ffe36d2d0278c309d78e1e))
+
+**请谨慎更新，当前版本为预发布版本，可能包含未完成的功能或兼容性问题**
+
+# [3.0.0-next.39](https://github.com/delta-comic/delta-comic/compare/3.0.0-next.38...3.0.0-next.39) (2026-12-08)
+
+
+### Bug Fixes
+
+* **release:** 同步 UI 包版本以修复 SDK 发布失败 ([945be1c](https://github.com/delta-comic/delta-comic/commit/945be1c3660e0d6de5bc9a44b9320953c663fa7c))
+
+**请谨慎更新，当前版本为预发布版本，可能包含未完成的功能或兼容性问题**
+
 # [3.0.0-next.36](https://github.com/delta-comic/delta-comic/compare/3.0.0-next.35...3.0.0-next.36) (2026-11-29)
 
 
