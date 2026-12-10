@@ -1,0 +1,17 @@
+{
+  "name": "@delta-comic/docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "api": "vp -C .. run @delta-comic/client#build && typedoc --options typedoc.config.mjs",
+    "build": "pnpm api && vitepress build .",
+    "dev": "pnpm api && vitepress dev .",
+    "preview": "vitepress preview ."
+  },
+  "devDependencies": {
+    "typedoc": "catalog:",
+    "typedoc-plugin-markdown": "catalog:",
+    "typescript": "catalog:",
+    "vitepress": "catalog:"
+  }
+}
