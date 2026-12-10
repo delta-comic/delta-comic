@@ -47,7 +47,6 @@
     "kysely-dialect-tauri": "catalog:",
     "kysely-plugin-serialize": "catalog:",
     "kysely-wasqlite-worker": "catalog:",
-    "mitt": "catalog:",
     "naive-ui": "catalog:",
     "semver": "catalog:",
     "taurpc": "catalog:",

@@ -3,7 +3,13 @@ import { defineConfig } from 'vite-plus'
 export default defineConfig({
   pack: {
     entry: { ui: './src/components.ts' },
-    dts: { dtsOnly: true, tsconfig: './tsconfig.json', resolver: 'tsc', tsc: { vue: true } },
+    dts: {
+      dtsOnly: true,
+      tsconfig: './tsconfig.json',
+      resolver: 'oxc',
+      tsgo: { runExternalCode: true },
+      tsrs: { runExternalCode: true },
+    },
     deps: { dts: { neverBundle: true } },
     outputOptions: { paths: { '@delta-comic/platform/model': '@delta-comic/client' } },
   },

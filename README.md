@@ -44,6 +44,10 @@ _____   _________________ ____        __________________ _____   ______
 | [![main](docs/main-1.webp)](https://github.com/delta-comic/delta-comic/releases/latest) | [![hot](docs/hot-1.webp)](https://github.com/delta-comic/delta-comic/releases/latest) | [![user](docs/user-1.webp)](https://github.com/delta-comic/delta-comic/releases/latest) |
 | :-------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------: |
 
+### 插件开发
+
+[SDK 文档站](docs/sdk/README.md)提供本地启动和构建命令，可浏览阅读器教程和按导出入口生成的 API 参考。
+
 ### 插件集合
 
 > 或在应用内的插件市场中查看(仅>=3.0.0)

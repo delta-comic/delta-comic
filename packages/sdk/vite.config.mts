@@ -8,8 +8,9 @@ export default defineConfig({
     entry: ['./lib/index.ts', './lib/vite.ts'],
     sourcemap: true,
     dts: {
+      generator: 'tsgo',
       tsconfig: './tsconfig.json',
-      resolver: 'tsc',
+      resolver: 'oxc',
       compilerOptions: { stripInternal: true },
       tsrs: { runExternalCode: true },
       tsgo: { runExternalCode: true },

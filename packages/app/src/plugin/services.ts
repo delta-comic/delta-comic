@@ -54,7 +54,7 @@ class CollectionService<T> extends Service implements ClientCollection<T> {
     return this.ctx.effect(() => {
       if (this.entries.has(owner)) throw new Error(`duplicate ${this.name} registration: ${owner}`)
       this.entries.set(owner, value)
-      return () => {
+      return async () => {
         this.entries.delete(owner)
       }
     })
@@ -76,7 +76,7 @@ const bind = <Key, Value>(
   return ctx.effect(() => {
     if (registry.has(key)) throw new Error(`duplicate model registration: ${String(key)}`)
     registry.set(key, value)
-    return () => {
+    return async () => {
       registry.delete(key)
     }
   })
@@ -264,7 +264,7 @@ export class I18nService extends Service implements ClientI18n {
     const owner = Symbol(this.owner(this.ctx))
     return this.ctx.effect(() => {
       this.registry.register(owner, messages)
-      return () => this.registry.remove(owner)
+      return async () => this.registry.remove(owner)
     })
   }
 

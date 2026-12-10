@@ -1,5 +1,4 @@
 export * from './env'
 export * from './fullscreen'
-export * from './net'
 export * from './temp'
 export * from './webviewAuth'

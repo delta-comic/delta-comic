@@ -10,5 +10,6 @@ export default defineConfig({
       typecheck: { command: 'tsrs --fast --runExternalCode -p tsconfig.json --noEmit' },
     },
   },
+  pack: { dts: { tsgo: { runExternalCode: true }, tsrs: { runExternalCode: true } } },
   test: { environment: 'node', include: ['test/**/*.test.ts'] },
 })

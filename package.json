@@ -40,8 +40,7 @@
     "typescript": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:",
-    "vize": "catalog:",
-    "vue-tsc": "catalog:"
+    "vize": "catalog:"
   },
   "badges": [
     {
@@ -65,6 +64,6 @@
       "url": "https://wakatime.com/badge/user/018cf362-35ff-48f2-af6b-61f09a441de4/project/9f2c18ca-6eec-4e82-8041-5d23c1aba440.svg"
     }
   ],
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.28.0",
   "readme": "./README.md"
 }
