@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useNativeStore } from '@delta-comic/platform/db'
-import { ReuseableAbortController } from '@delta-comic/platform/utils'
 import { usePreventBack, DcCellGroup, DcCell } from '@delta-comic/ui'
 import { computedAsync } from '@vueuse/core'
 import { uniq } from 'es-toolkit'
@@ -38,9 +37,11 @@ const handleSearch = (text: string) => {
 }
 
 const pluginStore = usePluginStore()
-const thinkListAbort = new ReuseableAbortController()
+
 const thinkList = computedAsync<ThinkList>(async onCancel => {
+  const thinkListAbort = new AbortController()
   onCancel(() => thinkListAbort.abort())
+
   const { method, plugin } = source.value
   const st = searchText.value
   if (isEmpty(st)) return history.value.map(v => ({ text: v, value: v }))
