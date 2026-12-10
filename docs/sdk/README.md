@@ -17,4 +17,6 @@ pnpm -C docs/sdk build
 pnpm -C docs/sdk preview
 ```
 
-生产构建输出到 `docs/sdk/packages/site/.vitepress/dist/`，可发布至静态站点根路径。
+生产构建输出到 `docs/sdk/packages/site/.vitepress/dist/`。
+
+在仓库 Settings → Pages → Build and deployment 中选择 GitHub Actions。推送到 `main` 或在该分支手动运行「构建和发布」时，工作流会按 Pages 提供的站点路径构建并部署文档。仅更新文档的提交也会触发部署。

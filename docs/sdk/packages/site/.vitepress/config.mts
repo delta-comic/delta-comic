@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress'
 
 export default defineConfig({
+  base: process.env.VITEPRESS_BASE || '/',
   lang: 'zh-CN',
   title: 'Delta Comic SDK',
   description: '插件开发指南与 API 参考',
