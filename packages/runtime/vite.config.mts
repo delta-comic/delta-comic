@@ -4,7 +4,7 @@ export default defineConfig({
     entry: ['lib/modules.ts'],
     dts: {
       tsconfig: './tsconfig.json',
-      resolver: 'tsc',
+      resolver: 'oxc',
       tsrs: { runExternalCode: true },
       tsgo: { runExternalCode: true },
     },

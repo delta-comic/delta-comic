@@ -9,7 +9,7 @@ export default defineConfig({
     sourcemap: true,
     dts: {
       tsconfig: './tsconfig.json',
-      resolver: 'tsc',
+      resolver: 'oxc',
       compilerOptions: { stripInternal: true },
       tsrs: { runExternalCode: true },
       tsgo: { runExternalCode: true },

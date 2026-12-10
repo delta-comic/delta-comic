@@ -14,14 +14,7 @@ import {
   type PluginManifest,
 } from '@delta-comic/platform/manifest'
 import { ModuleRegistry } from '@delta-comic/runtime'
-import {
-  Context,
-  type Component,
-  DisposableList,
-  resolveConfig,
-  type FiberState,
-  type Fiber,
-} from 'cordis'
+import { Context, type Component, ValidationError, type FiberState, type Fiber } from 'cordis'
 import { computed, shallowReactive, shallowRef } from 'vue'
 
 import {
@@ -540,14 +533,10 @@ function createPluginHost(pluginContext: Context) {
         module = prepared.load(validationRegistry)
       }
       for (const fn of module?.functions ?? []) {
-        resolveConfig(
-          {
-            callback: (ctx: Context, value: Record<string, unknown>) => fn(ctx, value),
-            Config: fn.Config,
-            fibers: new DisposableList(),
-          },
-          config,
-        )
+        if (!fn.Config) continue
+        const result = fn.Config['~standard'].validate(config)
+        if ('then' in result) throw new TypeError('Async config validation is not supported')
+        if (result.issues) throw new ValidationError(result.issues)
       }
       await updateRecord({ ...archive, config })
     })

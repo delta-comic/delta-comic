@@ -1,6 +1,7 @@
 export {
   Context,
-  CordisError,
+  FiberError,
+  FiberError as CordisError,
   DisposableList,
   EventsService,
   Fiber,
