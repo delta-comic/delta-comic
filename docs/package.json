@@ -3,12 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "api": "vp -C .. run @delta-comic/client#build && typedoc --options typedoc.config.mjs",
+    "api": "vp -C .. run @delta-comic/client#build && pnpm dlx --package typescript@5.9.3 --package typedoc@0.28.20 --package typedoc-plugin-markdown@4.14.1 typedoc --options typedoc.config.mjs",
     "build": "pnpm api && vitepress build .",
     "dev": "pnpm api && vitepress dev .",
     "preview": "vitepress preview ."
   },
   "devDependencies": {
+    "oxc-minify": "catalog:",
     "typedoc": "catalog:",
     "typedoc-plugin-markdown": "catalog:",
     "typescript": "catalog:",
