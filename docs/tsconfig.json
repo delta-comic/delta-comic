@@ -5,5 +5,5 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["../../../../packages/sdk/dist/*.d.mts"]
+  "include": ["../packages/sdk/dist/*.d.mts"]
 }
