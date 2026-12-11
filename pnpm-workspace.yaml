@@ -20,12 +20,12 @@ catalog:
   es-module-lexer: ^3.0.5
   magic-string: ^1.4.5
   cordis: ^4.0.0-rc.15
-  rolldown-plugin-dts: ^0.30.5
+  rolldown-plugin-dts: ^0.31.0
   '@commitlint/cli': ^21.3.0
   '@commitlint/config-conventional': ^21.3.0
   typebox: ^1.4.8
   '@octokit/rest': ^22.0.1
-  '@pinia/colada': ^2.0.2
+  '@pinia/colada': ^2.0.3
   '@tailwindcss/vite': ^4.3.5
   '@tauri-apps/api': ^2.13.0
   '@tauri-apps/cli': ^2.13.0
@@ -35,7 +35,7 @@ catalog:
   '@tauri-apps/plugin-sql': ^2.7.0
   '@types/node': 26.6.11
   '@types/semver': ^7.8.0
-  '@vizejs/vite-plugin': ^0.876.0
+  '@vizejs/vite-plugin': ^0.878.0
   '@vueuse/core': ^15.1.0
   '@vitest/coverage-v8': 5.1.2
   browserslist: ^4.29.6
@@ -66,15 +66,15 @@ catalog:
   taurpc: 2.0.0
   tlds: ^1.261.0
   tsrs: 7.1.0-rc.2
-  typescript: ^7.2.0-dev.20261209.1
+  typescript: ^7.2.0-dev.20261211.1
   vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
-  vite-plugin-vue-devtools: ^9.0.0-rc.5
+  vite-plugin-vue-devtools: ^9.0.0-rc.6
   vite-plus: 1.10.0
-  vize: ^0.876.0
-  vue: 3.6.0-rc.18
+  vize: ^0.878.0
+  vue: 3.6.0-rc.19
   vue-i18n: ^11.4.27
-  vue-component-type-helpers: ^4.0.0-alpha.8
-  vue-router: ^5.6.1
+  vue-component-type-helpers: ^4.0.0-alpha.12
+  vue-router: ^5.7.1
   kysely-wasqlite-worker: ^2.0.1
   happy-dom: ^21.0.4
   json-logic-js: ^2.0.5
@@ -110,16 +110,32 @@ minimumReleaseAgeExclude:
   - '@volar/typescript@2.4.33'
   - '@vue/language-core@3.4.1'
   - vue-tsc@3.4.1
-  - '@pinia/colada@2.0.2'
+  - '@pinia/colada@2.0.2 || 2.0.3'
   - ky@2.3.0
-  - '@typescript/typescript-darwin-arm64@7.2.0-dev.20261209.1'
-  - '@typescript/typescript-darwin-x64@7.2.0-dev.20261209.1'
-  - '@typescript/typescript-linux-arm64@7.2.0-dev.20261209.1'
-  - '@typescript/typescript-linux-arm@7.2.0-dev.20261209.1'
-  - '@typescript/typescript-linux-x64@7.2.0-dev.20261209.1'
-  - '@typescript/typescript-win32-arm64@7.2.0-dev.20261209.1'
-  - '@typescript/typescript-win32-x64@7.2.0-dev.20261209.1'
-  - typescript@7.2.0-dev.20261209.1
+  - '@typescript/typescript-darwin-arm64@7.2.0-dev.20261209.1 || 7.2.0-dev.20261211.1'
+  - '@typescript/typescript-darwin-x64@7.2.0-dev.20261209.1 || 7.2.0-dev.20261211.1'
+  - '@typescript/typescript-linux-arm64@7.2.0-dev.20261209.1 || 7.2.0-dev.20261211.1'
+  - '@typescript/typescript-linux-arm@7.2.0-dev.20261209.1 || 7.2.0-dev.20261211.1'
+  - '@typescript/typescript-linux-x64@7.2.0-dev.20261209.1 || 7.2.0-dev.20261211.1'
+  - '@typescript/typescript-win32-arm64@7.2.0-dev.20261209.1 || 7.2.0-dev.20261211.1'
+  - '@typescript/typescript-win32-x64@7.2.0-dev.20261209.1 || 7.2.0-dev.20261211.1'
+  - typescript@7.2.0-dev.20261209.1 || 7.2.0-dev.20261211.1
+  - '@vue/compiler-core@3.6.0-rc.19'
+  - '@vue/compiler-dom@3.6.0-rc.19'
+  - '@vue/compiler-sfc@3.6.0-rc.19'
+  - '@vue/compiler-ssr@3.6.0-rc.19'
+  - '@vue/compiler-vapor@3.6.0-rc.19'
+  - '@vue/devtools-agent@9.0.0-rc.6'
+  - '@vue/devtools-kit@9.0.0-rc.6'
+  - '@vue/reactivity@3.6.0-rc.19'
+  - '@vue/runtime-core@3.6.0-rc.19'
+  - '@vue/runtime-dom@3.6.0-rc.19'
+  - '@vue/runtime-vapor@3.6.0-rc.19'
+  - '@vue/server-renderer@3.6.0-rc.19'
+  - '@vue/shared@3.6.0-rc.19'
+  - vite-plugin-vue-devtools@9.0.0-rc.6
+  - vue-router@5.7.1
+  - vue@3.6.0-rc.19
 
 overrides:
   typescript: 'catalog:'

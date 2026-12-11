@@ -182,7 +182,7 @@ export function modulePlugin({
             entries.map(([path, file]) => [path === '.' ? 'index' : path.slice(2), file]),
           ),
           external: id => !id.startsWith('.') && !isAbsolute(id) && !id.startsWith('\0'),
-          plugins: [dts({ cwd: root, dtsOnly: true, generator: 'tsc' })],
+          plugins: [dts({ cwd: root, dtsOnly: true, generator: 'tsgo' })],
         })
         try {
           const { output } = await declarations.generate({ format: 'es' })
