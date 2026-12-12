@@ -1,5 +1,24 @@
 **请谨慎更新，当前版本为预发布版本，可能包含未完成的功能或兼容性问题**
 
+# [3.0.0-next.41](https://github.com/delta-comic/delta-comic/compare/3.0.0-next.40...3.0.0-next.41) (2026-12-12)
+
+### Bug Fixes
+
+* **app:** 遵守历史记录开关并中止待写入请求 ([bec9311](https://github.com/delta-comic/delta-comic/commit/bec9311d0c554a3f672980bb3cd148eecc041838))
+* **ci:** 修复 TypeScript 7 插件声明生成和测试入口 ([2e3bff1](https://github.com/delta-comic/delta-comic/commit/2e3bff1b9714227e3b0397239a7af3faf00bcd8a))
+* **ci:** 修正 SDK 文档上传目录并校验首页 ([23dcbc7](https://github.com/delta-comic/delta-comic/commit/23dcbc7db3aad13473b0c43f7a75c1e4cf436021))
+* **db:** 保留作品关联记录并按插件持久化云收藏夹标识 ([c86e8e7](https://github.com/delta-comic/delta-comic/commit/c86e8e7fced8e5c72f7a36e9c02697d4dc14584b))
+* **db:** 修复批量删除和插件状态切换只处理首项的问题 ([5fc9744](https://github.com/delta-comic/delta-comic/commit/5fc9744f8fe3ad4afc8a7fa033db09a1d30c777b))
+* **db:** 分离查询缓存键并在事务提交后按表刷新 ([d9b4b71](https://github.com/delta-comic/delta-comic/commit/d9b4b7186818be164cb22df87a4b20eab8505f3d))
+* **favourite:** 使用完整作品键在事务中批量移动复制和删除收藏 ([cf8853e](https://github.com/delta-comic/delta-comic/commit/cf8853e2fc2a38350210c429ef6b37461344e49d))
+* **sdk:** 统一使用 tsrs 生成和验证插件声明 ([6a52703](https://github.com/delta-comic/delta-comic/commit/6a5270322d50709c76c8d8f7f558de8fdb82f6e2))
+
+### Features
+
+* **docs:** 重构文档 ([ff696d6](https://github.com/delta-comic/delta-comic/commit/ff696d68d174df4c73786501e55bc80a2bb7e311))
+
+**请谨慎更新，当前版本为预发布版本，可能包含未完成的功能或兼容性问题**
+
 # [3.0.0-next.40](https://github.com/delta-comic/delta-comic/compare/3.0.0-next.39...3.0.0-next.40) (2026-12-10)
 
 ### Bug Fixes
