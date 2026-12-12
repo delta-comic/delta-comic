@@ -2,7 +2,7 @@
 import { computed, shallowRef } from 'vue'
 import { useRoute } from 'vue-router'
 
-import AppNavigation from '@/components/navigation/AppNavigation'
+import AppNavigation from '@/components/navigation/AppNavigation.vue'
 
 import ForkSelect from './ForkSelect.vue'
 const isDesktop = __DC_APP_TARGET__ === 'desktop'
