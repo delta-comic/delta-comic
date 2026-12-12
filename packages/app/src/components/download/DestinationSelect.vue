@@ -1,9 +1,8 @@
 <script setup lang="ts">
+import type { Destination } from '@delta-comic/platform/downloader'
 import { NFormItem, NSelect } from 'naive-ui'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-
-import type { Destination } from '@/features/downloads/downloaderClient'
 
 const props = defineProps<{ destinations: readonly Destination[]; disabled?: boolean }>()
 const destinationId = defineModel<string | undefined>('destinationId')

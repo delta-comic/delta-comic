@@ -1,6 +1,5 @@
 <script setup lang="ts">
-const isDesktop = __DC_APP_TARGET__ === 'desktop'
-
+import type { DownloadTask, DownloadTaskDetail } from '@delta-comic/platform/downloader'
 import {
   NDescriptions,
   NDescriptionsItem,
@@ -15,7 +14,6 @@ import { computed, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import DownloadTaskActions from '@/components/download/DownloadTaskActions.vue'
-import type { DownloadTask, DownloadTaskDetail } from '@/features/downloads/downloaderClient'
 import {
   formatBytes,
   formatDuration,
@@ -23,21 +21,17 @@ import {
   taskProgress,
   taskProgressIsIndeterminate,
 } from '@/features/downloads/format'
+import type { DownloadActions } from '@/features/downloads/useDownloadManager'
+
+const isDesktop = __DC_APP_TARGET__ === 'desktop'
 
 const props = defineProps<{
+  actions: DownloadActions
   disabled?: boolean
   task?: DownloadTask
   detail?: DownloadTaskDetail
 }>()
-const emit = defineEmits<{
-  cancel: []
-  deleteFiles: []
-  forget: []
-  pause: []
-  priority: [value: number]
-  resume: []
-  retry: []
-}>()
+const emit = defineEmits<{ priority: [value: number] }>()
 const show = defineModel<boolean>('show', { required: true })
 const { t } = useI18n()
 const priority = shallowRef(5)
@@ -148,16 +142,7 @@ const eta = computed(() => (props.task ? formatDuration(taskEta(props.task)) : u
         </section>
       </div>
       <template #footer>
-        <DownloadTaskActions
-          :disabled
-          :task
-          @cancel="emit('cancel')"
-          @delete-files="emit('deleteFiles')"
-          @forget="emit('forget')"
-          @pause="emit('pause')"
-          @resume="emit('resume')"
-          @retry="emit('retry')"
-        />
+        <DownloadTaskActions :disabled :actions :task />
       </template>
     </NDrawerContent>
   </NDrawer>

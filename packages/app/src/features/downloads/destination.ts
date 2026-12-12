@@ -1,6 +1,5 @@
+import type { Destination } from '@delta-comic/platform/downloader'
 import type { UniContentDownloadSelection } from '@delta-comic/platform/model'
-
-import type { Destination } from './downloaderClient'
 
 export interface ContentDownloadRequest {
   destinationId?: string

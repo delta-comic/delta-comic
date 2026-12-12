@@ -1,3 +1,16 @@
+import {
+  type Destination,
+  type TaskAttention,
+  type DownloadCollection,
+  type DownloadTask,
+  type DownloadTaskDetail,
+  type TaskRemovedEvent,
+  type TaskUpsertEvent,
+  type DownloaderCapabilities,
+  type DownloaderSettings,
+  type EnqueuePlanInput,
+  type EnqueueUrlInput,
+} from '@delta-comic/platform/downloader'
 import { logger } from '@delta-comic/platform/logger'
 import { defineStore } from 'pinia'
 import { computed, shallowRef, watch } from 'vue'
@@ -11,19 +24,6 @@ import {
   prepareContentSourceRefresh,
   type ContentSourceRefreshCandidate,
 } from '../features/downloads/contentSourceRefresh'
-import {
-  type Destination,
-  type DownloadAttentionEvent,
-  type DownloadCollection,
-  type DownloadTask,
-  type DownloadTaskDetail,
-  type DownloadTaskRemovedEvent,
-  type DownloadTaskUpsertEvent,
-  type DownloaderCapabilities,
-  type DownloaderSettings,
-  type EnqueuePlanInput,
-  type EnqueueUrlInput,
-} from '../features/downloads/downloaderClient'
 import { activeDownloadStatuses } from '../features/downloads/format'
 import {
   sourceRefreshChangeToken,
@@ -65,7 +65,7 @@ export const useDownloadsStore = defineStore('downloads', () => {
   const selectedTaskId = shallowRef<string>()
   const selectedTaskDetail = shallowRef<DownloadTaskDetail>()
   const revision = shallowRef(0)
-  const attention = shallowRef<DownloadAttentionEvent>()
+  const attention = shallowRef<TaskAttention>()
   const sourceRefreshWarnings = shallowRef<SourceRefreshWarning[]>([])
   const pluginStore = usePluginStore()
 
@@ -414,7 +414,7 @@ export const useDownloadsStore = defineStore('downloads', () => {
     return true
   }
 
-  function handleUpsert(event: DownloadTaskUpsertEvent) {
+  function handleUpsert(event: TaskUpsertEvent) {
     downloadsLogger.trace('download task event received', {
       revision: event.revision,
       status: event.task.status,
@@ -430,7 +430,7 @@ export const useDownloadsStore = defineStore('downloads', () => {
     if (event.task.status === 'waitingForSource') scheduleRefresh()
   }
 
-  function handleRemoved(event: DownloadTaskRemovedEvent) {
+  function handleRemoved(event: TaskRemovedEvent) {
     downloadsLogger.debug('download task removed', {
       revision: event.revision,
       taskId: event.taskId,
@@ -448,7 +448,7 @@ export const useDownloadsStore = defineStore('downloads', () => {
     if (selectedTaskDetail.value?.task.id === event.taskId) selectedTaskDetail.value = undefined
   }
 
-  function handleAttention(event: DownloadAttentionEvent) {
+  function handleAttention(event: TaskAttention) {
     downloadsLogger.warn('download task needs attention', {
       code: event.code,
       revision: event.revision,

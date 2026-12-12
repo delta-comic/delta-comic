@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const isDesktop = __DC_APP_TARGET__ === 'desktop'
 
+import type { Destination } from '@delta-comic/platform/downloader'
 import { type UniContentPage, type UniEp } from '@delta-comic/platform/model'
 import {
   NAlert,
@@ -18,7 +19,6 @@ import { useI18n } from 'vue-i18n'
 
 import DestinationSelect from '@/components/download/DestinationSelect.vue'
 import { resolveDestinationId, type ContentDownloadRequest } from '@/features/downloads/destination'
-import type { Destination } from '@/features/downloads/downloaderClient'
 import { loadContentEpisodes } from '@/features/downloads/loadContentEpisodes'
 import { translateText } from '@/i18n/index'
 

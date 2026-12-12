@@ -1,4 +1,4 @@
-import type { DownloadTask } from './downloaderClient'
+import type { DownloadTask } from '@delta-comic/platform/downloader'
 
 const BYTE_UNITS = ['B', 'KiB', 'MiB', 'GiB', 'TiB'] as const
 

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import type {
+  Destination,
+  DownloaderCapabilities,
+  DownloaderSettings,
+} from '@delta-comic/platform/downloader'
 import {
   NButton,
   NDrawer,
@@ -12,12 +17,6 @@ import {
 } from 'naive-ui'
 import { computed, reactive, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-
-import type {
-  Destination,
-  DownloaderCapabilities,
-  DownloaderSettings,
-} from '@/features/downloads/downloaderClient'
 
 const props = defineProps<{
   capabilities: DownloaderCapabilities
