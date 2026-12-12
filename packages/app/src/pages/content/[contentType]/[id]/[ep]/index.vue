@@ -12,6 +12,7 @@ import ContentDownloadDialog from '@/components/download/ContentDownloadDialog.v
 import { Icons } from '@/components/icons'
 import { contentPlanToEnqueueInput } from '@/features/downloads/contentPlan'
 import type { ContentDownloadRequest } from '@/features/downloads/destination'
+import { Core, useConfig } from '@/plugin'
 import { pluginContext } from '@/plugin/context'
 import { useDownloadsStore } from '@/stores/downloads'
 
@@ -34,16 +35,19 @@ usePreventBack(isFullscreen)
 
 // history
 const { upsert } = HistoryDB.useUpsert()
+const historyConfig = useConfig().load(Core.cfg)
 watch(
-  page,
-  (current, _, cleanup) => {
-    if (!current) return
+  [page, () => historyConfig.data.value.recordHistory],
+  ([current, enabled], _, cleanup) => {
+    if (!current || !enabled) return
     const controller = new AbortController()
     cleanup(() => controller.abort())
     void current
       .fetchDetail(controller.signal)
       .then(item => {
-        if (!controller.signal.aborted) return upsert({ item: item.toJSON() })
+        if (!controller.signal.aborted && historyConfig.data.value.recordHistory) {
+          return upsert({ item: item.toJSON() })
+        }
       })
       .catch(error => {
         if (!controller.signal.aborted) message.error(String(error))
