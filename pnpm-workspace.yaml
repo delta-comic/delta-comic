@@ -78,6 +78,7 @@ catalog:
   '@types/json-logic-js': ^2.0.8
   vitest: 5.1.2
   vue-tsc: ^3.3.14
+  vitepress-api-references: ^0.6.0
 
 minimumReleaseAgeExclude:
   - '@tsrs/darwin-arm64@7.1.0-rc.1'
