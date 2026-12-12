@@ -16,6 +16,7 @@ const { t } = useI18n()
 
 const { state: subscribe } = SubscribeDB.useQuery(
   async db => (await db.selectAll().execute()) as SubscribeDB.Item[],
+  ['all'],
 )
 
 const { remove } = SubscribeDB.useRemove()

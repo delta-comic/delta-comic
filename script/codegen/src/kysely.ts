@@ -1,7 +1,7 @@
 import { IsOptional, IsUnion } from 'typebox'
 import type { TSchema } from 'typebox'
 
-import { isAutoIncrementColumn, isJsonColumn, type TableSchema } from './schema'
+import { camelCase, isAutoIncrementColumn, isJsonColumn, type TableSchema } from './schema'
 
 type SchemaShape = TSchema & { type?: string; description?: string }
 
@@ -11,16 +11,10 @@ const pascalCase = (name: string): string =>
     .map(part => part.charAt(0).toUpperCase() + part.slice(1))
     .join('')
 
-const camelCase = (name: string): string =>
-  name.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase())
-
 const singularize = (name: string): string => {
   if (name.endsWith('ies')) return `${name.slice(0, -3)}y`
   return name.endsWith('s') ? name.slice(0, -1) : name
 }
-
-const isPrimitive = (schema: SchemaShape, type: 'string' | 'integer' | 'number' | 'boolean') =>
-  schema.type === type
 
 const tsType = (schema: SchemaShape, kyselyBoolean: boolean): string => {
   const base = tsBaseType(schema)
@@ -31,9 +25,9 @@ const tsType = (schema: SchemaShape, kyselyBoolean: boolean): string => {
 const tsBaseType = (schema: SchemaShape): string => {
   if (isAutoIncrementColumn(schema)) return 'Generated<number>'
   if (isJsonColumn(schema)) return `JSONColumnType<${schema.typeName}>`
-  if (isPrimitive(schema, 'string')) return 'string'
-  if (isPrimitive(schema, 'integer') || isPrimitive(schema, 'number')) return 'number'
-  if (isPrimitive(schema, 'boolean')) return 'number'
+  if (schema.type === 'string') return 'string'
+  if (schema.type === 'integer' || schema.type === 'number' || schema.type === 'boolean')
+    return 'number'
   if (IsUnion(schema)) {
     const values = (schema.anyOf ?? []).map(node => (node as { const?: unknown }).const)
     if (values.every(value => typeof value === 'string'))
@@ -52,21 +46,18 @@ export const generateTableInterface = (table: TableSchema): string => {
   const description = table.meta.description ? [`/** ${table.meta.description} */`, ''] : []
   const interfaceName = `${pascalCase(table.name)}Table`
   const rowTypeName = singularize(pascalCase(table.name))
-  const lines = Object.entries(table.columns).map(
-    ([name, schema]) =>
-      `  ${table.kyselyCamelCase ? camelCase(name) : name}: ${tsType(schema, table.kyselyBoolean === true)}`,
-  )
+  const lines = Object.entries(table.columns).map(([name, schema]) => {
+    const key = table.kyselyCamelCase ? camelCase(name) : name
+    const comment =
+      'description' in schema && typeof schema.description === 'string'
+        ? ` // ${schema.description}`
+        : ''
+    return `  ${key}: ${tsType(schema, table.kyselyBoolean === true)}${comment}`
+  })
   return [
     ...description,
     `export interface ${interfaceName} {`,
-    ...lines.map((line, index) => {
-      const schema = Object.values(table.columns)[index]
-      const description =
-        'description' in schema && typeof schema.description === 'string'
-          ? ` // ${schema.description}`
-          : ''
-      return `${line}${description}`
-    }),
+    ...lines,
     '}',
     '',
     `export type ${rowTypeName} = Selectable<${interfaceName}>`,

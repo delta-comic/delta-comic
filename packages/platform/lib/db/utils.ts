@@ -6,6 +6,14 @@ import type { DB } from '.'
 
 const transactionLogger = logger.scoped('db:transaction')
 
+const pendingInvalidations = new WeakMap<Kysely<DB>, Map<string, () => void>>()
+
+export function invalidateAfterCommit(trx: Kysely<DB>, table: string, invalidate: () => void) {
+  const pending = pendingInvalidations.get(trx)
+  if (pending) pending.set(table, invalidate)
+  else invalidate()
+}
+
 export const withTransition = async <T>(
   handler: (trx: Kysely<DB>) => Promise<T>,
   trx?: Kysely<DB>,
@@ -15,11 +23,20 @@ export const withTransition = async <T>(
     const { db } = await import('.')
     transactionLogger.trace('database transaction started')
     try {
+      const pending = new Map<string, () => void>()
       const result = await db
         .transaction()
         .setAccessMode('read write')
         .setIsolationLevel('read committed')
-        .execute(handler)
+        .execute(async transaction => {
+          pendingInvalidations.set(transaction, pending)
+          try {
+            return await handler(transaction)
+          } finally {
+            pendingInvalidations.delete(transaction)
+          }
+        })
+      for (const invalidate of pending.values()) invalidate()
       transactionLogger.trace('database transaction committed')
       return result
     } catch (error) {

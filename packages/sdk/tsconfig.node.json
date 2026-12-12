@@ -1,0 +1,14 @@
+{
+  "extends": [
+    "../../tsconfig.node.json"
+  ],
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": true,
+    "emitDeclarationOnly": false
+  },
+  "files": [
+    "./vite.config.mts",
+    ".vitepress/config.mts"
+  ]
+}

@@ -1,13 +1,18 @@
+import type { DownloadTask } from '@delta-comic/platform/downloader'
 import { logger } from '@delta-comic/platform/logger'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, onUnmounted, shallowRef } from 'vue'
 
 import { useDownloadsStore } from '../../stores/downloads'
 
-import type { DownloadTask } from './downloaderClient'
 import { activeDownloadStatuses } from './format'
 
 const downloadManagerLogger = logger.scoped('app:downloads:manager')
+
+export type DownloadActions = Record<
+  'cancel' | 'deleteFiles' | 'forget' | 'pause' | 'resume' | 'retry',
+  (task: DownloadTask) => void
+> & { details?: (task: DownloadTask) => void }
 
 export type DownloadFilter = 'active' | 'all' | 'completed' | 'failed'
 

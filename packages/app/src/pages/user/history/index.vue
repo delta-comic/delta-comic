@@ -17,7 +17,7 @@ const { state: historiesState } = HistoryDB.useQuery(
       .selectAll()
       .orderBy('history.timestamp', 'desc')
       .execute(),
-  [],
+  ['list'],
   () => [],
 )
 const { remove } = HistoryDB.useRemove()

@@ -9,8 +9,9 @@ import { Icons } from '@/components/icons'
 import AuthorList from '@/components/subscribe/subAuthorList.vue'
 const isOnAllPage = shallowRef(true)
 const { t } = useI18n()
-const subscribeQuery = SubscribeDB.useQuery(db =>
-  db.where('type', 'is', 'author').selectAll().execute(),
+const subscribeQuery = SubscribeDB.useQuery(
+  db => db.where('type', 'is', 'author').selectAll().execute(),
+  ['authors'],
 )
 
 const select = shallowRef<string>()

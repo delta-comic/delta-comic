@@ -1,20 +1,20 @@
 <script setup lang="ts">
+import type {
+  EnqueueUrlInput,
+  DownloadTask,
+  DownloaderSettings,
+} from '@delta-comic/platform/downloader'
 import { NAlert, useDialog, useMessage } from 'naive-ui'
 import { storeToRefs } from 'pinia'
 import { shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import Layout from '@/components/user/userLayout.vue'
-import type {
-  EnqueueUrlInput,
-  DownloadTask,
-  DownloaderSettings,
-} from '@/features/downloads/downloaderClient'
-import { useDownloadManager } from '@/features/downloads/useDownloadManager'
+import { useDownloadManager, type DownloadActions } from '@/features/downloads/useDownloadManager'
 
 import AddDownloadDialog from './AddDownloadDialog.vue'
 import DownloadDetailDrawer from './DownloadDetailDrawer.vue'
-import DownloadList from './DownloadList'
+import DownloadList from './DownloadList.vue'
 import DownloadSettingsDrawer from './DownloadSettingsDrawer.vue'
 import DownloadSourceRefreshWarnings from './DownloadSourceRefreshWarnings.vue'
 import DownloadToolbar from './DownloadToolbar.vue'
@@ -123,10 +123,20 @@ async function pickDestination() {
   })
 }
 
-function performSelected(action: (task: DownloadTask) => Promise<unknown>) {
+function setPriority(value: number) {
   const task = selectedTask.value
-  if (task) void perform(() => action(task))
+  if (task) void perform(() => store.setPriority(task.id, value))
 }
+
+const actions: DownloadActions = {
+  cancel,
+  deleteFiles,
+  forget,
+  pause: task => perform(() => store.pauseTask(task.id)),
+  resume: task => perform(() => store.resumeTask(task.id)),
+  retry: task => perform(() => store.retryTask(task.id)),
+}
+const listActions = { ...actions, details: openDetails }
 </script>
 
 <template>
@@ -153,17 +163,7 @@ function performSelected(action: (task: DownloadTask) => Promise<unknown>) {
         @retry="id => perform(() => store.retrySourceRefresh(id))"
       />
       <div class="min-h-0 flex-1">
-        <DownloadList
-          :disabled="mutating"
-          :tasks="filteredTasks"
-          @cancel="cancel"
-          @delete-files="deleteFiles"
-          @details="openDetails"
-          @forget="forget"
-          @pause="task => perform(() => store.pauseTask(task.id))"
-          @resume="task => perform(() => store.resumeTask(task.id))"
-          @retry="task => perform(() => store.retryTask(task.id))"
-        />
+        <DownloadList :disabled="mutating" :tasks="filteredTasks" :actions="listActions" />
       </div>
     </main>
   </Layout>
@@ -188,12 +188,7 @@ function performSelected(action: (task: DownloadTask) => Promise<unknown>) {
     :disabled="mutating"
     :task="selectedTask"
     :detail="selectedTaskDetail"
-    @cancel="selectedTask && cancel(selectedTask)"
-    @delete-files="selectedTask && deleteFiles(selectedTask)"
-    @forget="selectedTask && forget(selectedTask)"
-    @pause="performSelected(task => store.pauseTask(task.id))"
-    @priority="value => performSelected(task => store.setPriority(task.id, value))"
-    @resume="performSelected(task => store.resumeTask(task.id))"
-    @retry="performSelected(task => store.retryTask(task.id))"
+    :actions
+    @priority="setPriority"
   />
 </template>

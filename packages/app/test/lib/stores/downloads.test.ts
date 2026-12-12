@@ -1,7 +1,6 @@
+import type { Destination } from '@delta-comic/platform/downloader'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-
-import type { Destination } from '../../../src/features/downloads/downloaderClient'
 
 const { client, handlers, sourceRefresh } = vi.hoisted(() => {
   const handlers: Record<string, ((event: unknown) => void) | undefined> = {}

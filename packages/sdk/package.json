@@ -44,6 +44,7 @@
     "swiper": "catalog:",
     "tailwind-merge": "catalog:",
     "taurpc": "catalog:",
+    "tsrs": "catalog:",
     "typebox": "catalog:",
     "vue-component-type-helpers": "catalog:",
     "vue-router": "catalog:"
@@ -51,6 +52,8 @@
   "devDependencies": {
     "@delta-comic/platform": "workspace:",
     "@delta-comic/ui": "workspace:",
+    "vitepress": "catalog:",
+    "vitepress-api-references": "^0.6.0",
     "vue": "catalog:"
   },
   "peerDependencies": {

@@ -18,13 +18,9 @@ const isTableSchema = (value: unknown): value is TableSchema =>
   typeof (value as TableSchema).columns === 'object' &&
   typeof (value as TableSchema).meta === 'object'
 
-export async function generateCodegen(
-  root: string,
-  tableFile: string,
-  outputDir: string,
-): Promise<void> {
-  const schemaExportName = 'clientRowSchemas'
+export const schemaExportName = 'clientRowSchemas'
 
+export async function loadTables(root: string, tableFile: string): Promise<TableSchema[]> {
   let module: Record<string, unknown>
   try {
     module = tableFile.includes('client.table')
@@ -50,6 +46,15 @@ export async function generateCodegen(
     names.add(table.name)
   }
 
+  return tables
+}
+
+export async function generateCodegen(
+  root: string,
+  tableFile: string,
+  outputDir: string,
+): Promise<void> {
+  const tables = await loadTables(root, tableFile)
   const absoluteOutputDir = resolve(root, outputDir)
   await mkdir(absoluteOutputDir, { recursive: true })
 

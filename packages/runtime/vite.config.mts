@@ -3,11 +3,10 @@ export default defineConfig({
   pack: {
     entry: ['lib/modules.ts'],
     dts: {
-      generator: 'tsgo',
+      generator: 'tsrs',
       tsconfig: './tsconfig.json',
       resolver: 'oxc',
       tsrs: { runExternalCode: true },
-      tsgo: { runExternalCode: true },
     },
   },
   run: {

@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import type { DownloadTask } from '@delta-comic/platform/downloader'
 import { NProgress, NTag } from 'naive-ui'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import DownloadTaskActions from '@/components/download/DownloadTaskActions.vue'
 import DownloadTaskInfo from '@/components/download/DownloadTaskInfo.vue'
-import type { DownloadTask } from '@/features/downloads/downloaderClient'
 import {
   formatBytes,
   formatDuration,
@@ -14,17 +14,9 @@ import {
   taskProgress,
   taskProgressIsIndeterminate,
 } from '@/features/downloads/format'
+import type { DownloadActions } from '@/features/downloads/useDownloadManager'
 
-const props = defineProps<{ disabled?: boolean; task: DownloadTask }>()
-const emit = defineEmits<{
-  cancel: []
-  deleteFiles: []
-  details: []
-  forget: []
-  pause: []
-  resume: []
-  retry: []
-}>()
+const props = defineProps<{ actions: DownloadActions; disabled?: boolean; task: DownloadTask }>()
 const { t } = useI18n()
 
 const progress = computed(() => taskProgress(props.task))
@@ -61,17 +53,6 @@ const statusType = computed(() => {
         :status="task.status === 'failed' ? 'error' : undefined"
       />
     </div>
-    <DownloadTaskActions
-      compact
-      :disabled
-      :task
-      @cancel="emit('cancel')"
-      @delete-files="emit('deleteFiles')"
-      @details="emit('details')"
-      @forget="emit('forget')"
-      @pause="emit('pause')"
-      @resume="emit('resume')"
-      @retry="emit('retry')"
-    />
+    <DownloadTaskActions compact :disabled :actions :task />
   </article>
 </template>

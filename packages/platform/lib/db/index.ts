@@ -26,16 +26,27 @@ import { WriteValidationPlugin } from './writeValidation'
 export { WriteValidationPlugin } from './writeValidation'
 export * from './validation'
 
+/** 宿主数据库的 Kysely 表名与行类型映射。 */
 export interface DB {
+  /** 作品快照，供历史、收藏等记录引用。 */
   itemStore: ItemStoreDB.Table
+  /** 收藏夹本身的记录。 */
   favouriteCard: FavouriteDB.CardTable
+  /** 收藏夹与所收录作品的关联。 */
   favouriteItem: FavouriteDB.ItemTable
+  /** 阅读历史及进度记录。 */
   history: HistoryDB.Table
+  /** 加入稍后再看列表的作品。 */
   recentView: RecentDB.Table
+  /** 已订阅作者的记录。 */
   subscribe: SubscribeDB.Table
+  /** 已安装插件的清单、配置和启用状态。 */
   plugin: PluginTable
+  /** 宿主提供的持久化键值存储。 */
   nativeStore: NativeStoreDB.Table
+  /** 应用配置记录。 */
   config: ConfigDB.Table
+  /** 按插件保存的诊断事件。 */
   pluginDiagnosticLog: PluginDiagnosticLogDB.Table
 }
 

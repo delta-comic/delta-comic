@@ -3,13 +3,10 @@
   "compilerOptions": {
     "lib": ["ESNext", "DOM"],
     "paths": { "@/*": ["./src/*"] },
-    "rootDir": "../../../",
     "types": [
-      "vue-component-type-helpers",
-      "./typed-router.d.ts",
       "vite-plus/client",
       "@vizejs/vite-plugin"
     ]
   },
-  "include": ["./src/**/*", "./env.d.ts"]
+  "include": ["lib"]
 }

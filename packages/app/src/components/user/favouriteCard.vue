@@ -25,7 +25,7 @@ const { state: favouriteItems } = FavouriteDB.useQueryItem(
       .limit(3)
       .execute()
   },
-  [props.card.createAt],
+  () => ['preview', props.card.createAt],
   () => [],
 )
 </script>

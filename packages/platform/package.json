@@ -55,6 +55,7 @@
     "vue-router": "catalog:"
   },
   "devDependencies": {
+    "@types/node": "catalog:",
     "@types/semver": "catalog:"
   }
 }

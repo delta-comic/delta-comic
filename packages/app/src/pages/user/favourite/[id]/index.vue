@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { db, DBUtils, FavouriteDB, useNativeStore } from '@delta-comic/platform/db'
+import { db, FavouriteDB, useNativeStore } from '@delta-comic/platform/db'
 import { createLoadingMessage, DcState, DcWaterfall, DcCellGroup, DcCell } from '@delta-comic/ui'
 import { useDialog, NIcon, NButton, NDrawer, NPopconfirm } from 'naive-ui'
 import { computed, shallowRef } from 'vue'
@@ -23,7 +23,7 @@ const { t } = useI18n()
 const cardKey = computed(() => Number($route.params.id))
 const { state: cardState } = FavouriteDB.useQueryCard<FavouriteDB.Card | undefined>(
   db => db.where('createAt', '=', cardKey.value).selectAll().executeTakeFirst(),
-  [cardKey],
+  () => ['detail', cardKey.value],
 )
 const { state: itemsState } = FavouriteDB.useQueryItem<
   Array<FavouriteDB.Item & { item: import('@delta-comic/platform/model').UniItemRaw; key: string }>
@@ -35,7 +35,7 @@ const { state: itemsState } = FavouriteDB.useQueryItem<
       .selectAll()
       .orderBy('addTime', 'desc')
       .execute(),
-  [cardKey],
+  () => ['detail', cardKey.value],
   () => [],
 )
 
@@ -50,9 +50,26 @@ const searcher = useTemplateRef('searcher')
 
 const isShowMore = shallowRef(false)
 
-const { move } = FavouriteDB.useMoveItem()
-const { upsert } = FavouriteDB.useUpsertItem()
-const PromiseAll = Promise.all
+const { edit } = FavouriteDB.useEditItems()
+
+async function editSelection(action: 'move' | 'copy' | 'delete', selected: FavouriteDB.Item[]) {
+  const from = cardKey.value
+  const itemKeys = selected.map(row => row.itemKey)
+  const aims = action === 'delete' ? [] : await selCard.value?.create()
+  if (!aims || (action !== 'delete' && !aims.length)) return
+  const progress = { move: 'moving', copy: 'copying', delete: 'deleting' }
+  const loading = createLoadingMessage(
+    pluginContext.feedback.message,
+    pluginContext.translateUi,
+    t(`common.progress.${progress[action]}`),
+  )
+  const result = await loading.bind(
+    edit(action === 'delete' ? { action, from, itemKeys } : { action, from, itemKeys, aims })
+      .then(() => true),
+    false,
+  )
+  if (result) cancel()
+}
 
 const infoFilters = useNativeStore(pluginId, 'favourite.infoFilters', new Array<string>())
 
@@ -68,42 +85,11 @@ const $dialog = useDialog()
         :action="[
           {
             text: t('common.actions.move'),
-            async onTrigger(sel) {
-              if (!selCard) return
-              const selectCardKeys = await selCard!.create()
-
-              createLoadingMessage(
-                pluginContext.feedback.message,
-                pluginContext.translateUi,
-                t('common.progress.moving'),
-              ).bind(
-                DBUtils.withTransition(trx =>
-                  PromiseAll(
-                    sel.map(v => move({ from: cardKey, aims: selectCardKeys, item: v.item, trx })),
-                  ),
-                ),
-              )
-              cancel()
-            },
+            onTrigger: sel => editSelection('move', sel),
           },
           {
             text: t('common.actions.copy'),
-            async onTrigger(sel) {
-              if (!selCard) return
-              const selectCardKeys = await selCard!.create()
-              createLoadingMessage(
-                pluginContext.feedback.message,
-                pluginContext.translateUi,
-                t('common.progress.copying'),
-              ).bind(
-                DBUtils.withTransition(trx =>
-                  PromiseAll(
-                    sel.map(v => upsert({ item: v.item, belongTos: selectCardKeys, trx })),
-                  ),
-                ),
-              )
-              cancel()
-            },
+            onTrigger: sel => editSelection('copy', sel),
           },
           {
             text: t('common.actions.delete'),
@@ -115,24 +101,7 @@ const $dialog = useDialog()
                 content: t('common.dialog.confirmDeleteItems', { count: sel.length }),
                 positiveText: t('common.actions.confirm'),
                 negativeText: t('common.actions.cancel'),
-                onPositiveClick: () => {
-                  createLoadingMessage(
-                    pluginContext.feedback.message,
-                    pluginContext.translateUi,
-                    t('common.progress.deleting'),
-                  ).bind(
-                    PromiseAll(
-                      sel.map(v =>
-                        db
-                          .deleteFrom('favouriteItem')
-                          .where('itemKey', '=', v.itemKey)
-                          .where('belongTo', '=', cardKey)
-                          .execute(),
-                      ),
-                    ),
-                  )
-                  cancel()
-                },
+                onPositiveClick: () => editSelection('delete', sel),
               })
             },
           },

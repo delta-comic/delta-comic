@@ -1,33 +1,30 @@
 <script setup lang="ts">
+import type { DownloadTask } from '@delta-comic/platform/downloader'
 import { NButton, NDropdown, NSpace } from 'naive-ui'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import type { DownloadTask } from '@/features/downloads/downloaderClient'
 import { activeDownloadStatuses, resumableDownloadStatuses } from '@/features/downloads/format'
+import type { DownloadActions } from '@/features/downloads/useDownloadManager'
 
 const props = withDefaults(
-  defineProps<{ compact?: boolean; disabled?: boolean; task: DownloadTask }>(),
+  defineProps<{
+    compact?: boolean
+    actions: DownloadActions
+    disabled?: boolean
+    task: DownloadTask
+  }>(),
   { compact: false, disabled: false },
 )
-const emit = defineEmits<{
-  cancel: []
-  deleteFiles: []
-  details: []
-  forget: []
-  pause: []
-  resume: []
-  retry: []
-}>()
 const { t } = useI18n()
 
-const canPause = computed(
-  () => activeDownloadStatuses.has(props.task.status) || props.task.status === 'queued',
-)
-const canResume = computed(
-  () => resumableDownloadStatuses.has(props.task.status) && props.task.status !== 'failed',
-)
-const canRetry = computed(() => props.task.status === 'failed' || props.task.status === 'cancelled')
+const primaryAction = computed(() => {
+  const { status } = props.task
+  if (activeDownloadStatuses.has(status) || status === 'queued') return 'pause'
+  if (resumableDownloadStatuses.has(status) && status !== 'failed') return 'resume'
+  if (status === 'failed' || status === 'cancelled') return 'retry'
+  return undefined
+})
 const canCancel = computed(() => !['cancelled', 'completed'].includes(props.task.status))
 
 const menuOptions = computed(() => [
@@ -38,23 +35,22 @@ const menuOptions = computed(() => [
 ])
 
 function handleMenu(key: string) {
-  if (key === 'details') emit('details')
-  else if (key === 'cancel') emit('cancel')
-  else if (key === 'forget') emit('forget')
-  else if (key === 'deleteFiles') emit('deleteFiles')
+  if (key === 'details' || key === 'cancel' || key === 'forget' || key === 'deleteFiles')
+    props.actions[key]?.(props.task)
 }
 </script>
 
 <template>
   <NSpace :size="6" :wrap="false" justify="end">
-    <NButton v-if="canPause" :disabled size="small" secondary @click="emit('pause')">
-      {{ t('download.actions.pause') }}
-    </NButton>
-    <NButton v-else-if="canResume" :disabled size="small" type="primary" @click="emit('resume')">
-      {{ t('download.actions.resume') }}
-    </NButton>
-    <NButton v-else-if="canRetry" :disabled size="small" type="primary" @click="emit('retry')">
-      {{ t('download.actions.retry') }}
+    <NButton
+      v-if="primaryAction"
+      :disabled
+      size="small"
+      :secondary="primaryAction === 'pause'"
+      :type="primaryAction === 'pause' ? 'default' : 'primary'"
+      @click="actions[primaryAction](task)"
+    >
+      {{ t(`download.actions.${primaryAction}`) }}
     </NButton>
     <NDropdown :disabled :options="menuOptions" trigger="click" @select="handleMenu">
       <NButton :aria-label="t('common.actions.more')" :disabled size="small" quaternary>

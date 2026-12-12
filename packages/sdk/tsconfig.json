@@ -1,11 +1,12 @@
 {
-  "extends": ["../../tsconfig.base.json"],
-  "compilerOptions": {
-    "declaration": true,
-    "lib": ["ESNext", "DOM", "DOM.Iterable"],
-
-    "types": ["vite-plus/client"]
-  },
-  "exclude": ["test/fixtures"],
-  "include": ["lib", "test"]
+  "extends": "../../tsconfig.base.json",
+  "files": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.node.json"
+    }
+  ]
 }

@@ -2,6 +2,7 @@ import semver from 'semver'
 import { Type, type Static } from 'typebox'
 import { Value } from 'typebox/value'
 
+/** 由宿主共享的精确模块标识列表；不自动包含未列出的包子路径。 */
 export const hostModuleIds = [
   'vue',
   'cordis',
@@ -14,6 +15,7 @@ export const hostModuleIds = [
   '@delta-comic/client/ui',
 ] as const
 
+/** 提取导入标识的 npm 包名，保留作用域并去掉子路径。 */
 export const modulePackage = (id: string) =>
   id
     .split('/')
@@ -24,6 +26,7 @@ const packagePattern = '^(@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$'
 const range = Type.String({ minLength: 1 })
 const paths = Type.Array(Type.String({ minLength: 1 }), { uniqueItems: true })
 
+/** 格式 2 清单的结构约束；版本范围、导出与资源引用还需通过 `parseModuleManifest` 检查。 */
 export const PluginManifestSchema = Type.Object(
   {
     formatVersion: Type.Literal(2),
@@ -53,8 +56,17 @@ export const PluginManifestSchema = Type.Object(
   { additionalProperties: false },
 )
 
+/**
+ * 格式 2 插件清单。`id` 用于安装和配置，`package` 用于模块解析，`version` 是插件版本，`supportCoreVersion` 约束宿主版本。
+ * `exports` 列出可导入的子路径，`externals` 列出实际外部请求，`pluginPeers` 指定提供方包名和版本范围。
+ * `script` 指向注册脚本；每个 `resources` 条目记录相对路径、MIME 类型及 SHA-256 完整性摘要。
+ */
 export type ModuleManifest = Static<typeof PluginManifestSchema>
 
+/**
+ * 判断是否为包根 `.` 或以 `./` 起始的合法公开子路径；拒绝空段和目录回退。
+ * @param path 待检查的导出键，如 `.` 或 `./text`，不要传本地源文件路径。
+ */
 export function isPublicSubpath(path: string) {
   return (
     path === '.' ||
@@ -66,6 +78,10 @@ export function isPublicSubpath(path: string) {
   )
 }
 
+/**
+ * 校验并返回原清单对象。旧格式、保留名称、非法版本、未声明的依赖和缺失的注册脚本均会抛错。
+ * @param input 已解析的清单对象，不是 JSON 字符串。
+ */
 export function parseModuleManifest(input: unknown): ModuleManifest {
   if (input && typeof input === 'object' && !('formatVersion' in input))
     throw new Error('使用新版 SDK 重新构建')
@@ -112,7 +128,12 @@ export function parseModuleManifest(input: unknown): ModuleManifest {
   if (!resources.has(input.script)) fail(`missing registration script: ${input.script}`)
   return input
 }
-// Validate only the requested roots so a broken installation cannot block unrelated startup.
+/**
+ * 按依赖在前的顺序返回插件包名。只检查指定根可达的插件；循环依赖、版本不符或缺少导出时抛错。
+ * @param manifests 以 npm 包名为键的清单映射。
+ * @param roots 需要加载的根插件包名。
+ * @param coreVersion 当前宿主版本。
+ */
 export function dependencyOrder(
   manifests: ReadonlyMap<string, ModuleManifest>,
   roots: Iterable<string>,

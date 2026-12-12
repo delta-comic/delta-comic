@@ -480,18 +480,7 @@ impl Repository {
       .and_then(parse_direct_saf_staging)
       .is_some_and(|(uri, _)| uri == document_uri);
     if !same_document {
-      sqlx::query("DELETE FROM segments WHERE task_id = ?")
-        .bind(task_id)
-        .execute(&mut *transaction)
-        .await?;
-      sqlx::query("DELETE FROM integrity_samples WHERE task_id = ?")
-        .bind(task_id)
-        .execute(&mut *transaction)
-        .await?;
-      sqlx::query("UPDATE tasks SET downloaded_bytes = 0 WHERE id = ?")
-        .bind(task_id)
-        .execute(&mut *transaction)
-        .await?;
+      clear_progress_in_transaction(&mut transaction, task_id).await?;
     }
     let staging = direct_saf_staging_value(document_uri, false);
     sqlx::query(
@@ -549,18 +538,7 @@ impl Repository {
         .execute(&mut *transaction)
         .await?;
     if deleted.rows_affected() != 0 {
-      sqlx::query("DELETE FROM segments WHERE task_id = ?")
-        .bind(task_id)
-        .execute(&mut *transaction)
-        .await?;
-      sqlx::query("DELETE FROM integrity_samples WHERE task_id = ?")
-        .bind(task_id)
-        .execute(&mut *transaction)
-        .await?;
-      sqlx::query("UPDATE tasks SET downloaded_bytes = 0 WHERE id = ?")
-        .bind(task_id)
-        .execute(&mut *transaction)
-        .await?;
+      clear_progress_in_transaction(&mut transaction, task_id).await?;
     }
     transaction.commit().await?;
     Ok(())
@@ -1028,15 +1006,14 @@ impl Repository {
     .bind(id)
     .execute(&mut *transaction)
     .await?;
-    ensure_task_mutated(
-      &mut transaction,
-      result.rows_affected(),
-      id,
-      "record a worker failure for",
-    )
-    .await?;
-    transaction.commit().await?;
-    self.require_task(id).await
+    self
+      .commit_worker_update(
+        transaction,
+        result.rows_affected(),
+        id,
+        "record a worker failure for",
+      )
+      .await
   }
 
   pub async fn record_retry(
@@ -1060,15 +1037,14 @@ impl Repository {
     .bind(id)
     .execute(&mut *transaction)
     .await?;
-    ensure_task_mutated(
-      &mut transaction,
-      result.rows_affected(),
-      id,
-      "record a retry for",
-    )
-    .await?;
-    transaction.commit().await?;
-    self.require_task(id).await
+    self
+      .commit_worker_update(
+        transaction,
+        result.rows_affected(),
+        id,
+        "record a retry for",
+      )
+      .await
   }
 
   pub async fn update_probe(
@@ -1093,15 +1069,14 @@ impl Repository {
     .bind(id)
     .execute(&mut *transaction)
     .await?;
-    ensure_task_mutated(
-      &mut transaction,
-      result.rows_affected(),
-      id,
-      "commit a probe for",
-    )
-    .await?;
-    transaction.commit().await?;
-    self.require_task(id).await
+    self
+      .commit_worker_update(
+        transaction,
+        result.rows_affected(),
+        id,
+        "commit a probe for",
+      )
+      .await
   }
 
   pub async fn completed_ranges(&self, task_id: &str) -> Result<Vec<CompletedRange>> {
@@ -1192,18 +1167,7 @@ impl Repository {
 
   pub async fn clear_progress(&self, task_id: &str) -> Result<()> {
     let mut transaction = self.writer.begin().await?;
-    sqlx::query("DELETE FROM segments WHERE task_id = ?")
-      .bind(task_id)
-      .execute(&mut *transaction)
-      .await?;
-    sqlx::query("DELETE FROM integrity_samples WHERE task_id = ?")
-      .bind(task_id)
-      .execute(&mut *transaction)
-      .await?;
-    sqlx::query("UPDATE tasks SET downloaded_bytes = 0 WHERE id = ?")
-      .bind(task_id)
-      .execute(&mut *transaction)
-      .await?;
+    clear_progress_in_transaction(&mut transaction, task_id).await?;
     transaction.commit().await?;
     Ok(())
   }
@@ -1391,6 +1355,29 @@ impl Repository {
     self.require_task(id).await
   }
 
+  async fn commit_worker_update(
+    &self,
+    mut transaction: Transaction<'_, Sqlite>,
+    rows_affected: u64,
+    id: &str,
+    operation: &str,
+  ) -> Result<DownloadTask> {
+    if rows_affected != 0 {
+      transaction.commit().await?;
+      return self.require_task(id).await;
+    }
+    let status = sqlx::query_scalar::<_, String>("SELECT status FROM tasks WHERE id = ?")
+      .bind(id)
+      .fetch_optional(&mut *transaction)
+      .await?;
+    match status {
+      Some(status) => Err(Error::InvalidInput(format!(
+        "cannot {operation} task {id} while it is {status}",
+      ))),
+      None => Err(Error::NotFound(id.to_string())),
+    }
+  }
+
   async fn require_task(&self, id: &str) -> Result<DownloadTask> {
     self
       .get_task(id)
@@ -1399,25 +1386,23 @@ impl Repository {
   }
 }
 
-async fn ensure_task_mutated(
+async fn clear_progress_in_transaction(
   transaction: &mut Transaction<'_, Sqlite>,
-  rows_affected: u64,
-  id: &str,
-  operation: &str,
+  task_id: &str,
 ) -> Result<()> {
-  if rows_affected != 0 {
-    return Ok(());
-  }
-  let status = sqlx::query_scalar::<_, String>("SELECT status FROM tasks WHERE id = ?")
-    .bind(id)
-    .fetch_optional(&mut **transaction)
+  sqlx::query("DELETE FROM segments WHERE task_id = ?")
+    .bind(task_id)
+    .execute(&mut **transaction)
     .await?;
-  match status {
-    Some(status) => Err(Error::InvalidInput(format!(
-      "cannot {operation} task {id} while it is {status}",
-    ))),
-    None => Err(Error::NotFound(id.to_string())),
-  }
+  sqlx::query("DELETE FROM integrity_samples WHERE task_id = ?")
+    .bind(task_id)
+    .execute(&mut **transaction)
+    .await?;
+  sqlx::query("UPDATE tasks SET downloaded_bytes = 0 WHERE id = ?")
+    .bind(task_id)
+    .execute(&mut **transaction)
+    .await?;
+  Ok(())
 }
 
 #[cfg(any(target_os = "android", test))]

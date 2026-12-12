@@ -7,5 +7,5 @@ rustflags = ["-C", "link-arg=-fuse-ld=lld"]
 
 [unstable]
 build-dir-new-layout = true
-fine-grain-locking = false
+fine-grain-locking = true
 embed-metadata = false

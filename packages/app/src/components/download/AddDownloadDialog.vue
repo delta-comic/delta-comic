@@ -1,13 +1,13 @@
 <script setup lang="ts">
 const isDesktop = __DC_APP_TARGET__ === 'desktop'
 
+import type { EnqueueUrlInput, Destination } from '@delta-comic/platform/downloader'
 import { NButton, NForm, NFormItem, NInput, NInputNumber, NModal, NSelect } from 'naive-ui'
 import { computed, reactive, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import DestinationSelect from '@/components/download/DestinationSelect.vue'
 import { resolveDestinationId } from '@/features/downloads/destination'
-import type { EnqueueUrlInput, Destination } from '@/features/downloads/downloaderClient'
 
 const props = defineProps<{ destinations: readonly Destination[]; disabled?: boolean }>()
 const emit = defineEmits<{ submit: [request: EnqueueUrlInput] }>()
