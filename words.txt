@@ -27,6 +27,7 @@ daterange
 datetimerange
 deepseek
 disretry
+docsgen
 dtolnay
 elysia
 elysiajs

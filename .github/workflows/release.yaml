@@ -14,6 +14,7 @@ permissions:
   issues: write
   packages: write
   pull-requests: write
+  pages: write
 
 concurrency:
   group: release/${{ github.workflow }}-${{ github.ref }}
@@ -58,8 +59,9 @@ jobs:
         if: steps.release-plan.outputs.has-release != 'true'
         run: echo 'No releasable Conventional Commit was found.'
 
-  build-pages:
-    if: github.ref_name == 'main' || github.ref_name == 'next'
+  pages:
+    needs: plan
+    if: needs.plan.outputs.has-release == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -85,26 +87,13 @@ jobs:
         env:
           VITEPRESS_BASE: ${{ steps.pages.outputs.base_path }}/
         run: |
-          vp run @delta-comic/docs#build
+          vpr client#docs:build
 
       - name: Upload SDK documentation
         uses: actions/upload-pages-artifact@v5
         with:
-          path: docs/.vitepress/dist
-
-  deploy-pages:
-    needs: build-pages
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy SDK documentation
-        id: deployment
-        uses: actions/deploy-pages@v5
+          path: sdk/.vitepress/dist
+          name: sdk-docs-page
 
   android:
     needs: plan
@@ -323,9 +312,13 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [plan, android, desktop]
+    needs: [plan, pages, android, desktop]
     if: needs.plan.outputs.has-release == 'true'
     runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     env:
       HUSKY: 0
     steps:
@@ -358,8 +351,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git config user.name 'delta-comic-bot'
-          git config user.email 'delta-comic-bot@proton.me'
           vp pm config set '//npm.pkg.github.com/:_authToken' "$GITHUB_TOKEN"
 
       - name: Publish semantic release
@@ -368,3 +359,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
         run: vp exec dr release run
+
+      - name: Deploy SDK documentation
+        id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: sdk-docs-page

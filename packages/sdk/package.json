@@ -51,6 +51,8 @@
   "devDependencies": {
     "@delta-comic/platform": "workspace:",
     "@delta-comic/ui": "workspace:",
+    "vitepress": "catalog:",
+    "vitepress-api-references": "^0.6.0",
     "vue": "catalog:"
   },
   "peerDependencies": {

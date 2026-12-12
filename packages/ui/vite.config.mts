@@ -5,9 +5,9 @@ export default defineConfig({
     entry: { ui: './src/components.ts' },
     dts: {
       dtsOnly: true,
+      generator: 'tsrs',
       tsconfig: './tsconfig.json',
       resolver: 'oxc',
-      tsgo: { runExternalCode: true },
       tsrs: { runExternalCode: true },
     },
     deps: { dts: { neverBundle: true } },
