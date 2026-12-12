@@ -37,7 +37,8 @@ export const useRemove = defineMutation(() => {
   const { mutateAsync, ...mutation } = useTableMutation(
     key,
     async ({ keys }: { keys: Item['timestamp'][]; trx?: Kysely<DB> }, trx) => {
-      await trx.deleteFrom('history').where('history.timestamp', 'is', keys).execute()
+      if (!keys.length) return
+      await trx.deleteFrom('history').where('history.timestamp', 'in', keys).execute()
     },
   )
   return { ...mutation, remove: mutateAsync, key }

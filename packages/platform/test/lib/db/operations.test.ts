@@ -11,6 +11,8 @@ import type { DB } from '../../../lib/db'
 import * as Favourite from '../../../lib/db/favourite'
 import * as History from '../../../lib/db/history'
 import type { StorableItem } from '../../../lib/db/itemStore'
+import * as Recent from '../../../lib/db/recentView'
+import * as Subscribe from '../../../lib/db/subscribe'
 import { WriteValidationPlugin } from '../../../lib/db/writeValidation'
 
 vi.mock('@pinia/colada', () => ({
@@ -67,4 +69,26 @@ it('preserves local favourites when refreshing history and allocating sync folde
   expect(await trx.selectFrom('favouriteItem').select(['belongTo', 'itemKey']).execute()).toEqual([
     { belongTo: 0, itemKey: 'plugin:model*123' },
   ])
+})
+it('deletes only the selected rows in batches', async () => {
+  trx = database()
+  for (const timestamp of [1, 2, 3]) {
+    const key = String(timestamp)
+    await trx.insertInto('itemStore').values({ key, item: '{}' }).execute()
+    await trx.insertInto('history').values({ timestamp, itemKey: key, ep: '{}' }).execute()
+    await trx
+      .insertInto('recentView')
+      .values({ timestamp, itemKey: key, isViewed: false })
+      .execute()
+    await trx
+      .insertInto('subscribe')
+      .values({ key, plugin: 'plugin', itemKey: key, type: 'ep', author: null })
+      .execute()
+  }
+  await History.useRemove().remove({ keys: [1, 3], trx })
+  await Recent.useRemove().remove({ items: [1, 3], trx })
+  await Subscribe.useRemove().remove({ keys: ['1', '3'], trx })
+  for (const table of ['history', 'recentView', 'subscribe'] as const) {
+    expect(await trx.selectFrom(table).select('itemKey').execute()).toEqual([{ itemKey: '2' }])
+  }
 })

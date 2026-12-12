@@ -69,7 +69,7 @@ export const useToggleEnable = defineMutation(() => {
           .where('pluginId', '=', key)
           .select('enable')
           .executeTakeFirstOrThrow()
-        return trx
+        await trx
           .updateTable('plugin')
           .where('pluginId', '=', key)
           .set({ enable: !isEnable.enable })
