@@ -11,13 +11,21 @@ import type { DB } from '../../../lib/db'
 import * as Favourite from '../../../lib/db/favourite'
 import * as History from '../../../lib/db/history'
 import type { StorableItem } from '../../../lib/db/itemStore'
+import * as Plugin from '../../../lib/db/plugin'
 import * as Recent from '../../../lib/db/recentView'
 import * as Subscribe from '../../../lib/db/subscribe'
+import { withTransition } from '../../../lib/db/utils'
 import { WriteValidationPlugin } from '../../../lib/db/writeValidation'
 
+const invalidateQueries = vi.fn()
+vi.mock('../../../lib/db', () => ({
+  get db() {
+    return trx
+  },
+}))
 vi.mock('@pinia/colada', () => ({
   defineMutation: (setup: unknown) => setup,
-  useQueryCache: () => ({ invalidateQueries: vi.fn() }),
+  useQueryCache: () => ({ invalidateQueries }),
   useMutation: ({ mutation }: { mutation: unknown }) => ({ mutateAsync: mutation }),
 }))
 
@@ -29,6 +37,9 @@ function database() {
   )
   sqlite.exec(
     'PRAGMA foreign_keys = ON;' + migration.split('const INITIAL: &str = r#"')[1].split('"#;')[0],
+  )
+  sqlite.exec(
+    'ALTER TABLE plugin ADD COLUMN config JSON; ALTER TABLE plugin ADD COLUMN revision TEXT;',
   )
   return new Kysely<DB>({
     plugins: [new WriteValidationPlugin(), new CamelCasePlugin(), new SerializePlugin()],
@@ -70,6 +81,7 @@ it('preserves local favourites when refreshing history and allocating sync folde
     { belongTo: 0, itemKey: 'plugin:model*123' },
   ])
 })
+
 it('deletes only the selected rows in batches', async () => {
   trx = database()
   for (const timestamp of [1, 2, 3]) {
@@ -92,6 +104,7 @@ it('deletes only the selected rows in batches', async () => {
     expect(await trx.selectFrom(table).select('itemKey').execute()).toEqual([{ itemKey: '2' }])
   }
 })
+
 it('copies, moves and deletes favourites using full keys within the selected folders', async () => {
   trx = database()
   const { edit } = Favourite.useEditItems()
@@ -116,4 +129,50 @@ it('copies, moves and deletes favourites using full keys within the selected fol
   expect((await folders()).map(row => row.belongTo)).toEqual([1, 1, 2, 2])
   await edit({ action: 'delete', from: 2, itemKeys, trx })
   expect((await folders()).map(row => row.belongTo)).toEqual([1, 1])
+})
+it('invalidates folder queries once after commit and never on rollback', async () => {
+  trx = database()
+  const { createCard } = Favourite.useCreateCard()
+  const card = { private: true, title: 'x', description: '', createAt: 1 }
+  invalidateQueries.mockClear()
+  await withTransition(async tx => {
+    await createCard({ card, trx: tx })
+    await createCard({ card: { ...card, createAt: 2 }, trx: tx })
+    expect(invalidateQueries).not.toHaveBeenCalled()
+  })
+  expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith({
+    key: ['db', Favourite.QueryKey.card],
+  })
+  invalidateQueries.mockClear()
+  await expect(
+    withTransition(async tx => {
+      await createCard({ card: { ...card, createAt: 3 }, trx: tx })
+      await createCard({ card, trx: tx })
+    }),
+  ).rejects.toThrow()
+  expect(invalidateQueries).not.toHaveBeenCalled()
+  expect(await trx.selectFrom('favouriteCard').select('createAt').execute()).toHaveLength(3)
+})
+
+it('toggles every selected plugin independently', async () => {
+  trx = database()
+  for (const pluginId of ['a', 'b', 'c']) {
+    await trx
+      .insertInto('plugin')
+      .values({
+        pluginId,
+        enable: pluginId === 'a',
+        installerId: 'test',
+        loaderId: 'test',
+        installInput: '',
+        meta: '{}',
+        config: '{}',
+        revision: null,
+        displayName: null,
+      })
+      .execute()
+  }
+  await Plugin.useToggleEnable().toggle({ keys: ['a', 'b'], trx })
+  const rows = await trx.selectFrom('plugin').select('enable').orderBy('pluginId').execute()
+  expect(rows.map(row => row.enable)).toEqual([false, true, false])
 })
