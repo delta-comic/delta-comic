@@ -44,35 +44,33 @@ export const useUpsertItem = defineMutation(() => {
   return { ...mutation, upsert: mutateAsync, key }
 })
 
-export const useMoveItem = defineMutation(() => {
+type EditItems = { itemKeys: string[]; from: number; trx?: Kysely<DB> } & (
+  | { action: 'delete' }
+  | { action: 'move' | 'copy'; aims: number[] }
+)
+
+export const useEditItems = defineMutation(() => {
   const key = [CommonQueryKey.common, QueryKey.item]
-  const { mutateAsync, ...mutation } = useTableMutation(
-    key,
-    async (
-      {
-        item,
-        from,
-        aims,
-      }: {
-        item: ItemStoreDB.StorableItem
-        from: Item['belongTo']
-        aims: Item['belongTo'][]
-        trx?: Kysely<DB>
-      },
-      trx,
-    ) => {
-      await trx
-        .deleteFrom('favouriteItem')
-        .where('itemKey', '=', item.id)
-        .where('belongTo', '=', from)
-        .execute()
-      await trx
-        .replaceInto('favouriteItem')
-        .values(aims.map(to => ({ addTime: Date.now(), itemKey: item.id, belongTo: to })))
-        .execute()
-    },
-  )
-  return { ...mutation, move: mutateAsync, key }
+  const { mutateAsync, ...mutation } = useTableMutation(key, async (input: EditItems, trx) => {
+    const { itemKeys, from } = input
+    if (!itemKeys.length) return
+    if (input.action !== 'delete') {
+      if (!input.aims.length) return
+      for (const itemKey of itemKeys) {
+        await trx
+          .replaceInto('favouriteItem')
+          .values(input.aims.map(belongTo => ({ addTime: Date.now(), itemKey, belongTo })))
+          .execute()
+      }
+      if (input.action === 'copy' || input.aims.includes(from)) return
+    }
+    await trx
+      .deleteFrom('favouriteItem')
+      .where('belongTo', '=', from)
+      .where('itemKey', 'in', itemKeys)
+      .execute()
+  })
+  return { ...mutation, edit: mutateAsync, key }
 })
 
 // Negative IDs keep sync folders separate from the default (0) and user timestamps.

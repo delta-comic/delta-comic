@@ -32,12 +32,11 @@ const { t } = useI18n()
 let promise = Promise.withResolvers<FavouriteDB.Card['createAt'][]>()
 
 const create = () => {
-  promise = Promise.withResolvers<FavouriteDB.Card['createAt'][]>()
   if (isShow.value) {
     $message.warning(t('common.feedback.selecting'))
-    promise.reject()
-    return promise.promise
+    return Promise.resolve([])
   }
+  promise = Promise.withResolvers<FavouriteDB.Card['createAt'][]>()
   selectList.clear()
   isShow.value = true
   return promise.promise
@@ -54,7 +53,7 @@ defineExpose({ create })
 </script>
 
 <template>
-  <NDrawer v-model:show="isShow" placement="bottom" @afterLeave="promise.reject()">
+  <NDrawer v-model:show="isShow" placement="bottom" @afterLeave="!isShow && promise.resolve([])">
     <div class="relative m-(--dc-content-padding) mt-2 mb-2! w-full font-semibold">
       {{ t('favourite.select.title') }}
       <div

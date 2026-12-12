@@ -92,3 +92,28 @@ it('deletes only the selected rows in batches', async () => {
     expect(await trx.selectFrom(table).select('itemKey').execute()).toEqual([{ itemKey: '2' }])
   }
 })
+it('copies, moves and deletes favourites using full keys within the selected folders', async () => {
+  trx = database()
+  const { edit } = Favourite.useEditItems()
+  const itemKeys = ['plugin:model*123', 'other:model*123']
+  for (const createAt of [1, 2]) {
+    await Favourite.useCreateCard().createCard({
+      card: { createAt, private: true, title: 'folder', description: '' },
+      trx,
+    })
+  }
+  for (const key of itemKeys)
+    await trx.insertInto('itemStore').values({ key, item: '{}' }).execute()
+  await trx
+    .insertInto('favouriteItem')
+    .values(itemKeys.map(itemKey => ({ itemKey, addTime: 1, belongTo: 0 })))
+    .execute()
+  const folders = () =>
+    trx.selectFrom('favouriteItem').select(['itemKey', 'belongTo']).orderBy('belongTo').execute()
+  await edit({ action: 'copy', from: 0, aims: [1], itemKeys, trx })
+  expect(await folders()).toHaveLength(4)
+  await edit({ action: 'move', from: 0, aims: [2], itemKeys, trx })
+  expect((await folders()).map(row => row.belongTo)).toEqual([1, 1, 2, 2])
+  await edit({ action: 'delete', from: 2, itemKeys, trx })
+  expect((await folders()).map(row => row.belongTo)).toEqual([1, 1])
+})
