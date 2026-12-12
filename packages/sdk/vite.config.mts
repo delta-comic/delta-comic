@@ -34,7 +34,7 @@ export default defineConfig({
       },
       'docs:dev': { command: 'vitepress dev', dependsOn: ['code:build'], cache: false },
       'docs:build': {
-        command: 'vitepress build',
+        command: `VITEPRESS_BASE="${process.env.VITEPRESS_BASE}" vitepress build`,
         dependsOn: ['code:build'],
         cache: { output: ['./.vitepress/dist/**'] },
       },
