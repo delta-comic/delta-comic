@@ -14,14 +14,14 @@ const selectList = shallowReactive(new Set<FavouriteDB.Card['createAt']>())
 
 const { state: allFavouriteCards } = FavouriteDB.useQueryCard(
   db => db.selectAll().execute(),
-  [],
+  ['all'],
   () => [],
 )
 
 const getCardItemCount = (belongTo: FavouriteDB.Card['createAt']) =>
   FavouriteDB.useQueryItem(
     db => DBUtils.countDb(db.where('belongTo', '=', belongTo)),
-    [belongTo],
+    ['count', belongTo],
     () => -1,
   )
 

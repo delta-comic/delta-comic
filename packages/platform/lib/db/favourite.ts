@@ -1,12 +1,10 @@
-import { defineMutation, useQuery as useColadaQuery, type EntryKey } from '@pinia/colada'
-import type { Kysely, Selectable, SelectQueryBuilder } from 'kysely'
-import { toValue } from 'vue'
-import type { MaybeRefOrGetter } from 'vue'
+import { defineMutation } from '@pinia/colada'
+import type { Kysely, Selectable } from 'kysely'
 
 import type { FavouriteCardTable } from './generated/favourite_card.table'
 import type { FavouriteItemTable as GeneratedFavouriteItemTable } from './generated/favourite_item.table'
 import * as ItemStoreDB from './itemStore'
-import { useTableMutation } from './tableQuery'
+import { createTableQuery, useTableMutation } from './tableQuery'
 import { CommonQueryKey } from './utils'
 
 import type { DB } from '.'
@@ -25,8 +23,8 @@ export enum QueryKey {
 }
 
 export const useUpsertItem = defineMutation(() => {
-  const { key: iKey, upsert } = ItemStoreDB.useUpsert()
-  const key = [CommonQueryKey.common, QueryKey.item, ...iKey]
+  const { upsert } = ItemStoreDB.useUpsert()
+  const key = [CommonQueryKey.common, QueryKey.item]
   const { mutateAsync, ...mutation } = useTableMutation(
     key,
     async (
@@ -47,7 +45,7 @@ export const useUpsertItem = defineMutation(() => {
 })
 
 export const useMoveItem = defineMutation(() => {
-  const key = [QueryKey.item]
+  const key = [CommonQueryKey.common, QueryKey.item]
   const { mutateAsync, ...mutation } = useTableMutation(
     key,
     async (
@@ -100,7 +98,7 @@ export async function syncCardId(trx: Kysely<DB>, plugin: string) {
 }
 
 export const useCreateCard = defineMutation(() => {
-  const key = [QueryKey.card, QueryKey.item]
+  const key = [CommonQueryKey.common, QueryKey.card]
   const { mutateAsync, ...mutation } = useTableMutation(
     key,
     async ({ card }: { card: Card; trx?: Kysely<DB> }, trx) => {
@@ -110,35 +108,5 @@ export const useCreateCard = defineMutation(() => {
   return { ...mutation, createCard: mutateAsync, key }
 })
 
-export const useQueryItem = <T>(
-  query: (db: SelectQueryBuilder<DB, 'favouriteItem', {}>) => Promise<T>,
-  otherKeys: MaybeRefOrGetter<EntryKey> = [],
-  initialData?: () => T,
-) =>
-  useColadaQuery({
-    query: async () => {
-      const { db } = await import('.')
-      return await query(db.selectFrom('favouriteItem'))
-    },
-    key: () => [QueryKey.item, QueryKey.card, query, ...toValue(otherKeys)],
-    staleTime: 15000,
-    initialData,
-    initialDataUpdatedAt: 0,
-  })
-
-export const useQueryCard = <T>(
-  query: (db: SelectQueryBuilder<DB, 'favouriteCard', {}>) => Promise<T>,
-  otherKeys: MaybeRefOrGetter<EntryKey> = [],
-  initialData?: () => T,
-) =>
-  useColadaQuery({
-    query: async () => {
-      const { db } = await import('.')
-      return await query(db.selectFrom('favouriteCard'))
-    },
-    key: () => [QueryKey.card, query, ...toValue(otherKeys)],
-    staleTime: 15000,
-    refetchOnMount: 'always',
-    initialData,
-    initialDataUpdatedAt: 0,
-  })
+export const useQueryItem = createTableQuery(db => db.selectFrom('favouriteItem'), QueryKey.item)
+export const useQueryCard = createTableQuery(db => db.selectFrom('favouriteCard'), QueryKey.card)

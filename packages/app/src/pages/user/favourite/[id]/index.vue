@@ -23,7 +23,7 @@ const { t } = useI18n()
 const cardKey = computed(() => Number($route.params.id))
 const { state: cardState } = FavouriteDB.useQueryCard<FavouriteDB.Card | undefined>(
   db => db.where('createAt', '=', cardKey.value).selectAll().executeTakeFirst(),
-  [cardKey],
+  () => ['detail', cardKey.value],
 )
 const { state: itemsState } = FavouriteDB.useQueryItem<
   Array<FavouriteDB.Item & { item: import('@delta-comic/platform/model').UniItemRaw; key: string }>
@@ -35,7 +35,7 @@ const { state: itemsState } = FavouriteDB.useQueryItem<
       .selectAll()
       .orderBy('addTime', 'desc')
       .execute(),
-  [cardKey],
+  () => ['detail', cardKey.value],
   () => [],
 )
 

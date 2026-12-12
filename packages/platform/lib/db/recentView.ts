@@ -16,8 +16,8 @@ export enum QueryKey {
 }
 
 export const useUpsert = defineMutation(() => {
-  const { key: iKey, upsert } = ItemStoreDB.useUpsert()
-  const key = [CommonQueryKey.common, QueryKey.item, ...iKey]
+  const { upsert } = ItemStoreDB.useUpsert()
+  const key = [CommonQueryKey.common, QueryKey.item]
   const { mutateAsync, ...mutation } = useTableMutation(
     key,
     async ({ item }: { item: ItemStoreDB.StorableItem; trx?: Kysely<DB> }, trx) => {

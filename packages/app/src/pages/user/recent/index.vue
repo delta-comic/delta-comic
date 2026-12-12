@@ -14,7 +14,7 @@ const { state: recentState } = RecentDB.useQuery(
       .selectAll()
       .orderBy('recentView.timestamp', 'desc')
       .execute(),
-  [],
+  ['list'],
   () => [],
 )
 const { remove } = RecentDB.useRemove()

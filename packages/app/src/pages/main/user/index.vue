@@ -23,17 +23,17 @@ const { t } = useI18n()
 
 const { data: favouriteCount } = FavouriteDB.useQueryItem(
   db => DBUtils.countDb(db),
-  [],
+  ['count'],
   () => -1,
 )
 const { data: subscribesCount } = SubscribeDB.useQuery(
   db => DBUtils.countDb(db),
-  [],
+  ['count'],
   () => -1,
 )
 const { data: recentCount } = RecentDB.useQuery(
   db => DBUtils.countDb(db),
-  [],
+  ['count'],
   () => -1,
 )
 

@@ -35,7 +35,7 @@ const { state: allFavouriteCardsState } = FavouriteDB.useQueryCard<FavouriteDB.C
       .where('title', 'like', `%${searchText.value}%`)
       .orderBy('createAt', 'desc')
       .execute(),
-  [searchText],
+  () => ['search', searchText.value],
   () => [],
 )
 
