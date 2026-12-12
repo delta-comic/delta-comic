@@ -1,5 +1,13 @@
 **请谨慎更新，当前版本为预发布版本，可能包含未完成的功能或兼容性问题**
 
+# [3.0.0-next.42](https://github.com/delta-comic/delta-comic/compare/3.0.0-next.41...3.0.0-next.42) (2026-12-12)
+
+### Bug Fixes
+
+* **docs:** 修复了base不生效的问题 ([41e5c9b](https://github.com/delta-comic/delta-comic/commit/41e5c9b0620265d7d109112e1ca0cea006442e20))
+
+**请谨慎更新，当前版本为预发布版本，可能包含未完成的功能或兼容性问题**
+
 # [3.0.0-next.41](https://github.com/delta-comic/delta-comic/compare/3.0.0-next.40...3.0.0-next.41) (2026-12-12)
 
 ### Bug Fixes
