@@ -1,10 +1,11 @@
-import { defineMutation, useMutation, useQueryCache } from '@pinia/colada'
+import { defineMutation } from '@pinia/colada'
 import type { Kysely, Selectable } from 'kysely'
 
 import { contentKey, SourcedValue, type UniItem, type UniItemRaw } from '../model'
 
 import type { ItemStoreTable } from './generated/item_store.table'
-import { CommonQueryKey, withTransition } from './utils'
+import { useTableMutation } from './tableQuery'
+import { CommonQueryKey } from './utils'
 
 import type { DB } from '.'
 
@@ -18,22 +19,17 @@ export enum QueryKey {
 }
 
 export const useUpsert = defineMutation(() => {
-  const queryCache = useQueryCache()
   const key = [CommonQueryKey.common, QueryKey.item]
-  const { mutateAsync, ...mutation } = useMutation({
-    mutation: async ({ item, trx }: { item: StorableItem; trx?: Kysely<DB> }) =>
-      withTransition(async trx => {
-        const k = itemKey.toString([contentKey.toString(item.contentType), item.id])
-        await trx
-          .replaceInto('itemStore')
-          .values({ item: JSON.stringify(item), key: k })
-          .execute()
-        return k
-      }, trx),
-    onSettled: () => {
-      void queryCache.invalidateQueries({ key })
-    },
+  const { mutateAsync, ...mutation } = useTableMutation(
     key,
-  })
+    async ({ item }: { item: StorableItem; trx?: Kysely<DB> }, trx) => {
+      const k = itemKey.toString([contentKey.toString(item.contentType), item.id])
+      await trx
+        .replaceInto('itemStore')
+        .values({ item: JSON.stringify(item), key: k })
+        .execute()
+      return k
+    },
+  )
   return { ...mutation, upsert: mutateAsync, key }
 })

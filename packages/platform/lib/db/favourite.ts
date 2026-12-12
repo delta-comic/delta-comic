@@ -1,10 +1,4 @@
-import {
-  defineMutation,
-  useMutation,
-  useQueryCache,
-  useQuery as useColadaQuery,
-  type EntryKey,
-} from '@pinia/colada'
+import { defineMutation, useQuery as useColadaQuery, type EntryKey } from '@pinia/colada'
 import type { Kysely, Selectable, SelectQueryBuilder } from 'kysely'
 import { toValue } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
@@ -12,7 +6,8 @@ import type { MaybeRefOrGetter } from 'vue'
 import type { FavouriteCardTable } from './generated/favourite_card.table'
 import type { FavouriteItemTable as GeneratedFavouriteItemTable } from './generated/favourite_item.table'
 import * as ItemStoreDB from './itemStore'
-import { CommonQueryKey, withTransition } from './utils'
+import { useTableMutation } from './tableQuery'
+import { CommonQueryKey } from './utils'
 
 import type { DB } from '.'
 
@@ -30,81 +25,66 @@ export enum QueryKey {
 }
 
 export const useUpsertItem = defineMutation(() => {
-  const queryCache = useQueryCache()
   const { key: iKey, upsert } = ItemStoreDB.useUpsert()
   const key = [CommonQueryKey.common, QueryKey.item, ...iKey]
-  const { mutateAsync, ...mutation } = useMutation({
-    mutation: async ({
-      item,
-      belongTos,
-      trx,
-    }: {
-      item: ItemStoreDB.StorableItem
-      belongTos: Item['belongTo'][]
-      trx?: Kysely<DB>
-    }) =>
-      withTransition(async trx => {
-        const itemKey = await upsert({ item, trx })
-        await trx
-          .replaceInto('favouriteItem')
-          .values(belongTos.map(belongTo => ({ addTime: Date.now(), itemKey, belongTo })))
-          .execute()
-      }, trx),
-    onSettled: () => {
-      void queryCache.invalidateQueries({ key })
-    },
+  const { mutateAsync, ...mutation } = useTableMutation(
     key,
-  })
+    async (
+      {
+        item,
+        belongTos,
+      }: { item: ItemStoreDB.StorableItem; belongTos: Item['belongTo'][]; trx?: Kysely<DB> },
+      trx,
+    ) => {
+      const itemKey = await upsert({ item, trx })
+      await trx
+        .replaceInto('favouriteItem')
+        .values(belongTos.map(belongTo => ({ addTime: Date.now(), itemKey, belongTo })))
+        .execute()
+    },
+  )
   return { ...mutation, upsert: mutateAsync, key }
 })
 
 export const useMoveItem = defineMutation(() => {
-  const queryCache = useQueryCache()
   const key = [QueryKey.item]
-  const { mutateAsync, ...mutation } = useMutation({
-    mutation: async ({
-      item,
-      from,
-      aims,
-      trx,
-    }: {
-      item: ItemStoreDB.StorableItem
-      from: Item['belongTo']
-      aims: Item['belongTo'][]
-      trx?: Kysely<DB>
-    }) =>
-      withTransition(async trx => {
-        await trx
-          .deleteFrom('favouriteItem')
-          .where('itemKey', '=', item.id)
-          .where('belongTo', '=', from)
-          .execute()
-        await trx
-          .replaceInto('favouriteItem')
-          .values(aims.map(to => ({ addTime: Date.now(), itemKey: item.id, belongTo: to })))
-          .execute()
-      }, trx),
-    onSettled: () => {
-      void queryCache.invalidateQueries({ key })
-    },
+  const { mutateAsync, ...mutation } = useTableMutation(
     key,
-  })
+    async (
+      {
+        item,
+        from,
+        aims,
+      }: {
+        item: ItemStoreDB.StorableItem
+        from: Item['belongTo']
+        aims: Item['belongTo'][]
+        trx?: Kysely<DB>
+      },
+      trx,
+    ) => {
+      await trx
+        .deleteFrom('favouriteItem')
+        .where('itemKey', '=', item.id)
+        .where('belongTo', '=', from)
+        .execute()
+      await trx
+        .replaceInto('favouriteItem')
+        .values(aims.map(to => ({ addTime: Date.now(), itemKey: item.id, belongTo: to })))
+        .execute()
+    },
+  )
   return { ...mutation, move: mutateAsync, key }
 })
 
 export const useCreateCard = defineMutation(() => {
-  const queryCache = useQueryCache()
   const key = [QueryKey.card, QueryKey.item]
-  const { mutateAsync, ...mutation } = useMutation({
-    mutation: async ({ card, trx }: { card: Card; trx?: Kysely<DB> }) =>
-      withTransition(async trx => {
-        await trx.replaceInto('favouriteCard').values(card).execute()
-      }, trx),
-    onSettled: () => {
-      void queryCache.invalidateQueries({ key })
-    },
+  const { mutateAsync, ...mutation } = useTableMutation(
     key,
-  })
+    async ({ card }: { card: Card; trx?: Kysely<DB> }, trx) => {
+      await trx.replaceInto('favouriteCard').values(card).execute()
+    },
+  )
   return { ...mutation, createCard: mutateAsync, key }
 })
 

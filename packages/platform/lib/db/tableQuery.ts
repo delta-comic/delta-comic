@@ -1,7 +1,7 @@
-import { useQuery, type EntryKey } from '@pinia/colada'
+import { useMutation, useQueryCache, useQuery, type EntryKey } from '@pinia/colada'
 import type { Kysely } from 'kysely'
 
-import { CommonQueryKey } from './utils'
+import { CommonQueryKey, withTransition } from './utils'
 
 import type { DB } from '.'
 
@@ -23,3 +23,17 @@ export const createTableQuery =
       initialData,
       initialDataUpdatedAt: 0,
     })
+
+export function useTableMutation<Input extends { trx?: Kysely<DB> }, Output>(
+  key: string[],
+  write: (input: Input, trx: Kysely<DB>) => Promise<Output>,
+) {
+  const queryCache = useQueryCache()
+  return useMutation({
+    key,
+    mutation: (input: Input) => withTransition(trx => write(input, trx), input.trx),
+    onSettled: () => {
+      void queryCache.invalidateQueries({ key })
+    },
+  })
+}

@@ -1,11 +1,11 @@
-import { defineMutation, useMutation, useQueryCache } from '@pinia/colada'
+import { defineMutation } from '@pinia/colada'
 import type { Kysely, Selectable } from 'kysely'
 
 import { SourcedValue, type SourcedKeyType } from '../model'
 
 import type { SubscribeTable } from './generated/subscribe.table'
-import { createTableQuery } from './tableQuery'
-import { CommonQueryKey, withTransition } from './utils'
+import { createTableQuery, useTableMutation } from './tableQuery'
+import { CommonQueryKey } from './utils'
 
 import type { DB } from '.'
 
@@ -35,37 +35,27 @@ export enum QueryKey {
 }
 
 export const useUpsert = defineMutation(() => {
-  const queryCache = useQueryCache()
   const key = [CommonQueryKey.common, QueryKey.item]
-  const { mutateAsync, ...mutation } = useMutation({
-    mutation: async ({ items, trx }: { items: Item[]; trx?: Kysely<DB> }) =>
-      withTransition(async trx => {
-        await trx
-          .replaceInto('subscribe')
-          .values(items.map(item => ({ ...item, author: JSON.stringify(item.author) })))
-          .execute()
-      }, trx),
-    onSettled: () => {
-      void queryCache.invalidateQueries({ key })
-    },
+  const { mutateAsync, ...mutation } = useTableMutation(
     key,
-  })
+    async ({ items }: { items: Item[]; trx?: Kysely<DB> }, trx) => {
+      await trx
+        .replaceInto('subscribe')
+        .values(items.map(item => ({ ...item, author: JSON.stringify(item.author) })))
+        .execute()
+    },
+  )
   return { ...mutation, upsert: mutateAsync, key }
 })
 
 export const useRemove = defineMutation(() => {
-  const queryCache = useQueryCache()
   const key = [CommonQueryKey.common, QueryKey.item]
-  const { mutateAsync, ...mutation } = useMutation({
-    mutation: async ({ keys, trx }: { keys: Item['key'][]; trx?: Kysely<DB> }) =>
-      withTransition(async trx => {
-        await trx.deleteFrom('subscribe').where('subscribe.key', 'is', keys).execute()
-      }, trx),
-    onSettled: () => {
-      void queryCache.invalidateQueries({ key })
-    },
+  const { mutateAsync, ...mutation } = useTableMutation(
     key,
-  })
+    async ({ keys }: { keys: Item['key'][]; trx?: Kysely<DB> }, trx) => {
+      await trx.deleteFrom('subscribe').where('subscribe.key', 'is', keys).execute()
+    },
+  )
   return { ...mutation, remove: mutateAsync, key }
 })
 
