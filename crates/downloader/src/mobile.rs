@@ -14,6 +14,7 @@ use jni::{
 use serde::de::DeserializeOwned;
 use tauri::{
   AppHandle, Runtime,
+  async_runtime::block_on,
   plugin::{PluginApi, PluginHandle},
 };
 
@@ -235,437 +236,352 @@ pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_initializeCre
   }
 }
 
-#[allow(non_snake_case)]
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_runTask(
+// NativeBridge status codes: 1 requests a retry, 2 stops the worker.
+fn task_command(
   mut env: EnvUnowned<'_>,
-  _receiver: JObject<'_>,
   task_id: JString<'_>,
+  command: impl FnOnce(&Engine, &str, &mut jni::Env<'_>) -> jint,
 ) -> jint {
   env
     .with_env(|env| -> jni::errors::Result<_> {
-      Ok({
-        let Some(engine) = ENGINE.get().map(|registered| &registered.engine) else {
-          return Ok(1);
-        };
-        let Ok(task_id): Result<String, _> = task_id.try_to_string(env) else {
-          return Ok(2);
-        };
-        match tauri::async_runtime::block_on(engine.run_task_now(&task_id)) {
-          Ok(()) => {
-            match tauri::async_runtime::block_on(engine.repository.pending_saf_export(&task_id)) {
-              Ok(Some(_)) => 3,
-              Ok(None) => 0,
-              Err(error) => {
-                tracing::error!("Android SAF export lookup failed: {error}");
-                1
-              }
-            }
-          }
-          Err(error) => {
-            tracing::error!("Android background download failed: {error}");
-            let task = tauri::async_runtime::block_on(engine.repository.get_task(&task_id))
-              .ok()
-              .flatten();
-            if task.is_some_and(|task| {
-              matches!(
-                task.status,
-                crate::TaskStatus::Paused
-                  | crate::TaskStatus::Cancelled
-                  | crate::TaskStatus::Failed
-                  | crate::TaskStatus::WaitingForSource
-              )
-            }) {
-              2
-            } else {
-              1
-            }
-          }
-        }
-      })
+      let Some(registered) = ENGINE.get() else {
+        return Ok(1);
+      };
+      let Ok(id) = task_id.try_to_string(env) else {
+        return Ok(2);
+      };
+      Ok(command(&registered.engine, &id, env))
     })
     .resolve::<ThrowRuntimeExAndDefault>()
+}
+
+fn command_status<T>(result: crate::Result<T>, message: &str, failure: jint) -> jint {
+  match result {
+    Ok(_) => 0,
+    Err(error) => {
+      tracing::error!("Android {message}: {error}");
+      failure
+    }
+  }
+}
+
+fn download_failure(engine: &Engine, id: &str) -> jint {
+  match block_on(engine.repository.get_task(id)) {
+    Ok(Some(task))
+      if matches!(
+        task.status,
+        crate::TaskStatus::Paused
+          | crate::TaskStatus::Cancelled
+          | crate::TaskStatus::Failed
+          | crate::TaskStatus::WaitingForSource
+      ) =>
+    {
+      2
+    }
+    _ => 1,
+  }
+}
+
+fn task_json<T>(
+  mut env: EnvUnowned<'_>,
+  task_id: JString<'_>,
+  description: &str,
+  lookup: impl FnOnce(&Engine, &str) -> crate::Result<Option<T>>,
+  encode: impl FnOnce(T) -> serde_json::Value,
+) -> jstring {
+  env
+    .with_env(|env| -> jni::errors::Result<_> {
+      let Some(registered) = ENGINE.get() else {
+        return Ok(std::ptr::null_mut());
+      };
+      let Ok(id) = task_id.try_to_string(env) else {
+        return Ok(std::ptr::null_mut());
+      };
+      let value = match lookup(&registered.engine, &id) {
+        Ok(Some(value)) => value,
+        Ok(None) => return Ok(std::ptr::null_mut()),
+        Err(error) => {
+          tracing::error!("Android {description} lookup failed: {error}");
+          return Ok(std::ptr::null_mut());
+        }
+      };
+      Ok(
+        env
+          .new_string(encode(value).to_string())
+          .map(JString::into_raw)
+          .unwrap_or(std::ptr::null_mut()),
+      )
+    })
+    .resolve::<ThrowRuntimeExAndDefault>()
+}
+
+#[allow(non_snake_case)]
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_runTask(
+  env: EnvUnowned<'_>,
+  _receiver: JObject<'_>,
+  task_id: JString<'_>,
+) -> jint {
+  task_command(env, task_id, |engine, id, _| {
+    if let Err(error) = block_on(engine.run_task_now(id)) {
+      tracing::error!("Android background download failed: {error}");
+      return download_failure(engine, id);
+    }
+    match block_on(engine.repository.pending_saf_export(id)) {
+      Ok(Some(_)) => 3,
+      Ok(None) => 0,
+      Err(error) => {
+        tracing::error!("Android SAF export lookup failed: {error}");
+        1
+      }
+    }
+  })
 }
 
 #[allow(non_snake_case)]
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_getTaskSnapshot(
-  mut env: EnvUnowned<'_>,
+  env: EnvUnowned<'_>,
   _receiver: JObject<'_>,
   task_id: JString<'_>,
 ) -> jstring {
-  env
-    .with_env(|env| -> jni::errors::Result<_> {
-      Ok({
-        let Some(engine) = ENGINE.get().map(|registered| &registered.engine) else {
-          return Ok(std::ptr::null_mut());
-        };
-        let Ok(task_id): Result<String, _> = task_id.try_to_string(env) else {
-          return Ok(std::ptr::null_mut());
-        };
-        let task = match tauri::async_runtime::block_on(engine.repository.get_task(&task_id)) {
-          Ok(Some(task)) => task,
-          Ok(None) => return Ok(std::ptr::null_mut()),
-          Err(error) => {
-            tracing::error!("Android task snapshot lookup failed: {error}");
-            return Ok(std::ptr::null_mut());
-          }
-        };
-        let json = serde_json::json!({
-          "title": task.title,
-          "totalBytes": task.total_bytes,
-          "downloadedBytes": task.downloaded_bytes,
-        })
-        .to_string();
-        env
-          .new_string(json)
-          .map(JString::into_raw)
-          .unwrap_or(std::ptr::null_mut())
+  task_json(
+    env,
+    task_id,
+    "task snapshot",
+    |engine, id| block_on(engine.repository.get_task(id)),
+    |task| {
+      serde_json::json!({
+        "title": task.title,
+        "totalBytes": task.total_bytes,
+        "downloadedBytes": task.downloaded_bytes,
       })
-    })
-    .resolve::<ThrowRuntimeExAndDefault>()
+    },
+  )
 }
 
 #[allow(non_snake_case)]
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_getSafDirectInstruction(
-  mut env: EnvUnowned<'_>,
+  env: EnvUnowned<'_>,
   _receiver: JObject<'_>,
   task_id: JString<'_>,
 ) -> jstring {
-  env
-    .with_env(|env| -> jni::errors::Result<_> {
-      Ok({
-        let Some(engine) = ENGINE.get().map(|registered| &registered.engine) else {
-          return Ok(std::ptr::null_mut());
-        };
-        let Ok(task_id): Result<String, _> = task_id.try_to_string(env) else {
-          return Ok(std::ptr::null_mut());
-        };
-        let instruction = match tauri::async_runtime::block_on(
-          engine.repository.direct_saf_instruction(&task_id),
-        ) {
-          Ok(Some(instruction)) => instruction,
-          Ok(None) => return Ok(std::ptr::null_mut()),
-          Err(error) => {
-            tracing::error!("Android direct SAF instruction lookup failed: {error}");
-            return Ok(std::ptr::null_mut());
-          }
-        };
-        let json = serde_json::json!({
-          "treeUri": instruction.tree_uri,
-          "relativePath": instruction.relative_path,
-          "expectedLength": instruction.expected_length,
-          "temporaryName": instruction.temporary_name,
-          "temporaryDocumentUri": instruction.temporary_document_uri,
-          "readyToCommit": instruction.ready_to_commit,
-        })
-        .to_string();
-        env
-          .new_string(json)
-          .map(JString::into_raw)
-          .unwrap_or(std::ptr::null_mut())
+  task_json(
+    env,
+    task_id,
+    "direct SAF instruction",
+    |engine, id| block_on(engine.repository.direct_saf_instruction(id)),
+    |instruction| {
+      serde_json::json!({
+        "treeUri": instruction.tree_uri,
+        "relativePath": instruction.relative_path,
+        "expectedLength": instruction.expected_length,
+        "temporaryName": instruction.temporary_name,
+        "temporaryDocumentUri": instruction.temporary_document_uri,
+        "readyToCommit": instruction.ready_to_commit,
       })
-    })
-    .resolve::<ThrowRuntimeExAndDefault>()
-}
-
-#[allow(non_snake_case)]
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_rememberDirectSaf(
-  mut env: EnvUnowned<'_>,
-  _receiver: JObject<'_>,
-  task_id: JString<'_>,
-  document_uri: JString<'_>,
-) -> jint {
-  env
-    .with_env(|env| -> jni::errors::Result<_> {
-      Ok({
-        let Some(engine) = ENGINE.get().map(|registered| &registered.engine) else {
-          return Ok(1);
-        };
-        let Ok(task_id): Result<String, _> = task_id.try_to_string(env) else {
-          return Ok(2);
-        };
-        let Ok(document_uri): Result<String, _> = document_uri.try_to_string(env) else {
-          return Ok(2);
-        };
-        match tauri::async_runtime::block_on(
-          engine
-            .repository
-            .begin_direct_saf_transfer(&task_id, &document_uri),
-        ) {
-          Ok(()) => 0,
-          Err(error) => {
-            tracing::error!("Android direct SAF state could not be persisted: {error}");
-            1
-          }
-        }
-      })
-    })
-    .resolve::<ThrowRuntimeExAndDefault>()
-}
-
-#[allow(non_snake_case)]
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_runTaskDirectSaf(
-  mut env: EnvUnowned<'_>,
-  _receiver: JObject<'_>,
-  task_id: JString<'_>,
-  file_descriptor: jint,
-  document_uri: JString<'_>,
-) -> jint {
-  env
-    .with_env(|env| -> jni::errors::Result<_> {
-      Ok({
-        if file_descriptor < 0 {
-          return Ok(2);
-        }
-        // SAFETY: ParcelFileDescriptor.detachFd transfers ownership to this native call.
-        // Construct the File before parsing any Java strings so every early return
-        // closes the descriptor exactly once.
-        let file = unsafe { File::from_raw_fd(file_descriptor) };
-        let Some(engine) = ENGINE.get().map(|registered| &registered.engine) else {
-          return Ok(1);
-        };
-        let Ok(task_id): Result<String, _> = task_id.try_to_string(env) else {
-          return Ok(2);
-        };
-        let Ok(document_uri): Result<String, _> = document_uri.try_to_string(env) else {
-          return Ok(2);
-        };
-        let target = DirectSafTarget {
-          file: Arc::new(file),
-          document_uri,
-        };
-        match tauri::async_runtime::block_on(engine.run_task_now_with_direct_saf(&task_id, target))
-        {
-          Ok(()) => 4,
-          Err(error) => {
-            tracing::error!("Android direct SAF download failed: {error}");
-            let task = tauri::async_runtime::block_on(engine.repository.get_task(&task_id))
-              .ok()
-              .flatten();
-            if task.is_some_and(|task| {
-              matches!(
-                task.status,
-                crate::TaskStatus::Paused
-                  | crate::TaskStatus::Cancelled
-                  | crate::TaskStatus::Failed
-                  | crate::TaskStatus::WaitingForSource
-              )
-            }) {
-              2
-            } else {
-              1
-            }
-          }
-        }
-      })
-    })
-    .resolve::<ThrowRuntimeExAndDefault>()
-}
-
-#[allow(non_snake_case)]
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_abandonDirectSaf(
-  mut env: EnvUnowned<'_>,
-  _receiver: JObject<'_>,
-  task_id: JString<'_>,
-) -> jint {
-  env
-    .with_env(|env| -> jni::errors::Result<_> {
-      Ok({
-        let Some(engine) = ENGINE.get().map(|registered| &registered.engine) else {
-          return Ok(1);
-        };
-        let Ok(task_id): Result<String, _> = task_id.try_to_string(env) else {
-          return Ok(2);
-        };
-        match tauri::async_runtime::block_on(engine.abandon_direct_saf_transfer(&task_id)) {
-          Ok(()) => 0,
-          Err(error) => {
-            tracing::error!("Android direct SAF fallback failed: {error}");
-            1
-          }
-        }
-      })
-    })
-    .resolve::<ThrowRuntimeExAndDefault>()
-}
-
-#[allow(non_snake_case)]
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_resumeSafCommit(
-  mut env: EnvUnowned<'_>,
-  _receiver: JObject<'_>,
-  task_id: JString<'_>,
-) -> jint {
-  env
-    .with_env(|env| -> jni::errors::Result<_> {
-      Ok({
-        let Some(engine) = ENGINE.get().map(|registered| &registered.engine) else {
-          return Ok(1);
-        };
-        let Ok(task_id): Result<String, _> = task_id.try_to_string(env) else {
-          return Ok(2);
-        };
-        match tauri::async_runtime::block_on(engine.resume_saf_commit(&task_id)) {
-          Ok(()) => 0,
-          Err(error) => {
-            tracing::error!("Android SAF commit resume failed: {error}");
-            1
-          }
-        }
-      })
-    })
-    .resolve::<ThrowRuntimeExAndDefault>()
+    },
+  )
 }
 
 #[allow(non_snake_case)]
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_getSafExportInstruction(
-  mut env: EnvUnowned<'_>,
+  env: EnvUnowned<'_>,
   _receiver: JObject<'_>,
   task_id: JString<'_>,
 ) -> jstring {
-  env
-    .with_env(|env| -> jni::errors::Result<_> {
-      Ok({
-        let Some(engine) = ENGINE.get().map(|registered| &registered.engine) else {
-          return Ok(std::ptr::null_mut());
-        };
-        let Ok(task_id): Result<String, _> = task_id.try_to_string(env) else {
-          return Ok(std::ptr::null_mut());
-        };
-        let instruction =
-          match tauri::async_runtime::block_on(engine.repository.pending_saf_export(&task_id)) {
-            Ok(Some(instruction)) => instruction,
-            Ok(None) => return Ok(std::ptr::null_mut()),
-            Err(error) => {
-              tracing::error!("Android SAF export instruction lookup failed: {error}");
-              return Ok(std::ptr::null_mut());
-            }
-          };
-        let json = serde_json::json!({
-          "treeUri": instruction.tree_uri,
-          "relativePath": instruction.relative_path,
-          "stagingPath": instruction.staging_path,
-        })
-        .to_string();
-        env
-          .new_string(json)
-          .map(JString::into_raw)
-          .unwrap_or(std::ptr::null_mut())
+  task_json(
+    env,
+    task_id,
+    "SAF export instruction",
+    |engine, id| block_on(engine.repository.pending_saf_export(id)),
+    |instruction| {
+      serde_json::json!({
+        "treeUri": instruction.tree_uri,
+        "relativePath": instruction.relative_path,
+        "stagingPath": instruction.staging_path,
       })
-    })
-    .resolve::<ThrowRuntimeExAndDefault>()
+    },
+  )
+}
+
+#[allow(non_snake_case)]
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_runTaskDirectSaf(
+  env: EnvUnowned<'_>,
+  _receiver: JObject<'_>,
+  task_id: JString<'_>,
+  file_descriptor: jint,
+  document_uri: JString<'_>,
+) -> jint {
+  if file_descriptor < 0 {
+    return 2;
+  }
+  // SAFETY: ParcelFileDescriptor.detachFd transfers ownership to this native call.
+  // Take ownership before task lookup so all early returns close the descriptor.
+  let file = unsafe { File::from_raw_fd(file_descriptor) };
+  task_command(env, task_id, |engine, id, env| {
+    let Ok(document_uri) = document_uri.try_to_string(env) else {
+      return 2;
+    };
+    let target = DirectSafTarget {
+      file: Arc::new(file),
+      document_uri,
+    };
+    match block_on(engine.run_task_now_with_direct_saf(id, target)) {
+      Ok(()) => 4,
+      Err(error) => {
+        tracing::error!("Android direct SAF download failed: {error}");
+        download_failure(engine, id)
+      }
+    }
+  })
+}
+
+#[allow(non_snake_case)]
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_rememberDirectSaf(
+  env: EnvUnowned<'_>,
+  _receiver: JObject<'_>,
+  task_id: JString<'_>,
+  document_uri: JString<'_>,
+) -> jint {
+  task_command(env, task_id, |engine, id, env| {
+    let Ok(document_uri) = document_uri.try_to_string(env) else {
+      return 2;
+    };
+    command_status(
+      block_on(
+        engine
+          .repository
+          .begin_direct_saf_transfer(id, &document_uri),
+      ),
+      "direct SAF state could not be persisted",
+      1,
+    )
+  })
+}
+
+#[allow(non_snake_case)]
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_abandonDirectSaf(
+  env: EnvUnowned<'_>,
+  _receiver: JObject<'_>,
+  task_id: JString<'_>,
+) -> jint {
+  task_command(env, task_id, |engine, id, _| {
+    command_status(
+      block_on(engine.abandon_direct_saf_transfer(id)),
+      "direct SAF fallback failed",
+      1,
+    )
+  })
+}
+
+#[allow(non_snake_case)]
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_resumeSafCommit(
+  env: EnvUnowned<'_>,
+  _receiver: JObject<'_>,
+  task_id: JString<'_>,
+) -> jint {
+  task_command(env, task_id, |engine, id, _| {
+    command_status(
+      block_on(engine.resume_saf_commit(id)),
+      "SAF commit resume failed",
+      1,
+    )
+  })
 }
 
 #[allow(non_snake_case)]
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_completeSafExport(
-  mut env: EnvUnowned<'_>,
+  env: EnvUnowned<'_>,
   _receiver: JObject<'_>,
   task_id: JString<'_>,
   document_uri: JString<'_>,
 ) -> jint {
-  env
-    .with_env(|env| -> jni::errors::Result<_> {
-      Ok({
-        let Some(engine) = ENGINE.get().map(|registered| &registered.engine) else {
-          return Ok(1);
-        };
-        let Ok(task_id): Result<String, _> = task_id.try_to_string(env) else {
-          return Ok(2);
-        };
-        let Ok(document_uri): Result<String, _> = document_uri.try_to_string(env) else {
-          return Ok(2);
-        };
-        match tauri::async_runtime::block_on(engine.complete_saf_export(&task_id, &document_uri)) {
-          Ok(()) => 0,
-          Err(error) => {
-            tracing::error!("Android SAF export completion failed: {error}");
-            2
-          }
-        }
-      })
-    })
-    .resolve::<ThrowRuntimeExAndDefault>()
+  task_command(env, task_id, |engine, id, env| {
+    let Ok(document_uri) = document_uri.try_to_string(env) else {
+      return 2;
+    };
+    command_status(
+      block_on(engine.complete_saf_export(id, &document_uri)),
+      "SAF export completion failed",
+      2,
+    )
+  })
 }
 
 #[allow(non_snake_case)]
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_failSafExport(
-  mut env: EnvUnowned<'_>,
+  env: EnvUnowned<'_>,
   _receiver: JObject<'_>,
   task_id: JString<'_>,
   message: JString<'_>,
 ) {
-  env
-    .with_env(|env| -> jni::errors::Result<_> {
-      let Some(engine) = ENGINE.get().map(|registered| &registered.engine) else {
-        return Ok(());
-      };
-      let Ok(task_id): Result<String, _> = task_id.try_to_string(env) else {
-        return Ok(());
-      };
-      let Ok(message): Result<String, _> = message.try_to_string(env) else {
-        return Ok(());
-      };
-      if let Err(error) = tauri::async_runtime::block_on(engine.fail_saf_export(&task_id, &message))
-      {
-        tracing::error!("Android SAF export failure could not be persisted: {error}");
-      }
-      Ok(())
-    })
-    .resolve::<ThrowRuntimeExAndDefault>()
+  task_command(env, task_id, |engine, id, env| {
+    let Ok(message) = message.try_to_string(env) else {
+      return 2;
+    };
+    command_status(
+      block_on(engine.fail_saf_export(id, &message)),
+      "SAF export failure could not be persisted",
+      1,
+    )
+  });
 }
 
 #[allow(non_snake_case)]
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_pauseTask(
-  mut env: EnvUnowned<'_>,
+  env: EnvUnowned<'_>,
   _receiver: JObject<'_>,
   task_id: JString<'_>,
 ) {
-  env
-    .with_env(|env| -> jni::errors::Result<_> {
-      let Some(engine) = ENGINE.get().map(|registered| &registered.engine) else {
-        return Ok(());
-      };
-      let Ok(task_id): Result<String, _> = task_id.try_to_string(env) else {
-        return Ok(());
-      };
-      if let Err(error) = tauri::async_runtime::block_on(engine.pause(&task_id)) {
-        tracing::error!("Android downloader pause action failed: {error}");
-      }
-      Ok(())
-    })
-    .resolve::<ThrowRuntimeExAndDefault>()
+  task_command(env, task_id, |engine, id, _| {
+    command_status(
+      block_on(engine.pause(id)),
+      "downloader pause action failed",
+      1,
+    )
+  });
 }
 
 #[allow(non_snake_case)]
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_cancelTask(
-  mut env: EnvUnowned<'_>,
+  env: EnvUnowned<'_>,
   _receiver: JObject<'_>,
   task_id: JString<'_>,
 ) {
-  env
-    .with_env(|env| -> jni::errors::Result<_> {
-      let Some(engine) = ENGINE.get().map(|registered| &registered.engine) else {
-        return Ok(());
-      };
-      let Ok(task_id): Result<String, _> = task_id.try_to_string(env) else {
-        return Ok(());
-      };
-      if let Err(error) = tauri::async_runtime::block_on(engine.cancel(&task_id)) {
-        tracing::error!("Android downloader cancel action failed: {error}");
-      }
-      Ok(())
-    })
-    .resolve::<ThrowRuntimeExAndDefault>()
+  task_command(env, task_id, |engine, id, _| {
+    command_status(
+      block_on(engine.cancel(id)),
+      "downloader cancel action failed",
+      1,
+    )
+  });
+}
+
+#[allow(non_snake_case)]
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_systemStopTask(
+  env: EnvUnowned<'_>,
+  _receiver: JObject<'_>,
+  task_id: JString<'_>,
+) {
+  task_command(env, task_id, |engine, id, _| {
+    command_status(
+      block_on(engine.system_stop_task(id)),
+      "downloader system stop failed",
+      1,
+    )
+  });
 }
 
 #[allow(non_snake_case)]
@@ -676,33 +592,10 @@ pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_checkpointTas
   _task_id: JString<'_>,
 ) {
   if let Some(engine) = ENGINE.get().map(|registered| &registered.engine)
-    && let Err(error) = tauri::async_runtime::block_on(engine.handle().checkpoint())
+    && let Err(error) = block_on(engine.handle().checkpoint())
   {
     tracing::error!("Android downloader checkpoint failed: {error}");
   }
-}
-
-#[allow(non_snake_case)]
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_systemStopTask(
-  mut env: EnvUnowned<'_>,
-  _receiver: JObject<'_>,
-  task_id: JString<'_>,
-) {
-  env
-    .with_env(|env| -> jni::errors::Result<_> {
-      let Some(engine) = ENGINE.get().map(|registered| &registered.engine) else {
-        return Ok(());
-      };
-      let Ok(task_id): Result<String, _> = task_id.try_to_string(env) else {
-        return Ok(());
-      };
-      if let Err(error) = tauri::async_runtime::block_on(engine.system_stop_task(&task_id)) {
-        tracing::error!("Android downloader system stop failed: {error}");
-      }
-      Ok(())
-    })
-    .resolve::<ThrowRuntimeExAndDefault>()
 }
 
 #[allow(non_snake_case)]
@@ -734,7 +627,7 @@ pub extern "system" fn Java_org_deltacomic_downloader_NativeBridge_bootstrap(
           tracing::error!("Android credential store initialization failed: {error}");
           return Ok(1);
         }
-        match tauri::async_runtime::block_on(open_or_reuse_engine(config, None)) {
+        match block_on(open_or_reuse_engine(config, None)) {
           Ok(_) => 0,
           Err(error) => {
             tracing::error!("Android downloader bootstrap failed: {error}");
