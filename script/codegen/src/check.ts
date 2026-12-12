@@ -3,68 +3,36 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { generateArtifacts } from './artifacts'
-import * as clientTable from './client.table'
+import { loadTables, schemaExportName } from './run'
 import {
   camelCase,
   generateCamelCaseRuntimeTableSchema,
   generateRuntimeTableSchema,
-  type TableSchema,
-  validateTableSchema,
 } from './schema'
 
 export const codegenDefinitions = [
   ['script/codegen/src/client.table.ts', 'packages/platform/lib/db/generated'],
 ] as const
 
-const isTableSchema = (value: unknown): value is TableSchema =>
-  typeof value === 'object' &&
-  value !== null &&
-  'name' in value &&
-  'columns' in value &&
-  'meta' in value
-
 export async function checkCodegen(root: string): Promise<void> {
   for (const [definitionPath, outputDir] of codegenDefinitions) {
-    const module = definitionPath.includes('client.table')
-      ? clientTable
-      : await import(pathToFileURL(resolve(root, definitionPath)).href)
-    const tables = Object.values(module).flatMap(value =>
-      Array.isArray(value) ? value.filter(isTableSchema) : isTableSchema(value) ? [value] : [],
-    )
-    const seen = new Set<string>()
-    for (const table of tables) {
-      validateTableSchema(table)
-      if (seen.has(table.name))
-        throw new Error(`duplicate table name "${table.name}" in ${definitionPath}`)
-      seen.add(table.name)
-    }
-    const schemaExportName = 'clientRowSchemas'
+    const tables = await loadTables(root, definitionPath)
     const expectedArtifacts = generateArtifacts(tables, schemaExportName)
     for (const [file, expectedContent] of expectedArtifacts) {
       const actualPath = resolve(root, outputDir, file)
       if (file === 'schemas.ts') {
-        const generatedModule = await import(pathToFileURL(actualPath).href)
-        const actualSchemaMap = generatedModule[schemaExportName] as
-          | Record<string, unknown>
-          | undefined
-        if (!actualSchemaMap) throw new Error(`generated file is stale: ${outputDir}/${file}`)
+        const schemas = await import(pathToFileURL(actualPath).href)
         for (const table of tables) {
-          const expectedSchema = generateRuntimeTableSchema(table)
-          if (JSON.stringify(actualSchemaMap[table.name]) !== JSON.stringify(expectedSchema))
-            throw new Error(`generated file is stale: ${outputDir}/${file} (${table.name})`)
-          if (table.kyselyCamelCase !== true) continue
-          const camelMapName = `${schemaExportName.replace(/RowSchemas$/, '')}CamelRowSchemas`
-          const actualCamelMap = generatedModule[camelMapName] as
-            | Record<string, unknown>
-            | undefined
-          if (!actualCamelMap) throw new Error(`generated file is stale: ${outputDir}/${file}`)
-          const expectedCamelSchema = generateCamelCaseRuntimeTableSchema(table)
-          if (
-            JSON.stringify(actualCamelMap[camelCase(table.name)]) !==
-            JSON.stringify(expectedCamelSchema)
-          )
-            throw new Error(
-              `generated file is stale: ${outputDir}/${file} (${table.name} camelCase)`,
+          const check = (map: string, key: string, expected: unknown) => {
+            if (JSON.stringify(schemas[map]?.[key]) !== JSON.stringify(expected))
+              throw new Error(`generated file is stale: ${outputDir}/${file} (${map}.${key})`)
+          }
+          check(schemaExportName, table.name, generateRuntimeTableSchema(table))
+          if (table.kyselyCamelCase)
+            check(
+              'clientCamelRowSchemas',
+              camelCase(table.name),
+              generateCamelCaseRuntimeTableSchema(table),
             )
         }
       } else {
