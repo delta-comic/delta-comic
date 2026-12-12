@@ -40,8 +40,8 @@
     "typescript": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:",
-    "vue-tsc": "catalog:",
-    "vize": "catalog:"
+    "vize": "catalog:",
+    "vue-tsc": "catalog:"
   },
   "badges": [
     {

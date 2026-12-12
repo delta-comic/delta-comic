@@ -88,15 +88,16 @@ const syncFromCloud = () =>
                     .select('createAt')
                     .where('createAt', '=', cardId)
                     .executeTakeFirst()
-                  if (!existing) await createCard({
-                    card: {
-                      title: t('favourite.sync.folderName', { plugin }),
-                      description: '',
-                      createAt: cardId,
-                      private: true,
-                    },
-                    trx,
-                  })
+                  if (!existing)
+                    await createCard({
+                      card: {
+                        title: t('favourite.sync.folderName', { plugin }),
+                        description: '',
+                        createAt: cardId,
+                        private: true,
+                      },
+                      trx,
+                    })
                   for (const item of downloadItems) {
                     await upsertFavouriteItem({ item, belongTos: [cardId], trx })
                   }

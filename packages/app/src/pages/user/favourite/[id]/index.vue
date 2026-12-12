@@ -64,8 +64,9 @@ async function editSelection(action: 'move' | 'copy' | 'delete', selected: Favou
     t(`common.progress.${progress[action]}`),
   )
   const result = await loading.bind(
-    edit(action === 'delete' ? { action, from, itemKeys } : { action, from, itemKeys, aims })
-      .then(() => true),
+    edit(action === 'delete' ? { action, from, itemKeys } : { action, from, itemKeys, aims }).then(
+      () => true,
+    ),
     false,
   )
   if (result) cancel()
@@ -83,14 +84,8 @@ const $dialog = useDialog()
       <Action
         ref="actionController"
         :action="[
-          {
-            text: t('common.actions.move'),
-            onTrigger: sel => editSelection('move', sel),
-          },
-          {
-            text: t('common.actions.copy'),
-            onTrigger: sel => editSelection('copy', sel),
-          },
+          { text: t('common.actions.move'), onTrigger: sel => editSelection('move', sel) },
+          { text: t('common.actions.copy'), onTrigger: sel => editSelection('copy', sel) },
           {
             text: t('common.actions.delete'),
             color: 'var(--dc-error)',
