@@ -24,9 +24,11 @@ export const useUpsert = defineMutation(() => {
     key,
     async ({ item }: { item: StorableItem; trx?: Kysely<DB> }, trx) => {
       const k = itemKey.toString([contentKey.toString(item.contentType), item.id])
+      const snapshot = JSON.stringify(item)
       await trx
-        .replaceInto('itemStore')
-        .values({ item: JSON.stringify(item), key: k })
+        .insertInto('itemStore')
+        .values({ item: snapshot, key: k })
+        .onConflict(conflict => conflict.column('key').doUpdateSet({ item: snapshot }))
         .execute()
       return k
     },

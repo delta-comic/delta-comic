@@ -77,12 +77,34 @@ export const useMoveItem = defineMutation(() => {
   return { ...mutation, move: mutateAsync, key }
 })
 
+// Negative IDs keep sync folders separate from the default (0) and user timestamps.
+export async function syncCardId(trx: Kysely<DB>, plugin: string) {
+  const namespace = 'delta-comic:favourite-sync'
+  const mappings = await trx
+    .selectFrom('nativeStore')
+    .select(['key', 'value'])
+    .where('namespace', '=', namespace)
+    .execute()
+  const mapping = mappings.find(row => row.key === plugin)
+  if (mapping) {
+    const id = Number(mapping.value)
+    if (!Number.isSafeInteger(id) || id >= 0) throw new Error('Invalid sync folder id')
+    return id
+  }
+  const next = mappings.reduce((min, row) => Math.min(min, Number(row.value) || 0), 0) - 1
+  await trx
+    .insertInto('nativeStore')
+    .values({ namespace, key: plugin, value: String(next) })
+    .execute()
+  return next
+}
+
 export const useCreateCard = defineMutation(() => {
   const key = [QueryKey.card, QueryKey.item]
   const { mutateAsync, ...mutation } = useTableMutation(
     key,
     async ({ card }: { card: Card; trx?: Kysely<DB> }, trx) => {
-      await trx.replaceInto('favouriteCard').values(card).execute()
+      await trx.insertInto('favouriteCard').values(card).execute()
     },
   )
   return { ...mutation, createCard: mutateAsync, key }

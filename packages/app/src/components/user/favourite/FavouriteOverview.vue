@@ -54,7 +54,7 @@ const syncFromCloud = () =>
       const controller = new AbortController()
       try {
         await Promise.all(
-          Array.from(pluginStore.user.entries()).map(async ([plugin, user], index) => {
+          Array.from(pluginStore.user.entries()).map(async ([plugin, user]) => {
             if (!user?.favourites) return
 
             const { download, upload } = user.favourites
@@ -72,20 +72,6 @@ const syncFromCloud = () =>
                 DBUtils.withTransition(async trx => {
                   c.retryable = true
                   c.description = t('favourite.sync.writing')
-                  await createCard({
-                    card: {
-                      title: t('favourite.sync.folderName', { plugin }),
-                      description: '',
-                      createAt: index,
-                      private: true,
-                    },
-                    trx,
-                  })
-                  for (const item of downloadItems) {
-                    await upsertFavouriteItem({ item, belongTos: [index], trx })
-                  }
-
-                  c.description = t('favourite.sync.comparing')
                   const allItems = await trx
                     .selectFrom('favouriteItem')
                     .innerJoin('itemStore', 'favouriteItem.itemKey', 'itemStore.key')
@@ -96,6 +82,25 @@ const syncFromCloud = () =>
                     .filter(item => item.item.$$plugin === plugin)
                     .map(item => item.item)
                   const remoteIds = new Set(downloadItems.map(item => item.id))
+                  const cardId = await FavouriteDB.syncCardId(trx, plugin)
+                  const existing = await trx
+                    .selectFrom('favouriteCard')
+                    .select('createAt')
+                    .where('createAt', '=', cardId)
+                    .executeTakeFirst()
+                  if (!existing) await createCard({
+                    card: {
+                      title: t('favourite.sync.folderName', { plugin }),
+                      description: '',
+                      createAt: cardId,
+                      private: true,
+                    },
+                    trx,
+                  })
+                  for (const item of downloadItems) {
+                    await upsertFavouriteItem({ item, belongTos: [cardId], trx })
+                  }
+                  c.description = t('favourite.sync.comparing')
                   return uniqBy(
                     pluginItems.filter(item => !remoteIds.has(item.id)),
                     item => item.id,
