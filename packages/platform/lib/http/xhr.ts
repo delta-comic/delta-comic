@@ -40,14 +40,6 @@ function createProgressEvent(type: string, init: ProgressEventInit = {}): Progre
   return event
 }
 
-function callEventHandler<TEvent extends Event>(
-  handler: ((this: XMLHttpRequestEventTarget, ev: TEvent) => unknown) | null,
-  target: XMLHttpRequestEventTarget,
-  event: TEvent,
-) {
-  handler?.call(target, event)
-}
-
 function combineUint8Arrays(chunks: Uint8Array[], totalSize: number): Uint8Array {
   const combined = new Uint8Array(totalSize)
   let offset = 0
@@ -118,9 +110,9 @@ function parseContentLength(headers: Headers): number | null {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null
 }
 
-class CORSXMLHttpRequestUpload extends EventTarget implements XMLHttpRequestUpload {
-  public readonly impl: XMLHttpRequestUpload = this
+type ProgressEventName = keyof XMLHttpRequestEventTargetEventMap
 
+class ProgressTarget extends EventTarget implements XMLHttpRequestEventTarget {
   public onabort: XHRProgressHandler = null
   public onerror: XHRProgressHandler = null
   public onload: XHRProgressHandler = null
@@ -129,32 +121,19 @@ class CORSXMLHttpRequestUpload extends EventTarget implements XMLHttpRequestUplo
   public onprogress: XHRProgressHandler = null
   public ontimeout: XHRProgressHandler = null
 
-  public emit(type: string, init: ProgressEventInit = {}) {
+  protected dispatchProgress(type: ProgressEventName, init: ProgressEventInit) {
     const event = createProgressEvent(type, init)
     const dispatched = super.dispatchEvent(event)
-    callEventHandler(this.getEventHandler(type), this.impl, event)
+    this[`on${type}`]?.call(this, event)
     return dispatched
   }
+}
 
-  private getEventHandler(type: string): XHRProgressHandler {
-    switch (type) {
-      case 'abort':
-        return this.onabort
-      case 'error':
-        return this.onerror
-      case 'load':
-        return this.onload
-      case 'loadend':
-        return this.onloadend
-      case 'loadstart':
-        return this.onloadstart
-      case 'progress':
-        return this.onprogress
-      case 'timeout':
-        return this.ontimeout
-      default:
-        return null
-    }
+class CORSXMLHttpRequestUpload extends ProgressTarget implements XMLHttpRequestUpload {
+  public readonly impl: XMLHttpRequestUpload = this
+
+  public emit(type: ProgressEventName, init: ProgressEventInit = {}) {
+    return this.dispatchProgress(type, init)
   }
 }
 
@@ -162,7 +141,7 @@ export function createCORSXMLHttpRequestConstructor(
   corsFetch: CORSFetchFunction,
   force = false,
 ): typeof XMLHttpRequest {
-  class CORSXMLHttpRequest extends EventTarget implements XMLHttpRequest {
+  class CORSXMLHttpRequest extends ProgressTarget implements XMLHttpRequest {
     public static readonly UNSENT = XHR_UNSENT
     public static readonly OPENED = XHR_OPENED
     public static readonly HEADERS_RECEIVED = XHR_HEADERS_RECEIVED
@@ -175,14 +154,7 @@ export function createCORSXMLHttpRequestConstructor(
     public readonly LOADING = XHR_LOADING
     public readonly DONE = XHR_DONE
 
-    public onabort: XHRProgressHandler = null
-    public onerror: XHRProgressHandler = null
-    public onload: XHRProgressHandler = null
-    public onloadend: XHRProgressHandler = null
-    public onloadstart: XHRProgressHandler = null
-    public onprogress: XHRProgressHandler = null
     public onreadystatechange: XHRReadyStateHandler = null
-    public ontimeout: XHRProgressHandler = null
     public readonly impl: XMLHttpRequest = this
     public readonly upload: XMLHttpRequestUpload
 
@@ -473,11 +445,12 @@ export function createCORSXMLHttpRequestConstructor(
       }
     }
 
-    private emitProgress(type: string, loaded = this._loaded) {
-      const event = createProgressEvent(type, this.getProgressInit(loaded))
-      const dispatched = super.dispatchEvent(event)
-      callEventHandler(this.getProgressEventHandler(type), this.impl, event)
-      return dispatched
+    private emitProgress(type: ProgressEventName) {
+      return this.dispatchProgress(type, {
+        lengthComputable: this._total !== null,
+        loaded: this._loaded,
+        total: this._total ?? 0,
+      })
     }
 
     private emitReadyStateChange() {
@@ -518,34 +491,9 @@ export function createCORSXMLHttpRequestConstructor(
     }
 
     private getCharset() {
-      const mimeType = this._overrideMimeType ?? this._responseHeaders.get('content-type') ?? ''
+      const mimeType = this.getResponseMimeType()
       const match = /charset\s*=\s*([^;]+)/i.exec(mimeType)
       return match?.[1]?.trim() || 'utf-8'
-    }
-
-    private getProgressEventHandler(type: string): XHRProgressHandler {
-      switch (type) {
-        case 'abort':
-          return this.onabort
-        case 'error':
-          return this.onerror
-        case 'load':
-          return this.onload
-        case 'loadend':
-          return this.onloadend
-        case 'loadstart':
-          return this.onloadstart
-        case 'progress':
-          return this.onprogress
-        case 'timeout':
-          return this.ontimeout
-        default:
-          return null
-      }
-    }
-
-    private getProgressInit(loaded: number): ProgressEventInit {
-      return { lengthComputable: this._total !== null, loaded, total: this._total ?? 0 }
     }
 
     private getRequestBody(body?: XHRBody): BodyInit | null {
