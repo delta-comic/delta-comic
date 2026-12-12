@@ -3,10 +3,7 @@
   "compilerOptions": {
     "lib": ["ESNext", "DOM"],
     "paths": { "@/*": ["./src/*"] },
-    "types": [
-      "vite-plus/client",
-      "@vizejs/vite-plugin"
-    ]
+    "types": ["vite-plus/client", "@vizejs/vite-plugin"]
   },
   "include": ["lib"]
 }
