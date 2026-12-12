@@ -16,13 +16,21 @@ import { dts } from 'rolldown-plugin-dts'
 import type { Plugin } from 'vite-plus'
 import { Rolldown } from 'vite-plus/pack'
 
+/**
+ * 插件构建配置。`id` 是稳定的安装标识（1 至 64 个小写字母、数字、点、下划线或连字符，首字符为字母或数字），`name` 是显示名称。
+ * 可选的 `author`、`description` 和 `icon` 用于展示；图标可用 HTTP(S) 地址或项目内相对路径。包名与版本来自 `package.json`。
+ */
 export interface ModulePluginOptions extends Pick<
   ModuleManifest,
   'id' | 'name' | 'description' | 'icon' | 'author'
 > {
+  /** 相对项目根目录的激活入口。默认导出 Cordis 插件数组；只提供公共模块时可省略。 */
   entry?: string
+  /** 从公共子路径到项目内源文件的映射，如 `{ './text': 'src/text.ts' }`。使用 `.` 导出包根入口。 */
   exports?: Record<string, string>
+  /** 运行时由其他插件提供的 npm 包名。每项都需在 `package.json` 的 `peerDependencies` 中指定版本范围。 */
   pluginPeers?: string[]
+  /** 宿主的 semver 版本范围，默认 `*`。检查宿主兼容性时包含预发布版本。 */
   supportCoreVersion?: string
 }
 
@@ -34,6 +42,10 @@ async function localFile(root: string, path: string) {
   return absolute
 }
 
+/**
+ * 仅在构建时运行：生成注册脚本、格式 2 清单和 `plugin.zip`。需要开发服务器时使用 `deltaComic`。
+ * @param param 插件标识、展示信息及可选的入口、公开模块和依赖配置。
+ */
 export function modulePlugin({
   entry,
   exports: paths = {},

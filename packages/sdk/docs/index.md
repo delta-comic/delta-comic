@@ -47,12 +47,12 @@
 [完整 API 索引](./api/index.md)从 SDK 类型声明生成。查看参数时用索引；需要知道某个方法何时调用、由谁调用时，跟着教程走一遍。
 
 ::: tip 在仓库里预览文档
-在仓库根目录使用 `.node-version` 和 `package.json` 指定的 Node.js、pnpm 版本，安装依赖后运行：
+使用仓库的 `.node-version` 和 `package.json` 指定的 Node.js、pnpm 版本。确认终端能直接运行 Vite+ CLI（`vp --version`），然后在仓库根目录执行：
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm exec vp run client#docs:dev
+vp run client#docs:dev
 ```
 
-静态构建使用 `pnpm exec vp run client#docs:build`，结果在 `packages/sdk/.vitepress/dist/`。部署到子路径时，在运行构建前设置 `VITEPRESS_BASE`，例如 `/delta-comic/`。手写页面位于 `packages/sdk/docs/`，不要直接修改生成的 `docs/api/`。
+静态构建使用 `vp run client#docs:build`，结果在 `packages/sdk/.vitepress/dist/`。部署到子路径时，在运行构建前设置 `VITEPRESS_BASE`，例如 `/delta-comic/`。手写页面位于 `packages/sdk/docs/`，不要直接修改生成的 `docs/api/`。
 :::

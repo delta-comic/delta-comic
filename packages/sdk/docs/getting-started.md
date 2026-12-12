@@ -4,7 +4,7 @@
 
 ## 1. 准备项目
 
-新建空目录 `reader`，进入目录并创建 `src`。下面四个文件均相对于该目录：
+先安装 Vite+ CLI，运行 `vp --version` 确认命令可用。新建空目录 `reader`，进入目录并创建 `src`。下面四个文件均相对于该目录：
 
 ```text
 reader/
@@ -42,7 +42,7 @@ pnpm add -D @delta-comic/client@3.0.0-next.40 vue@3.6.0-rc.19 vite-plus@1.10.0 t
 ```
 
 ::: tip 开发中的 SDK 还没有发包？
-在 Delta Comic 仓库根目录先按[文档首页](./index.md)安装依赖，再运行 `pnpm exec vp run client#code:build`。回到插件目录，把上面安装命令中的 `@delta-comic/client@3.0.0-next.40` 换成 `@delta-comic/client@link:../delta-comic/packages/sdk`，按实际目录调整相对路径。这样可以直接使用本地构建的声明和 Vite 插件。
+在 Delta Comic 仓库根目录先按[文档首页](./index.md)安装依赖，再运行 `vp run client#code:build`。回到插件目录，把上面安装命令中的 `@delta-comic/client@3.0.0-next.40` 换成 `@delta-comic/client@link:../delta-comic/packages/sdk`，按实际目录调整相对路径。这样可以直接使用本地构建的声明和 Vite 插件。
 :::
 
 ## 2. 配置构建器
@@ -215,7 +215,7 @@ export default [reader]
 在插件目录启动开发服务：
 
 ```sh
-pnpm exec vp dev --port 6173 --strictPort
+vp dev --port 6173 --strictPort
 ```
 
 1. 打开 `http://localhost:6173/manifest.json`。首次构建完成后应看到 `"formatVersion": 2`、`"id": "reader"` 和 `"package": "@acme/reader"`。
@@ -228,7 +228,7 @@ pnpm exec vp dev --port 6173 --strictPort
 ## 6. 交付一个独立的 ZIP
 
 ```sh
-pnpm exec vp build
+vp build
 ```
 
 保留 `dist/plugin.zip` 和同一次构建的 `dist/manifest.json`。停止开发服务，改用正式 ZIP 安装，重启宿主后直接打开第 2 章。能看到正文且能切回「开门」，说明阅读器不依赖开发服务或首次点击传入的条目。

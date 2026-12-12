@@ -4,7 +4,7 @@
 
 ## 开发服务与热更新 {#revision}
 
-在插件目录运行 `pnpm exec vp dev --port 6173 --strictPort`。另开终端检查两个端点：
+在插件目录运行 `vp dev --port 6173 --strictPort`。另开终端检查两个端点：
 
 ```sh
 curl -fsS http://localhost:6173/manifest.json

@@ -62,7 +62,7 @@ export default defineConfig({
 })
 ```
 
-在 `parser` 运行 `pnpm exec vp build`。本例没有激活时要注册的服务，因此可以省略 `entry`。检查两个输出：
+在 `parser` 运行 `vp build`。本例没有激活时要注册的服务，因此可以省略 `entry`。检查两个输出：
 
 | 文件 | 读者 | 用途 |
 | --- | --- | --- |

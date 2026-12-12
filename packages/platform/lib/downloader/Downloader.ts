@@ -33,8 +33,10 @@ import type {
   TaskUpsertEvent,
 } from './types'
 
+/** 原生下载器的底层 RPC 通道，普通调用优先使用 `Downloader`。 */
 export type DownloaderRpc = ReturnType<typeof createTauRPCProxy>['downloader']
 
+/** 取消事件订阅的函数，可重复调用；不会停止下载任务。 */
 export type DownloaderUnlisten = () => void
 
 const toRpcChecksum = (checksum: Checksum | undefined): RpcChecksum | null =>
@@ -174,6 +176,7 @@ const toClientTaskDetail = (detail: RpcDownloadTaskDetail): DownloadTaskDetail =
   completedRanges: detail.completedRanges,
 })
 
+/** 原生下载器客户端。按需连接原生服务，离开使用场景时调用 `dispose()` 释放本实例的事件订阅。 */
 export class Downloader {
   readonly #subscriptions = new Set<DownloaderUnlisten>()
   #rpc: DownloaderRpc | undefined
@@ -184,6 +187,7 @@ export class Downloader {
     return (this.#rpc ??= createTauRPCProxy().downloader)
   }
 
+  /** 解除所有订阅并停止接受新的原生调用；不会取消后台任务。 */
   dispose(): void {
     if (this.#disposed) return
     this.#disposed = true
@@ -194,8 +198,9 @@ export class Downloader {
   }
 
   /**
-   * Downloads a short-lived resource without creating a managed task or task events.
-   * The native backend removes all temporary state on success, cancellation, and failure.
+   * 获取短期资源的字节数组，不创建托管任务或任务事件。原生端会在成功、取消或失败时清理临时状态。
+   * @param url 短期资源的 HTTP(S) 地址。
+   * @param options 请求头、凭据引用和允许返回的最大字节数。
    */
   async downloadEphemeral(
     url: string,
@@ -210,40 +215,59 @@ export class Downloader {
     return Uint8Array.from(bytes)
   }
 
-  /** Stores a header, cookie, or token in the operating system credential vault. */
+  /**
+   * 将请求头值、Cookie 或令牌存入系统凭据库，返回可在来源中使用的 `secretRef`。
+   * @param value 交由系统凭据库保存的完整请求头值。
+   */
   async storeSecret(value: string): Promise<string> {
     return await this.#getRpc().store_secret(value)
   }
 
-  /** Deletes a native credential reference. Deletion is idempotent. */
+  /**
+   * 按引用删除系统凭据。重复删除同一个引用是安全的。
+   * @param secretRef `storeSecret` 返回的引用，不是凭据明文。
+   */
   async deleteSecret(secretRef: string): Promise<void> {
     await this.#getRpc().delete_secret(secretRef)
   }
 
+  /** 获取下载任务快照列表，后续变化可用 `onTaskUpsert` 和 `onTaskRemoved` 跟踪。 */
   async listTasks(): Promise<DownloadTask[]> {
     return (await this.#getRpc().list_tasks()).map(toClientTask)
   }
 
+  /**
+   * 按任务 ID 查询状态及已完成的字节区间。
+   * @param id 原生任务的 `id`，不是计划键或插件提供的文件键。
+   */
   async getTaskDetail(id: string): Promise<DownloadTaskDetail> {
     return toClientTaskDetail(await this.#getRpc().get_task_detail(id))
   }
 
+  /** 查询各下载计划对应的任务集合及汇总进度。 */
   async getCollections(): Promise<DownloadCollection[]> {
     return (await this.#getRpc().get_collections()).map(toClientCollection)
   }
 
+  /** 列出已登记的保存位置，入队时使用所选位置的 `id`。 */
   async listDestinations(): Promise<Destination[]> {
     return await this.#getRpc().list_destinations()
   }
 
+  /** 读取当前下载器设置及其修订号。 */
   async getSettings(): Promise<DownloaderSettings> {
     return await this.#getRpc().get_settings()
   }
 
+  /** 查询当前平台允许的任务数和连接预算上限。 */
   async getCapabilities(): Promise<DownloaderCapabilities> {
     return await this.#getRpc().get_capabilities()
   }
 
+  /**
+   * 将传入字段与现有设置合并，保存并返回更新后的完整设置。
+   * @param patch 仅需传入待更改的字段，保留其余设置。
+   */
   async updateSettings(
     patch: Partial<Omit<DownloaderSettings, 'revision'>>,
   ): Promise<DownloaderSettings> {
@@ -251,6 +275,10 @@ export class Downloader {
     return await this.#getRpc().update_settings(settings)
   }
 
+  /**
+   * 通过 HTTP(S) 地址创建独立任务，返回入队后的任务快照。
+   * @param input 主地址及可选的镜像、校验和保存设置。
+   */
   async enqueueUrl(input: EnqueueUrlInput): Promise<DownloadTask> {
     return toClientTask(
       await this.#getRpc().enqueue_url({
@@ -265,6 +293,10 @@ export class Downloader {
     )
   }
 
+  /**
+   * 将计划中的文件作为同一集合入队，返回各文件对应的任务。
+   * @param input 含稳定键、标题和非空文件列表的计划，可指定保存位置。
+   */
   async enqueuePlan(input: EnqueuePlanInput): Promise<DownloadTask[]> {
     const tasks = await this.#getRpc().enqueue_plan({
       key: input.key,
@@ -277,47 +309,90 @@ export class Downloader {
     return tasks.map(toClientTask)
   }
 
+  /**
+   * 暂停指定任务，保留进度供后续恢复。
+   * @param id 原生任务的 `id`，不是计划键或插件提供的文件键。
+   */
   async pauseTask(id: string): Promise<DownloadTask> {
     return toClientTask(await this.#getRpc().pause_task(id))
   }
 
+  /**
+   * 恢复已暂停的任务，返回更新后的状态。
+   * @param id 原生任务的 `id`，不是计划键或插件提供的文件键。
+   */
   async resumeTask(id: string): Promise<DownloadTask> {
     return toClientTask(await this.#getRpc().resume_task(id))
   }
 
+  /**
+   * 请求重新尝试指定任务，返回更新后的任务快照。
+   * @param id 原生任务的 `id`，不是计划键或插件提供的文件键。
+   */
   async retryTask(id: string): Promise<DownloadTask> {
     return toClientTask(await this.#getRpc().retry_task(id))
   }
 
+  /**
+   * 取消任务并返回其状态。若要移除列表记录，另用 `forgetTask`。
+   * @param id 原生任务的 `id`，不是计划键或插件提供的文件键。
+   */
   async cancelTask(id: string): Promise<DownloadTask> {
     return toClientTask(await this.#getRpc().cancel_task(id))
   }
 
+  /**
+   * 移除任务记录，保留已下载的文件。先暂停仍在运行的任务。
+   * @param id 原生任务的 `id`，不是计划键或插件提供的文件键。
+   */
   async forgetTask(id: string): Promise<void> {
     await this.#getRpc().forget_task(id)
   }
 
+  /**
+   * 删除任务关联的文件并重置进度，保留任务记录。先暂停仍在运行的任务。
+   * @param id 原生任务的 `id`，不是计划键或插件提供的文件键。
+   */
   async deleteTaskFiles(id: string): Promise<void> {
     await this.#getRpc().delete_task_files(id)
   }
 
+  /**
+   * 修改任务调度优先级。传入 1 至 10 的整数，越大越优先。
+   * @param id 要调整的任务 ID。
+   * @param priority 调度优先级，独立于每个来源中的镜像优先级。
+   */
   async setPriority(id: string, priority: number): Promise<DownloadTask> {
     return toClientTask(await this.#getRpc().set_priority(id, priority))
   }
 
+  /**
+   * 将任务移到 `beforeTaskId` 指向的任务之前；省略或传 `null` 则移至队尾。
+   * @param id 要移动的任务 ID。
+   * @param beforeTaskId 将作为新位置后继的任务 ID。
+   */
   async moveQueue(id: string, beforeTaskId?: string | null): Promise<DownloadTask> {
     return toClientTask(await this.#getRpc().move_queue(id, beforeTaskId ?? null))
   }
 
-  /** Opens the platform-owned directory picker and registers the granted destination. */
+  /** 打开系统目录选择器并登记用户授权的位置；用户取消时返回 `null`。 */
   async pickDestination(): Promise<Destination | null> {
     return await this.#getRpc().pick_destination()
   }
 
+  /**
+   * 用新的镜像和验证信息替换任务来源，例如在签名地址过期后恢复下载。
+   * @param id 需要更换来源的任务 ID。
+   * @param source 同一文件的新来源，不要替换成内容不同的文件。
+   */
   async updateSource(id: string, source: DownloadSource): Promise<DownloadTask> {
     return toClientTask(await this.#getRpc().update_source(id, toRpcSource(source)))
   }
 
+  /**
+   * 订阅任务新增与更新事件，返回用于取消此次订阅的函数。
+   * @param handler 接收完整任务快照与修订号的回调。
+   */
   async onTaskUpsert(handler: (event: TaskUpsertEvent) => void): Promise<DownloaderUnlisten> {
     return await this.#subscribe(
       listener => this.#getRpc().task_upsert.on(event => listener(toClientTaskUpsert(event))),
@@ -325,6 +400,10 @@ export class Downloader {
     )
   }
 
+  /**
+   * 订阅任务记录移除事件，返回用于取消此次订阅的函数。
+   * @param handler 处理任务 ID 和移除事件修订号的回调。
+   */
   async onTaskRemoved(handler: (event: TaskRemovedEvent) => void): Promise<DownloaderUnlisten> {
     return await this.#subscribe(
       listener => this.#getRpc().task_removed.on(event => listener(toClientTaskRemoved(event))),
@@ -332,6 +411,10 @@ export class Downloader {
     )
   }
 
+  /**
+   * 订阅需要额外处理的任务通知，返回取消订阅的函数。
+   * @param handler 接收任务 ID、原因代码和说明文字的回调。
+   */
   async onAttention(handler: (event: TaskAttention) => void): Promise<DownloaderUnlisten> {
     return await this.#subscribe(
       listener => this.#getRpc().attention.on(event => listener(toClientAttention(event))),
@@ -339,6 +422,10 @@ export class Downloader {
     )
   }
 
+  /**
+   * 一次订阅多类事件并返回统一的取消函数。部分订阅失败时会撤销本次已建立的订阅。
+   * @param handlers 按需要提供任务更新、移除或待处理通知的回调。
+   */
   async listen(handlers: DownloaderEventHandlers): Promise<DownloaderUnlisten> {
     const subscriptions: DownloaderUnlisten[] = []
     try {
