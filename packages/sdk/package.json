@@ -44,6 +44,7 @@
     "swiper": "catalog:",
     "tailwind-merge": "catalog:",
     "taurpc": "catalog:",
+    "tsrs": "catalog:",
     "typebox": "catalog:",
     "vue-component-type-helpers": "catalog:",
     "vue-router": "catalog:"

@@ -61,7 +61,7 @@ it('builds independently typed packages and executes their archived registration
     )
     await build(parser)
     await run(process.execPath, [
-      fileURLToPath(new URL('./bin/tsc.js', import.meta.resolve('typescript/package.json'))),
+      fileURLToPath(new URL('./bin/tsrs', import.meta.resolve('tsrs/package.json'))),
       '--noEmit',
       '-p',
       catalog,
