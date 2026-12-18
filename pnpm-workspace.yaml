@@ -20,7 +20,7 @@ catalog:
   rolldown-plugin-dts: ^0.31.0
   '@commitlint/cli': ^21.3.0
   '@commitlint/config-conventional': ^21.3.0
-  typebox: ^1.4.8
+  typebox: ^1.4.9
   '@octokit/rest': ^22.0.1
   '@pinia/colada': ^2.0.3
   '@tailwindcss/vite': ^4.3.5
@@ -30,7 +30,7 @@ catalog:
   '@tauri-apps/plugin-fs': ^2.8.0
   '@tauri-apps/plugin-shell': ^2.6.0
   '@tauri-apps/plugin-sql': ^2.7.0
-  '@types/node': 26.6.11
+  '@types/node': 26.6.12
   '@types/semver': ^7.8.0
   '@vizejs/vite-plugin': ^0.878.0
   '@vueuse/core': ^15.1.0
@@ -69,7 +69,7 @@ catalog:
   vite-plus: 1.10.0
   vize: ^0.878.0
   vue: 3.6.0-rc.19
-  vue-i18n: ^11.4.27
+  vue-i18n: ^11.4.28
   vue-component-type-helpers: ^4.0.0-alpha.12
   vue-router: ^5.7.1
   kysely-wasqlite-worker: ^2.0.1
