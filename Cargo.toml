@@ -35,7 +35,7 @@ http = "1.6.0"
 httpdate = "1.0.4"
 jni = "0.22.5"
 # Match the JNI types exposed by android-native-keyring-store.
-jni-keyring = { package = "jni", version = "0.22.5" }
+jni-keyring = { package = "jni", version = "0.21.1" }
 keyring-core = "1.1.0"
 libc = "0.2.192"
 log = "0.4.35"
