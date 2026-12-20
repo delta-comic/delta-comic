@@ -208,8 +208,8 @@ catalogs:
       specifier: ^2.13.0
       version: 2.13.0
     '@tauri-apps/cli':
-      specifier: ^2.13.0
-      version: 2.13.0
+      specifier: ^2.13.1
+      version: 2.13.1
     '@tauri-apps/plugin-clipboard-manager':
       specifier: ^2.5.0
       version: 2.5.0
@@ -298,11 +298,11 @@ catalogs:
       specifier: ^1.5.1
       version: 1.5.1
     markdown-it:
-      specifier: ^15.0.3
-      version: 15.0.3
+      specifier: ^15.1.0
+      version: 15.1.0
     motion-v:
-      specifier: 2.14.0
-      version: 2.14.0
+      specifier: 2.14.1
+      version: 2.14.1
     naive-ui:
       specifier: ^2.45.3
       version: 2.45.3
@@ -370,8 +370,8 @@ catalogs:
       specifier: ^4.0.0-alpha.15
       version: 4.0.0-alpha.15
     vue-i18n:
-      specifier: ^11.4.28
-      version: 11.4.28
+      specifier: ^11.5.2
+      version: 11.5.2
     vue-router:
       specifier: ^5.7.6
       version: 5.7.6
@@ -502,7 +502,7 @@ importers:
         version: 1.5.0
       motion-v:
         specifier: 'catalog:'
-        version: 2.14.0(@vueuse/core@15.1.0(vue@3.6.0-rc.20(typescript@7.1.2)))(vue@3.6.0-rc.20(typescript@7.1.2))
+        version: 2.14.1(@vueuse/core@15.1.0(vue@3.6.0-rc.20(typescript@7.1.2)))(vue@3.6.0-rc.20(typescript@7.1.2))
       naive-ui:
         specifier: 'catalog:'
         version: 2.45.3(vue@3.6.0-rc.20(typescript@7.1.2))
@@ -529,7 +529,7 @@ importers:
         version: 3.6.0-rc.20(typescript@7.1.2)
       vue-i18n:
         specifier: 'catalog:'
-        version: 11.4.28(vue@3.6.0-rc.20(typescript@7.1.2))
+        version: 11.5.2(vue@3.6.0-rc.20(typescript@7.1.2))
       vue-router:
         specifier: 'catalog:'
         version: 5.7.6(@pinia/colada@2.0.3(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@7.1.2)(vue@3.6.0-rc.20(typescript@7.1.2)))(vue@3.6.0-rc.20(typescript@7.1.2)))(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@vitejs/devtools@0.7.6)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(@vue/compiler-sfc@3.6.0-rc.20)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@7.1.2)(vue@3.6.0-rc.20(typescript@7.1.2)))(rolldown@1.5.0)(vue@3.6.0-rc.20(typescript@7.1.2))
@@ -539,7 +539,7 @@ importers:
         version: 4.3.5(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@vitejs/devtools@0.7.6)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))
       '@tauri-apps/cli':
         specifier: 'catalog:'
-        version: 2.13.0
+        version: 2.13.1
       '@types/semver':
         specifier: 'catalog:'
         version: 7.8.0
@@ -647,7 +647,7 @@ importers:
         version: 1.5.1
       markdown-it:
         specifier: 'catalog:'
-        version: 15.0.3
+        version: 15.1.0
       naive-ui:
         specifier: 'catalog:'
         version: 2.45.3(vue@3.6.0-rc.20(typescript@7.1.2))
@@ -723,10 +723,10 @@ importers:
         version: 6.1.2
       markdown-it:
         specifier: 'catalog:'
-        version: 15.0.3
+        version: 15.1.0
       motion-v:
         specifier: 'catalog:'
-        version: 2.14.0(@vueuse/core@15.1.0(vue@3.6.0-rc.20(typescript@7.1.2)))(vue@3.6.0-rc.20(typescript@7.1.2))
+        version: 2.14.1(@vueuse/core@15.1.0(vue@3.6.0-rc.20(typescript@7.1.2)))(vue@3.6.0-rc.20(typescript@7.1.2))
       naive-ui:
         specifier: 'catalog:'
         version: 2.45.3(vue@3.6.0-rc.20(typescript@7.1.2))
@@ -1339,20 +1339,20 @@ packages:
   '@iconify/types@2.0.0':
     resolution: {integrity: sha512-+wluvCrRhXrhyOmRDJ3q8mux9JkKy5SJ/v8ol2tu4FVjyYvtEzkc/3pK15ET6RKg4b4w4BmTk1+gsCUhf21Ykg==}
 
-  '@intlify/core-base@11.4.28':
-    resolution: {integrity: sha512-zg+DUB1H85j7xTb+VIhfllQKdlPSkrBAI1qGndLQzPa4YVbmJ5TB9jrLslbmuPL3RZds1bCw2Dwkbn3/wU/jOQ==}
+  '@intlify/core-base@11.5.2':
+    resolution: {integrity: sha512-pUqQ1/7mge9QUinpKfBnucyQxblHyYiX8+5r5wZvqzmOycphD6cZyWS4olAwpq6ZFnHGojTII+ZqVs35hKD1YQ==}
     engines: {node: '>= 22'}
 
-  '@intlify/devtools-types@11.4.28':
-    resolution: {integrity: sha512-fdJ54QC5+BvHKUJ5iy8r7rblXSR0wWVoj26wh9dwQM0zMBhbIhvI3AGm2BW1PMg1pgKC1Up3CjbwBLm2acyNjQ==}
+  '@intlify/devtools-types@11.5.2':
+    resolution: {integrity: sha512-PCtkkX9KTSXAf+Ef0G4RlnSvzMiqTKrBR8n6q768Jxh9NDOZ+IWmryqTYrV1m0urpZASvhXtvqhKaicJ7r+wFQ==}
     engines: {node: '>= 22'}
 
-  '@intlify/message-compiler@11.4.28':
-    resolution: {integrity: sha512-wsel+xJWCqD94Uuzw1dIyQlxDS7TmQXa7/kh6XkyLMbfXLMYQpYTedFvYTjkPN3l2zxU0T9gR28QIMBUl42WjQ==}
+  '@intlify/message-compiler@11.5.2':
+    resolution: {integrity: sha512-WJqA3lrcPsBr4Jp4R/wX4WyrSkEvdlJPkRo79VR9Wvpq0y4bh2bcRRDoidHP2mPdZOc9d0fa4A6MMtxif9nIVA==}
     engines: {node: '>= 22'}
 
-  '@intlify/shared@11.4.28':
-    resolution: {integrity: sha512-Sl1S6zEZlt6xEPfth+JFtNh9IuLwLywtS1wNq8awbj01TNUs4IlGw8ZaBWTjPOP37L4UbLNZ/yksYR00Rt3wzw==}
+  '@intlify/shared@11.5.2':
+    resolution: {integrity: sha512-0j6RSCiZKHRX2x3ZOgisAsqPHt1SRpo83qSQcNpWB/F4Sl5qAj9GHzwmgV1/xFEgtmPziNxutHpsndK1ktL/gw==}
     engines: {node: '>= 22'}
 
   '@jridgewell/gen-mapping@0.3.13':
@@ -2231,79 +2231,79 @@ packages:
   '@tauri-apps/api@2.13.0':
     resolution: {integrity: sha512-O0uLpOZcFxbHMtkSv8sE6WNTuoUu4pOHtKQn0R6GPAFNJaOgaFa+LrR3emw1jRWA9ebVC8PZUS3Q2p881yFNrA==}
 
-  '@tauri-apps/cli-darwin-arm64@2.13.0':
-    resolution: {integrity: sha512-xqWG7E1j6HEcU0ZMXIxNP5MqtR3LKfvb+6iH5bvG6e3QgpaEP1Syz/j1fnX7M55Raqi6Rs4FJGTHlsG8C65Mtg==}
+  '@tauri-apps/cli-darwin-arm64@2.13.1':
+    resolution: {integrity: sha512-tO1ccskWjKL93g2o4Qw6NxWQ8zV9EnVMzhjmGQ5neW/H7++sZxYIac3ZhHEVyMtxTrmWZVh+oH+m1xYFDrY7sg==}
     engines: {node: '>= 10'}
     cpu: [arm64]
     os: [darwin]
 
-  '@tauri-apps/cli-darwin-x64@2.13.0':
-    resolution: {integrity: sha512-L4WEEqEc7WH3KFCnbpSUnlPud5Qs/CQ+i1USaOvhwTy3PO3JpeW1sTKB7WKUG9QeGke7tE1KL8liVd8/3lpqgg==}
+  '@tauri-apps/cli-darwin-x64@2.13.1':
+    resolution: {integrity: sha512-h9c+VZtlbKSbROsfbfbx7KP8c9uygLz4F2XySO3Bk7h+W33G5LTMF5pMGvciVY3JlngQpIe3W4rydIDg7BPiuQ==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [darwin]
 
-  '@tauri-apps/cli-linux-arm-gnueabihf@2.13.0':
-    resolution: {integrity: sha512-SRjozN64oQgs1I8ErMsNqTKmlSSyAQ9yVM7X+0FUkZQ0isqx42qOzJ02HkKhoEG/+ucZ15HjsL+LEe0ooFjxVg==}
+  '@tauri-apps/cli-linux-arm-gnueabihf@2.13.1':
+    resolution: {integrity: sha512-WosgxkgUFoMz0XjZSRzR1vZRaA0mpssVQzmf2VslYDnOB/XM7NfkFNR3dz35FhI5qFq2/zeRBrJosXMkK7gdRg==}
     engines: {node: '>= 10'}
     cpu: [arm]
     os: [linux]
 
-  '@tauri-apps/cli-linux-arm64-gnu@2.13.0':
-    resolution: {integrity: sha512-ZZWiHcyrtLCCoUdfOBVWazKwDtc/c09BXrxziXcL2lUSnUBOWpzd9ROo0EzNDGDJEFB8S4cQHx+wRG6GL2MyFA==}
+  '@tauri-apps/cli-linux-arm64-gnu@2.13.1':
+    resolution: {integrity: sha512-kR7W7lELOx6FEYd/cRZuIO1qK1awXoFn40r48koTfQLSb21vLu9PoZl/X+R5YADCB0AU+Eb1KDfApIB5+sCHbw==}
     engines: {node: '>= 10'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@tauri-apps/cli-linux-arm64-musl@2.13.0':
-    resolution: {integrity: sha512-0W9GgBF155WPbcVnYJHxDxVXDM/gYSywGKfGZIQrMMLv03AqeMcc+mxz4/NZBT5FO36jHPxhy8VNiy0yk+qfzQ==}
+  '@tauri-apps/cli-linux-arm64-musl@2.13.1':
+    resolution: {integrity: sha512-NzRx+LrGMY/u5hW+h/sAbBqe0r36sSGm4GjUaarT28Pnpstul7KTSdCMUiCJQToln6Nd462QpUg1I810ejbnzA==}
     engines: {node: '>= 10'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@tauri-apps/cli-linux-riscv64-gnu@2.13.0':
-    resolution: {integrity: sha512-1kKCOh768IIoqgE4o7g5zhi5SnbzqW8p82RmPcg8zFYLb17+LNwvMzpJexUWqIM2U2QkbT8rH0wfcjiaR6rTDA==}
+  '@tauri-apps/cli-linux-riscv64-gnu@2.13.1':
+    resolution: {integrity: sha512-a1v72wjti1IMfG7xpMsqPmMyZ+c2886ExQI291SBDfDZgTbWKYd6NdXrK0jrRGUk09guHJ+AdMPLdhtqhKmzMw==}
     engines: {node: '>= 10'}
     cpu: [riscv64]
     os: [linux]
     libc: [glibc]
 
-  '@tauri-apps/cli-linux-x64-gnu@2.13.0':
-    resolution: {integrity: sha512-Riq+64bPGAFoLjgnqcslFIb0Rijnm5oCjLCX6xZETWClNPMADmHflCyNwLO7XO3s97Uv6ZX2yTnpwULAyII08A==}
+  '@tauri-apps/cli-linux-x64-gnu@2.13.1':
+    resolution: {integrity: sha512-zwjFjOipdz2X6W9H77yCQGPVPrHy7qQheYKzVXXXoQR39IWsSqylgjgIZ+atq/HOoaEMyn5OxnhggHgjB7NgUg==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@tauri-apps/cli-linux-x64-musl@2.13.0':
-    resolution: {integrity: sha512-xbkW27qp9+YrU1pLebEJy300jH9NtUWEAMpMsCYS3KiZ00jv9ui3p26YWINhTgo+Yj53CDTK9B7ROViCKAluqQ==}
+  '@tauri-apps/cli-linux-x64-musl@2.13.1':
+    resolution: {integrity: sha512-EWHL1zb0dzwohPR1mZb101qMzx+xW6aKHAwvGggnjTfMirksql9yj55+y7lCdDQ8gEC1SbhW6pgc7+2sHmQoiA==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@tauri-apps/cli-win32-arm64-msvc@2.13.0':
-    resolution: {integrity: sha512-gjjU8TYHXPenmQvmdvJYwGX1KNHBG/3dXviJvBuX2S1hV4uOFMulTVWnPKPn3N/HgfCn0p5+7HzPKKobdNAfSg==}
+  '@tauri-apps/cli-win32-arm64-msvc@2.13.1':
+    resolution: {integrity: sha512-NT8LAAH6WrSGfnLgF+LKCoNlXWzzsRw/dwO2zFt3c583JZhMKrHu+ClDwgkOe3L/erzlTTNSzsYIe3OnNROUXg==}
     engines: {node: '>= 10'}
     cpu: [arm64]
     os: [win32]
 
-  '@tauri-apps/cli-win32-ia32-msvc@2.13.0':
-    resolution: {integrity: sha512-9Ln67dSuuIaVJAhdvOnJOtD9gQxeHCvhQ6OcbkxaM0EZu1Ed1ZqxImpyVBov6c7AJfzpollO93i7ZXJGsnYMtQ==}
+  '@tauri-apps/cli-win32-ia32-msvc@2.13.1':
+    resolution: {integrity: sha512-a3AwEh4b4Xd5cnfltTZU+IBLYJBpixAmzadGlZNr2BzjJ2ZRETpehE587ab0NYCt4LSnCaHEHtFPuI5SlRnu7w==}
     engines: {node: '>= 10'}
     cpu: [ia32]
     os: [win32]
 
-  '@tauri-apps/cli-win32-x64-msvc@2.13.0':
-    resolution: {integrity: sha512-IPcIRMjzAXgYTH+rQxFQFwrHu4/3txIA2ONNmQpWUCHXQgukazrPYJrKaMJSjDh83ysbusjsQ16Z89qhtxFNJA==}
+  '@tauri-apps/cli-win32-x64-msvc@2.13.1':
+    resolution: {integrity: sha512-FR5e6ti5NKQxoq8fZ3CIYHg+vXIToeLqoZrWmxFvL4RexfKSzdXvm/1ZBtjSYL6EEZoXqYGn/iLzxUT6CrHJFQ==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [win32]
 
-  '@tauri-apps/cli@2.13.0':
-    resolution: {integrity: sha512-NhPUU24BnPfofhfPlPCJFPHVG9sVq7B4V9zGCRXFEhXFeNnLtjwnHSDoiR3IXoJUumsKd/q6sNLsMr/rr88GBQ==}
+  '@tauri-apps/cli@2.13.1':
+    resolution: {integrity: sha512-vWZwWKQonYVj82KWxLXXfY4v6wao53t+yFaDvwe+widsox7UJ2yJlzM/RKPFRyjNABkg9RTG6m7QprmZuyHk7g==}
     engines: {node: '>= 10'}
     hasBin: true
 
@@ -4242,8 +4242,8 @@ packages:
   mark.js@8.11.1:
     resolution: {integrity: sha512-1I+1qpDt4idfgLQG+BNWmrqku+7/2bi5nLf4YwF8y8zXvmfiTBY3PV3ZibfrjBueCByROpuBjLLFCajqkgYoLQ==}
 
-  markdown-it@15.0.3:
-    resolution: {integrity: sha512-+Az7Ojz3iRGu8KYMvJ6xVhvrxP3eE+vEtJX75Ow88XBpcQNV/0lGX5ZynIIBftREo4DC2jsveAMDaeltmm8QvQ==}
+  markdown-it@15.1.0:
+    resolution: {integrity: sha512-E6taz2PK9J4gjjLUWLEbUO3l6wnlxUMY4rD221N9SQgusthhVyumVewMFdH+qSnIvD6y4Gq5pcEpIhUCeVnsCQ==}
     hasBin: true
 
   marked-terminal@7.3.1:
@@ -4312,8 +4312,8 @@ packages:
   motion-utils@15.0.0:
     resolution: {integrity: sha512-n1UOgSR8ec3XouH9/QG9JCPYgnzzETEAYtbb1CzMHgm2n2hz+udAY30PzyecDOsSBd8Mh7ZdOq3VwyqQieAnFg==}
 
-  motion-v@2.14.0:
-    resolution: {integrity: sha512-G+5c7+g5Zc0KG+i+iwcQ3fKh3QJNzENOO9eUGF2ipEk3l5dfhjrQwcAI7V0P2Krj1EaGigjLsirkxO6wLZc/rA==}
+  motion-v@2.14.1:
+    resolution: {integrity: sha512-qyVHvqCLvKJLD1cu4HI1vGH1zdXXJFbHNt2vb6GxTBAJ3Ejg9z1ENaXRHQuVlkQcfqJuwgy3NsbrC02AjSdwmA==}
     peerDependencies:
       '@vueuse/core': '>=10.0.0'
       vue: '>=3.0.0'
@@ -5350,8 +5350,8 @@ packages:
     resolution: {integrity: sha512-bUKHIJrd/EK4yDIZvHULlfn+w6bErVgqzdeWLPL9CL6MAKwShWyASNxCedQQcbttt/xhlZJ2jOv9zvhgFWIi1A==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
-  vue-i18n@11.4.28:
-    resolution: {integrity: sha512-+xITTwVTr3WObpjcfeKmh8hDAnupGfYweoS5GIze3bPw4OKUr8ZJdRKmGICxbzn8vgHgH8Qyn0eBZQowpOFyFA==}
+  vue-i18n@11.5.2:
+    resolution: {integrity: sha512-dkhKRzb8KyhJSJbpT8RIuuRqfDQZR5cX7RYr3cfrEjwIj08KhybkYFdfJTo888XZOBT4vohYQq6y9wdD4KsZjw==}
     engines: {node: '>= 22'}
     peerDependencies:
       vue: ^3.0.0
@@ -6041,23 +6041,23 @@ snapshots:
 
   '@iconify/types@2.0.0': {}
 
-  '@intlify/core-base@11.4.28':
+  '@intlify/core-base@11.5.2':
     dependencies:
-      '@intlify/devtools-types': 11.4.28
-      '@intlify/message-compiler': 11.4.28
-      '@intlify/shared': 11.4.28
+      '@intlify/devtools-types': 11.5.2
+      '@intlify/message-compiler': 11.5.2
+      '@intlify/shared': 11.5.2
 
-  '@intlify/devtools-types@11.4.28':
+  '@intlify/devtools-types@11.5.2':
     dependencies:
-      '@intlify/core-base': 11.4.28
-      '@intlify/shared': 11.4.28
+      '@intlify/core-base': 11.5.2
+      '@intlify/shared': 11.5.2
 
-  '@intlify/message-compiler@11.4.28':
+  '@intlify/message-compiler@11.5.2':
     dependencies:
-      '@intlify/shared': 11.4.28
+      '@intlify/shared': 11.5.2
       source-map-js: 1.3.0
 
-  '@intlify/shared@11.4.28': {}
+  '@intlify/shared@11.5.2': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -6754,52 +6754,52 @@ snapshots:
 
   '@tauri-apps/api@2.13.0': {}
 
-  '@tauri-apps/cli-darwin-arm64@2.13.0':
+  '@tauri-apps/cli-darwin-arm64@2.13.1':
     optional: true
 
-  '@tauri-apps/cli-darwin-x64@2.13.0':
+  '@tauri-apps/cli-darwin-x64@2.13.1':
     optional: true
 
-  '@tauri-apps/cli-linux-arm-gnueabihf@2.13.0':
+  '@tauri-apps/cli-linux-arm-gnueabihf@2.13.1':
     optional: true
 
-  '@tauri-apps/cli-linux-arm64-gnu@2.13.0':
+  '@tauri-apps/cli-linux-arm64-gnu@2.13.1':
     optional: true
 
-  '@tauri-apps/cli-linux-arm64-musl@2.13.0':
+  '@tauri-apps/cli-linux-arm64-musl@2.13.1':
     optional: true
 
-  '@tauri-apps/cli-linux-riscv64-gnu@2.13.0':
+  '@tauri-apps/cli-linux-riscv64-gnu@2.13.1':
     optional: true
 
-  '@tauri-apps/cli-linux-x64-gnu@2.13.0':
+  '@tauri-apps/cli-linux-x64-gnu@2.13.1':
     optional: true
 
-  '@tauri-apps/cli-linux-x64-musl@2.13.0':
+  '@tauri-apps/cli-linux-x64-musl@2.13.1':
     optional: true
 
-  '@tauri-apps/cli-win32-arm64-msvc@2.13.0':
+  '@tauri-apps/cli-win32-arm64-msvc@2.13.1':
     optional: true
 
-  '@tauri-apps/cli-win32-ia32-msvc@2.13.0':
+  '@tauri-apps/cli-win32-ia32-msvc@2.13.1':
     optional: true
 
-  '@tauri-apps/cli-win32-x64-msvc@2.13.0':
+  '@tauri-apps/cli-win32-x64-msvc@2.13.1':
     optional: true
 
-  '@tauri-apps/cli@2.13.0':
+  '@tauri-apps/cli@2.13.1':
     optionalDependencies:
-      '@tauri-apps/cli-darwin-arm64': 2.13.0
-      '@tauri-apps/cli-darwin-x64': 2.13.0
-      '@tauri-apps/cli-linux-arm-gnueabihf': 2.13.0
-      '@tauri-apps/cli-linux-arm64-gnu': 2.13.0
-      '@tauri-apps/cli-linux-arm64-musl': 2.13.0
-      '@tauri-apps/cli-linux-riscv64-gnu': 2.13.0
-      '@tauri-apps/cli-linux-x64-gnu': 2.13.0
-      '@tauri-apps/cli-linux-x64-musl': 2.13.0
-      '@tauri-apps/cli-win32-arm64-msvc': 2.13.0
-      '@tauri-apps/cli-win32-ia32-msvc': 2.13.0
-      '@tauri-apps/cli-win32-x64-msvc': 2.13.0
+      '@tauri-apps/cli-darwin-arm64': 2.13.1
+      '@tauri-apps/cli-darwin-x64': 2.13.1
+      '@tauri-apps/cli-linux-arm-gnueabihf': 2.13.1
+      '@tauri-apps/cli-linux-arm64-gnu': 2.13.1
+      '@tauri-apps/cli-linux-arm64-musl': 2.13.1
+      '@tauri-apps/cli-linux-riscv64-gnu': 2.13.1
+      '@tauri-apps/cli-linux-x64-gnu': 2.13.1
+      '@tauri-apps/cli-linux-x64-musl': 2.13.1
+      '@tauri-apps/cli-win32-arm64-msvc': 2.13.1
+      '@tauri-apps/cli-win32-ia32-msvc': 2.13.1
+      '@tauri-apps/cli-win32-x64-msvc': 2.13.1
 
   '@tauri-apps/plugin-clipboard-manager@2.5.0':
     dependencies:
@@ -8536,7 +8536,7 @@ snapshots:
 
   mark.js@8.11.1: {}
 
-  markdown-it@15.0.3:
+  markdown-it@15.1.0:
     dependencies:
       argparse: 3.0.4
       entities: 8.1.0
@@ -8619,7 +8619,7 @@ snapshots:
 
   motion-utils@15.0.0: {}
 
-  motion-v@2.14.0(@vueuse/core@15.1.0(vue@3.6.0-rc.20(typescript@7.1.2)))(vue@3.6.0-rc.20(typescript@7.1.2)):
+  motion-v@2.14.1(@vueuse/core@15.1.0(vue@3.6.0-rc.20(typescript@7.1.2)))(vue@3.6.0-rc.20(typescript@7.1.2)):
     dependencies:
       '@vueuse/core': 15.1.0(vue@3.6.0-rc.20(typescript@7.1.2))
       framer-motion: 15.0.2
@@ -9661,11 +9661,11 @@ snapshots:
 
   vue-component-type-helpers@4.0.0-alpha.15: {}
 
-  vue-i18n@11.4.28(vue@3.6.0-rc.20(typescript@7.1.2)):
+  vue-i18n@11.5.2(vue@3.6.0-rc.20(typescript@7.1.2)):
     dependencies:
-      '@intlify/core-base': 11.4.28
-      '@intlify/devtools-types': 11.4.28
-      '@intlify/shared': 11.4.28
+      '@intlify/core-base': 11.5.2
+      '@intlify/devtools-types': 11.5.2
+      '@intlify/shared': 11.5.2
       '@vue/devtools-api': 6.6.4
       vue: 3.6.0-rc.20(typescript@7.1.2)
 

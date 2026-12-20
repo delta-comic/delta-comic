@@ -25,7 +25,7 @@ catalog:
   '@pinia/colada': ^2.0.3
   '@tailwindcss/vite': ^4.3.5
   '@tauri-apps/api': ^2.13.0
-  '@tauri-apps/cli': ^2.13.0
+  '@tauri-apps/cli': ^2.13.1
   '@tauri-apps/plugin-clipboard-manager': ^2.5.0
   '@tauri-apps/plugin-fs': ^2.8.0
   '@tauri-apps/plugin-shell': ^2.6.0
@@ -49,8 +49,8 @@ catalog:
   lightningcss: ^1.33.0
   linkify-it: ^6.1.2
   lz-string: ^1.5.0
-  markdown-it: ^15.0.3
-  motion-v: 2.14.0
+  markdown-it: ^15.1.0
+  motion-v: 2.14.1
   naive-ui: ^2.45.3
   pinia: ^4.1.1
   semver: ^7.8.6
@@ -69,7 +69,7 @@ catalog:
   vite-plus: 1.11.1
   vize: ^0.920.0
   vue: 3.6.0-rc.20
-  vue-i18n: ^11.4.28
+  vue-i18n: ^11.5.2
   vue-component-type-helpers: ^4.0.0-alpha.15
   vue-router: ^5.7.6
   kysely-wasqlite-worker: ^2.0.1
