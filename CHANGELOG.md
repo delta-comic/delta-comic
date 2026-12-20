@@ -1,5 +1,13 @@
 **请谨慎更新，当前版本为预发布版本，可能包含未完成的功能或兼容性问题**
 
+# [3.0.0-next.43](https://github.com/delta-comic/delta-comic/compare/3.0.0-next.42...3.0.0-next.43) (2026-12-20)
+
+### Bug Fixes
+
+* **ci:** 恢复 Android 钥匙串兼容性并修正工作区格式 ([4a8c043](https://github.com/delta-comic/delta-comic/commit/4a8c0430682ff4f8c11914082631ca2afc7d66e0))
+
+**请谨慎更新，当前版本为预发布版本，可能包含未完成的功能或兼容性问题**
+
 # [3.0.0-next.42](https://github.com/delta-comic/delta-comic/compare/3.0.0-next.41...3.0.0-next.42) (2026-12-12)
 
 ### Bug Fixes
