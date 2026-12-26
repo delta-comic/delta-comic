@@ -8,6 +8,7 @@
     "no-thenable": "allow"
   },
   "overrides": [
+    { "files": ["**/*.vue"], "rules": { "twlinter/suggestCanonicalClasses": "off" } },
     {
       "files": ["packages/*/src/**", "packages/*/lib/**", "script/*/src/**"],
       "rules": { "delta/no-double-assertion": "error" }

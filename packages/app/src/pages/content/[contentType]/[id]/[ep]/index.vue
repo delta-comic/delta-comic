@@ -112,7 +112,7 @@ onUnmounted(() => downloadController?.abort())
   <NButton
     v-if="page && downloadProvider"
     circle
-    class="fixed! right-4 bottom-[calc(var(--safe-area-inset-bottom)+1rem)] z-30 shadow-lg"
+    class="fixed! right-4 bottom-safe-offset-4 z-30 shadow-lg"
     :aria-label="t('download.actions.downloadCurrent')"
     :loading="resolvingDownload"
     size="large"

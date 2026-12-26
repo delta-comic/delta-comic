@@ -51,7 +51,7 @@ const showForkSelect = shallowRef(false)
       class="overflow-hidden"
       :class="
         isDesktop
-          ? 'h-full min-w-0 bg-dc-page *:mx-auto *:max-w-[1600px]'
+          ? 'h-full min-w-0 bg-dc-page *:mx-auto *:max-w-400'
           : isStandalonePage
             ? 'h-full'
             : 'h-[calc(100%-var(--dc-navigation-height)-var(--safe-area-inset-bottom))]'

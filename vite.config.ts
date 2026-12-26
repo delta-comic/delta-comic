@@ -10,7 +10,12 @@ export default defineConfig(
   {
     resolve: { conditions: ['delta-comic-workspace', ...defaultClientConditions] },
     staged: {
-      '*': () => ['vp run codegen:all', 'vp check --fix', 'vp run codegen:check'],
+      '*': () => [
+        'vp run codegen:all',
+        'vp check --fix',
+        'vp run lint:tailwind',
+        'vp run codegen:check',
+      ],
       '*.{ts,tsx,mts,js,jsx,mjs,vue,html,md,json,yaml,toml}': 'vp exec cspell --no-must-find-files',
     },
     fmt: { ...fmt, vue: false } as OxfmtConfig,
@@ -54,6 +59,11 @@ export default defineConfig(
           cache: false,
         },
         // linter
+        // Vue SFC 的完整文件坐标与 Oxlint 的 script 坐标不一致，单独检查 canonical class。
+        'lint:tailwind': {
+          command: 'vp exec twlinter --files "**/*.vue" --no-cache',
+          cache: false,
+        },
         'typecheck': {
           command: [
             'vp exec tsrs --fast --runExternalCode -p ./tsconfig.json',

@@ -8,6 +8,7 @@ on:
       - 'script/**'
       - '.github/workflows/lint.yaml'
       - '.oxlintrc.json'
+      - '.twlintrc.json'
       - '.oxfmtrc.json'
       - '.editorconfig'
       - '.node-version'
@@ -26,6 +27,7 @@ on:
       - 'script/**'
       - '.github/workflows/lint.yaml'
       - '.oxlintrc.json'
+      - '.twlintrc.json'
       - '.oxfmtrc.json'
       - '.editorconfig'
       - '.node-version'
@@ -73,6 +75,7 @@ jobs:
           vp run codegen:check
           vp run typecheck
           vp check
+          vp run lint:tailwind
 
   rust:
     name: Rust Clippy 与 fmt

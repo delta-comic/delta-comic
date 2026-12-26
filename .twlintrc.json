@@ -1,4 +1,11 @@
 {
+  "cssEntry": "packages/app/src/index.css",
+  "ignore": [
+    ".vscode/**",
+    "packages/ui/src/components/DcPullRefresh.vue",
+    "**/_lib/**",
+    "packages/app/public/runtime/**"
+  ],
   "rules": {
     "no-duplicate-utilities": "off",
     "prefer-truncate-shorthand": "off",
@@ -15,6 +22,13 @@
     "usedBlocklistedClass": "off",
     "shorthand-classes": "off",
     "no-unknown-classes": "off",
+    "no-deprecated-classes": "off",
+    "prefer-shorthand-spacing": "off",
+    "prefer-slash-opacity": "off",
+    "require-static-classes": "off",
+    "no-unnecessary-whitespace": "off",
+    "enforce-important-position": "off",
+    "enforce-variable-syntax": "off",
     "suggestCanonicalClasses": "error"
   }
 }
